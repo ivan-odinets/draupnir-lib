@@ -22,12 +22,15 @@
  *
  */
 
-#include <QtTest>
-
 #include "draupnir/ui_bricks/utils/CheckableUiElementHelper.h"
 
+#include <QtTest>
+
+using namespace Draupnir::Ui;
+
 /*! @class CheckableUiElementHelperTest tests/modules/ui_bricks/unit/CheckableUiElementHelperTest/CheckableUiElementHelperTest.cpp
- *  @brief This test class tests basic functionality of the CheckableUiElementHelper. */
+ *  @ingroup UiBricksTests
+ *  @brief Unit test for @ref Draupnir::Ui::CheckableUiElementHelper. */
 
 class CheckableUiElementHelperTest : public QObject
 {

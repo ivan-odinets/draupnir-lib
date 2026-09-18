@@ -25,9 +25,12 @@
 #ifndef STRINGSETTINGTRAITS_H
 #define STRINGSETTINGTRAITS_H
 
-#include <QStringList>
+#include <QObject>
+
+#include "draupnir/settings_registry/concepts/SettingTraitConcept.h"
 
 /*! @class QStringSettingTrait draupnir-test/traits/settings/StringSettingsTraits.h
+ *  @ingroup TestHelpers
  *  @brief Some custom QString setting trait for testing. */
 
 class QStringSettingTrait
@@ -36,9 +39,14 @@ public:
     using Value = QString;
     static QString key() { return "randomQString"; }
     static QString defaultValue() { return "QString"; }
+    static QString menuDisplayName() { return QObject::tr("Non Checkable Entry"); }
 };
 
+static_assert(Draupnir::Settings::SettingTraitConcept<QStringSettingTrait>);
+static_assert(Draupnir::Settings::SettingTrait::HasMenuDisplayName<QStringSettingTrait>);
+
 /*! @class QStringSettingTrait draupnir-test/traits/settings/StringSettingsTraits.h
+ *  @ingroup TestHelpers
  *  @brief Some custom QString setting trait for testing. */
 
 class QStringListSettingTrait
@@ -49,7 +57,10 @@ public:
     static QStringList defaultValue() { return QStringList{"QStringList","Random"}; }
 };
 
+static_assert(Draupnir::Settings::SettingTraitConcept<QStringListSettingTrait>);
+
 /*! @class StdSettingTrait draupnir-test/traits/settings/StringSettingsTraits.h
+ *  @ingroup TestHelpers
  *  @brief Some custom std::string setting trait for testing. */
 
 class StdStringSettingTrait
@@ -59,5 +70,9 @@ public:
     static QString key() { return "randomStdString"; }
     static std::string defaultValue() { return "StdString"; }
 };
+
+static_assert(Draupnir::Settings::SettingTraitConcept<StdStringSettingTrait>);
+
+#include "draupnir/settings_registry/serialization/values/SimpleSerializerTemplate.h" // IWYU pragma: keep
 
 #endif // STRINGSETTINGTRAITS_H

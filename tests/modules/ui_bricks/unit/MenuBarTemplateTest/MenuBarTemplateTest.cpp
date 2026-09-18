@@ -22,26 +22,26 @@
  *
  */
 
-#include "draupnir/ui_bricks/ui/menus/MenuBarTemplate.h"
-
 #include <QCoreApplication>
+
+#include "draupnir/ui_bricks/menus/components/MenuBarTemplate.h"
+#include "draupnir/ui_bricks/menus/entries/common/ExitApplicationEntry.h"
+#include "draupnir/ui_bricks/menus/entries/file/FileNewEntry.h"
+#include "draupnir/ui_bricks/menus/entries/file/FileOpenEntry.h"
+#include "draupnir/ui_bricks/menus/entries/file/FileSaveEntry.h"
+#include "draupnir/ui_bricks/menus/entries/decoration/SeparatorEntry.h"
+
 #include <QtTest>
 
-#include "draupnir/ui_bricks/traits/menu_entries/FileMenuEntries.h"
-#include "draupnir/ui_bricks/traits/menu_entries/decoration/SeparatorEntry.h"
-
-namespace Draupnir::Ui {
+using namespace Draupnir::Ui;
 
 /*! @class MenuBarTemplateTest tests/ui_bricks/unit/MenuBarTemplateTest/MenuBarTemplateTest.cpp
- *  @brief Test class for the @ref Draupnir::Ui::MenuBarTemplate. */
+ *  @ingroup UiBricksTests
+ *  @brief Unit test for the @ref Draupnir::Ui::MenuBarTemplate class. */
 
 class MenuBarTemplateTest final : public QObject
 {
     Q_OBJECT
-public:
-    MenuBarTemplateTest() = default;
-    ~MenuBarTemplateTest() = default;
-
 private slots:
     void test_initialization() {
         MenuBarTemplate<
@@ -51,7 +51,7 @@ private slots:
             ExitApplicationEntry
         > testMenuBar;
 
-        QCOMPARE(testMenuBar.entriesCount(), 4);
+        QCOMPARE(testMenuBar.entriesCount(), 4u);
         QVERIFY(testMenuBar.contains<FileNewEntry>());
         QVERIFY(testMenuBar.contains<FileOpenEntry>());
         QVERIFY(testMenuBar.contains<SeparatorEntry>());
@@ -60,8 +60,6 @@ private slots:
     }
 };
 
-} // namespace Draupnir::Ui
-
-QTEST_MAIN(Draupnir::Ui::MenuBarTemplateTest)
+QTEST_MAIN(MenuBarTemplateTest)
 
 #include "MenuBarTemplateTest.moc"

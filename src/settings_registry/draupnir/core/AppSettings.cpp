@@ -2,7 +2,7 @@
  **********************************************************************************************************************
  *
  * draupnir-lib
- * Copyright (C) 2025 Ivan Odinets <i_odinets@protonmail.com>
+ * Copyright (C) 2025-2026 Ivan Odinets <i_odinets@protonmail.com>
  *
  * This file is part of draupnir-lib
  *
@@ -30,17 +30,10 @@
 namespace Draupnir::Settings
 {
 
-static const QLatin1String globalSection_settingsKey{ ""        };
-static const QLatin1String coreSection_settingsKey{   "core/"   };
-static const QLatin1String networkSection_settingsKey{"network/"};
-static const QLatin1String filesSection_settingsKey{  "files/"  };
-static const QLatin1String guiSection_settingsKey{    "gui/"    };
-
 AppSettings::AppSettings() :
     m_preserveConfig{false},
     p_settings{nullptr}
 {
-    QSettings::setDefaultFormat(QSettings::NativeFormat);
     p_settings = new QSettings;
 }
 
@@ -50,69 +43,44 @@ AppSettings::~AppSettings()
     delete p_settings;
 }
 
-bool AppSettings::contains(const QString& key) const
+void AppSettings::setPreserveConfig(bool arg)
 {
+#ifdef DRAUPNIR_SETTINGS_REGISTRY_SINGLETHREAD
+    m_preserveConfig = arg;
+#else // DRAUPNIR_SETTINGS_REGISTRY_SINGLETHREAD
+    m_preserveConfig.store(arg, std::memory_order_relaxed);
+#endif // !DRAUPNIR_SETTINGS_REGISTRY_SINGLETHREAD
+}
+
+bool AppSettings::preserveConfig() const
+{
+#ifdef DRAUPNIR_SETTINGS_REGISTRY_SINGLETHREAD
+    return m_preserveConfig;
+#else // DRAUPNIR_SETTINGS_REGISTRY_SINGLETHREAD
+    return m_preserveConfig.load(std::memory_order_relaxed);
+#endif // !DRAUPNIR_SETTINGS_REGISTRY_SINGLETHREAD
+}
+
+bool AppSettings::_containsImpl(const QString& key) const
+{
+    Q_ASSERT(p_settings);
     return p_settings->contains(key);
-}
+};
 
-bool AppSettings::contains(Section section, const QString& key) const
+void AppSettings::_setValueImpl(const QString& key, const QVariant& value)
 {
-    return contains(_sectionToString(section) + key);
-}
+    Q_ASSERT(p_settings);
 
-void AppSettings::remove(const QString& key)
-{
-    if (m_preserveConfig)
+    if (preserveConfig())
         return;
 
-    p_settings->remove(key);
-}
+    p_settings->setValue(key, value);
+};
 
-void AppSettings::remove(Section section, const QString& key)
+QVariant AppSettings::_valueImpl(const QString& key, const QVariant& defaultValue) const
 {
-    remove(_sectionToString(section) + key);
+    Q_ASSERT(p_settings);
+    return p_settings->value(key, defaultValue);
 }
 
-QVariant AppSettings::value(const QString& key,const QVariant& defaultValue) const
-{
-    return p_settings->value(key,defaultValue);
-}
-
-QVariant AppSettings::value(Section section, const QString& key,const QVariant& defaultValue) const
-{
-    return value(_sectionToString(section) + key, defaultValue);
-}
-
-void AppSettings::setValue(const QString& key,const QVariant& value)
-{
-    if (m_preserveConfig)
-        return;
-
-    p_settings->setValue(key,value);
-}
-
-void AppSettings::setValue(Section section, const QString& key,const QVariant& value)
-{
-    setValue(_sectionToString(section) + key, value);
-}
-
-QString AppSettings::_sectionToString(AppSettings::Section section)
-{
-    switch (section) {
-    case Global:
-        return globalSection_settingsKey;
-    case Core:
-        return coreSection_settingsKey;
-    case Network:
-        return networkSection_settingsKey;
-    case Files:
-        return filesSection_settingsKey;
-    case GUI:
-        return guiSection_settingsKey;
-    }
-    Q_ASSERT_X(false,"AppSettings::_sectionToString",
-               "All values from the AppSettings::Section enum must be handled within this method.");
-    return QString();
-}
-
-}; // namespace Draupnir::Settings
+} // namespace Draupnir::Settings

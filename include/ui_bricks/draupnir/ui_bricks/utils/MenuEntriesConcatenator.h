@@ -25,10 +25,10 @@
 #ifndef MENUENTRIESCONCATENATOR_H
 #define MENUENTRIESCONCATENATOR_H
 
-#include "draupnir/ui_bricks/concepts/MenuEntryConcept.h"
-#include "draupnir/ui_bricks/traits/menu_entries/decoration/SeparatorEntry.h"
-#include "draupnir/ui_bricks/ui/menus/MenuTemplate.h"
-#include "draupnir/ui_bricks/ui/menus/MenuBarTemplate.h"
+#include "draupnir/ui_bricks/concepts/MenuEntryConcepts.h"
+#include "draupnir/ui_bricks/menus/entries/decoration/SeparatorEntry.h"
+#include "draupnir/ui_bricks/menus/components/MenuTemplate.h"
+#include "draupnir/ui_bricks/menus/components/MenuBarTemplate.h"
 #include "draupnir/utils/type_list.h"
 
 namespace Draupnir::Ui
@@ -125,8 +125,8 @@ private:
     template<class Thing, class = void>
     struct _HandledThing {
         static inline constexpr bool isValidThing =
-            MenuEntry::HasSupportedEntryType<Thing> &&
-            MenuEntry::HasDisplayNameMethod<Thing>;
+            MenuEntry::HasSupportedElementType<Thing> &&
+            UiEntry::HasDisplayNameMethod<Thing>;
 
         static_assert(isValidThing);
 
@@ -148,8 +148,8 @@ private:
     /*! @brief Specialization: if `Thing` provides nested `Thing::Type`, treat it as an entry trait.
      *  @details Delegates handling to `_HandledEntry<Thing, Thing::Type>` to support both leaf entries and nested menu wrappers. */
     template<class Thing>
-    struct _HandledThing<Thing,std::void_t<typename Thing::Type>> {
-        using result = typename _HandledEntry<Thing,typename Thing::Type>::result;
+    struct _HandledThing<Thing, std::void_t<typename Thing::ElementType>> {
+        using result = typename _HandledEntry<Thing,typename Thing::ElementType>::result;
     };
 
     /*! @brief Processes the `Things...` pack into a single flattened type_list.
@@ -173,7 +173,7 @@ public:
     /*! @brief A `type_list` containing unique entry trait types from @ref AllEntries. */
     using UniqueEntries = typename AllEntries::unique_types_t;
 
-    /*! @brief Entries list with decoration-only entries removed. Removes `SeparatorEntry` and all instantiations of `SectionEntry` */
+    /*! @brief Entries list with decoration-only entries removed. Removes `SeparatorEntryTrait` and all instantiations of `SectionEntry` */
     using RemovedDecorationEntries = typename AllEntries
         ::template remove_all_t<SeparatorEntry>
         ::template remove_if_t<draupnir::utils::is_auto_instantiation<SectionEntry>::of>;

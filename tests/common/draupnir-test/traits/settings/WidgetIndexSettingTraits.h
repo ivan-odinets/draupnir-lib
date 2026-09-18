@@ -38,4 +38,6 @@ public:
     static constexpr int defaultValue() { return 0; }
 };
 
+#include "draupnir/settings_registry/serialization/values/SimpleSerializerTemplate.h" // IWYU pragma: keep
+
 #endif // WIDGETINDEXSETTINGTRAITS_H

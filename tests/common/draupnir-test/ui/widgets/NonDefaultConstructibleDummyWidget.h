@@ -32,7 +32,7 @@ class NonDefaultConstructibleDummyWidget : public QWidget
     Q_OBJECT
 public:
     explicit NonDefaultConstructibleDummyWidget(const QString& random, QWidget* parent = nullptr) :
-        QWidget{}
+        QWidget{parent}
     {
         Q_UNUSED(random);
     }

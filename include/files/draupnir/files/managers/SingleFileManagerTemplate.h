@@ -39,25 +39,12 @@ namespace Draupnir::Files
  *  @tparam FileClass File type managed by this class. Must satisfy @ref AbstractFileBased.
  *
  *  @details This manager owns at most one file instance at a time. Opening or creating a new file replaces the currently
- *           managed file.
- *
- *  @todo Remove canOpenMultipleFilesAtOnce() and canHaveMultipleFilesOpened(). File menu handlers may use draupnir::utils::is_template_base_of
- *        to distinguish between single-file and multi-file manager implementations. */
+ *           managed file. */
 
 template<AbstractFileBased FileClass>
 class SingleFileManagerTemplate : public AbstractFileManager
 {
 public:
-    /*! @brief Returns whether this manager can open multiple files at once.
-     *  @return Always `false`.
-     * @note This method is used by file menu entry handlers. */
-    static constexpr bool canOpenMultipleFilesAtOnce() { return false; }
-
-    /*! @brief Returns whether this manager can keep multiple files open simultaneously.
-     *  @return Always `false`.
-     * @note This method is used by file menu entry handlers. */
-    static constexpr bool canHaveMultipleFilesOpened() { return false; }
-
     /*! @brief Constructs an empty single-file manager. */
     explicit SingleFileManagerTemplate(QObject* parent = nullptr) :
         AbstractFileManager{parent},
@@ -80,7 +67,7 @@ public:
      *         replaced. If opening fails, the current file remains unchanged.
      *  @param fileInfo Information about the file to open.
      *  @return Empty result on success or an error message on failure. */
-    std::expected<void,QString> openFile(const QFileInfo& fileInfo) {
+    std::expected<void, QString> openFile(const QFileInfo& fileInfo) {
         FileClass* maybeNewFile = new FileClass;
         auto openResult = maybeNewFile->open(fileInfo);
         if (!openResult.has_value()) {
@@ -114,16 +101,13 @@ public:
      *  @param fileInfo Target file information.
      *  @return Empty result on success or an error message on failure. */
     std::expected<void,QString> saveCurrentFileAs(const QFileInfo& fileInfo) {
-        Q_ASSERT_X(p_currentFile, "SingleFileManagerTemplate<FileClass>::saveCurrentFileAs",
-            "This method should be called only if there is file opened.");
+        Q_ASSERT_X(p_currentFile, Q_FUNC_INFO, "This method should be called only if there is file opened.");
         return p_currentFile->saveAs(fileInfo);
     }
 
     /*! @brief Closes the currently managed file. Deletes the current file object and clears the manager state. */
     void closeFile() {
-        Q_ASSERT_X(p_currentFile, "SingleFileManagerTemplate<FileClass>::closeFile",
-            "This method should be called only if there is file opened.");
-
+        Q_ASSERT_X(p_currentFile, Q_FUNC_INFO, "This method should be called only if there is file opened.");
         _setCurrentFile(nullptr);
     }
 

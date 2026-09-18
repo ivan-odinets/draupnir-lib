@@ -33,7 +33,7 @@
 #include "draupnir/ui_bricks/utils/DialogDecorator.h"
 #include "draupnir/utils/type_presence.h"
 
-namespace Draupnir::Handlers
+namespace Draupnir::Ui
 {
 
 /*! @ingroup UiBricks
@@ -87,7 +87,7 @@ concept IsSupportedStringType =
  *           std::optional<Value> SettingsValueUserInput<Trait, Value>::getValue(oldValue);
  *           @endcode */
 
-template<Settings::SettingTraitConcept SettingTrait,class Value = typename SettingTrait::Value>
+template<Settings::SettingTraitConcept SettingTrait, class Value = typename SettingTrait::Value>
 class SettingsValueUserInput {
     static_assert(!std::is_same_v<Value,Value>);
 };
@@ -284,6 +284,6 @@ public:
     }
 };
 
-}; // namespace Draupnir::Handlers
+} // namespace Draupnir::Ui
 
 #endif // SETTINGSVALUEUSERINPUT_H

@@ -22,16 +22,19 @@
  *
  */
 
-#include <QtTest>
 #include <QCoreApplication>
 
-#include "draupnir/ui_bricks/ui/menus/RecentFilesMenu.h"
+#include "draupnir/ui_bricks/menus/components/RecentFilesMenu.h"
 
-namespace Draupnir::Ui {
+#include <QtTest>
+
+#include "draupnir-test/helpers/probes/ValueReceiverProbeTemplate.h"
+
+namespace Draupnir::Ui
+{
 
 /*! @class RecentFilesMenuTest tests/modules/ui_bricks/unit/RecentFilesMenuTest/RecentFilesMenuTest.cpp
- *  @ingroup UiBricks
- *  @ingroup Tests
+ *  @ingroup UiBricksTests
  *  @brief Unit test for @ref Draupnir::Ui::RecentFilesMenu.
  * @note This class needs to be in namespace Draupnir::Ui in order to have access to internals of the RecentFilesMenu. */
 
@@ -76,16 +79,16 @@ private slots:
         recentFiles->loadRecentFiles(randomFiles);
 
         QVERIFY(!recentFiles->w_recentFilesActions->actions().isEmpty());
-        QCOMPARE(recentFiles->actions().count(),4);
-        QCOMPARE(recentFiles->w_recentFilesActions->actions().count(),2);
+        QCOMPARE(recentFiles->actions().count(), 4);
+        QCOMPARE(recentFiles->w_recentFilesActions->actions().count(), 2);
         QCOMPARE(recentFiles->m_recentFiles.count(), 2);
     }
 
     void test_hasFileAction() {
         recentFiles->addRecentAction(firstFile);
 
-        QCOMPARE(recentFiles->hasFileAction(firstFile), true);
-        QCOMPARE(recentFiles->hasFileAction(secondFile), false);
+        QVERIFY(recentFiles->hasFileAction(firstFile));
+        QVERIFY(!recentFiles->hasFileAction(secondFile));
     }
 
     void test_getFileAction() {
@@ -139,25 +142,22 @@ private slots:
     void test_fileSelection() {
         recentFiles->addRecentAction(firstFile);
         recentFiles->addRecentAction(secondFile);
-        QSignalSpy recentFileSelectedSpy(recentFiles,&RecentFilesMenu::recentFileSelected);
+        ValueReceiverProbeTemplate<QFileInfo> recentFileSelectedProbe(recentFiles,&RecentFilesMenu::recentFileSelected);
 
         QAction* actionOne = recentFiles->getFileAction(firstFile);
         QVERIFY(actionOne != nullptr);
         actionOne->trigger();
 
-        QCOMPARE(recentFileSelectedSpy.count(),1);
-        QList<QVariant> arguments = recentFileSelectedSpy.at(0);
-        QCOMPARE(arguments.count(),1);
-        QCOMPARE(arguments.first().value<QFileInfo>(), firstFile);
+        QCOMPARE(recentFileSelectedProbe.callCount(), 1);
+        QCOMPARE(recentFileSelectedProbe.lastValue(), firstFile);
+        recentFileSelectedProbe.reset();
 
         QAction* actionTwo = recentFiles->getFileAction(secondFile);
         QVERIFY(actionTwo != nullptr);
         actionTwo->trigger();
 
-        QCOMPARE(recentFileSelectedSpy.count(),2);
-        arguments = recentFileSelectedSpy.at(1);
-        QCOMPARE(arguments.count(),1);
-        QCOMPARE(arguments.first().value<QFileInfo>(), secondFile);
+        QCOMPARE(recentFileSelectedProbe.callCount(), 1);
+        QCOMPARE(recentFileSelectedProbe.lastValue(), secondFile);
     }
 };
 

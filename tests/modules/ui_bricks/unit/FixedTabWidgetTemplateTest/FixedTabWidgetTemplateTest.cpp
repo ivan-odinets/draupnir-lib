@@ -22,17 +22,18 @@
  *
  */
 
-#include <QtTest>
-#include <QCoreApplication>
-
 #include "draupnir/ui_bricks/traits/settings/CentralWidgetIndexSetting.h"
+#include "draupnir/ui_bricks/widgets/components/FixedCentralTabWidgetTemplate.h"
 
-#include "draupnir/ui_bricks/ui/widgets/FixedCentralTabWidgetTemplate.h"
-#include "draupnir/ui_bricks/ui/widgets/FixedTabWidgetTemplate.h"
+#include <QtTest>
 
+#include "draupnir-test/helpers/TypeHelpers.h"
 #include "draupnir-test/mocks/SettingsSourceMockTemplate.h"
 #include "draupnir-test/traits/settings/WidgetIndexSettingTraits.h"
-#include "draupnir-test/traits/widgets/WidgetTabTraits.h"
+#include "draupnir-test/ui/widgets/entries/WidgetEntries.h"
+
+using namespace Draupnir::Settings;
+using namespace Draupnir::Ui;
 
 /*! @class FixedTabWidgetTemplateTest tests/ui_bricks/unit/FixedTabWidgetTemplateTest/FixedTabWidgetTemplateTest.cpp
  *  @ingroup UiBricksTests
@@ -43,109 +44,138 @@ class FixedTabWidgetTemplateTest final : public QObject
     Q_OBJECT
 
 public:
-    using SettingsSource = Draupnir::Settings::SettingsSourceMockTemplate<
-        Draupnir::Settings::CentralWidgetIndexSetting, WidgetIndexSettingTrait
+    using SimpleCentralWidget = FixedCentralTabWidgetTemplate<
+        LineEditEntry,
+        PushButtonEntry
     >;
 
-    using TabWidgetOne = Draupnir::Ui::FixedCentralTabWidgetTemplate<
-        LineEditTrait,
-        PushButtonTrait,
-        NonDefaultConstructibleTrait
-    >;
-
-    using TabWidgetWithSetting = Draupnir::Ui::FixedTabWidgetTemplate<
+    using WidgetWithOwnAndNestedSettings = FixedTabWidgetTemplate<
         WidgetIndexSettingTrait,
-        LineEditTrait,
-        PushButtonTrait
+        LineEditEntry,
+        PushButtonEntry,
+        WidgetWithSettingsEntry
     >;
 
-    using TabWidgetWithoutSetting =Draupnir::Ui::FixedTabWidgetTemplate<
-        void,
-        LineEditTrait,
-        PushButtonTrait
+    using WidgetWithoutSettings = FixedTabWidgetTemplate<
+        LineEditEntry,
+        PushButtonEntry
     >;
+
+    using SettingsSource = SettingsTraitsConcatenator<
+        CentralWidgetIndexSetting,
+        WidgetIndexSettingTrait,
+        WidgetWithOwnAndNestedSettings
+    >::to<Draupnir::Settings::SettingsSourceMockTemplate>;
 
     SettingsSource settingsSource;
 
 private slots:
     void initTestCase() { settingsSource.reset(); }
 
-    void test_initialization() {
-        auto tabWidgetOne = new TabWidgetOne;
-        tabWidgetOne->template loadSettings<SettingsSource>(&settingsSource);
+    void test_get_widget_types() {
+        WidgetWithoutSettings* widget = new WidgetWithoutSettings;
 
-        QCOMPARE(tabWidgetOne->count(), 2);
+        { using actual_t = decltype(widget->getWidget<0>());
+          using expected_t = QLineEdit*;
+          TYPE_COMPARE(actual_t, expected_t); }
+        { const auto* constPtr = widget;
+          using actual_t = decltype(constPtr->getWidget<0>());
+          using expected_t = const QLineEdit*;
+          TYPE_COMPARE(actual_t, expected_t); }
 
-        QVERIFY(tabWidgetOne->getWidgetByIndex<QLineEdit>(0) != nullptr);
-        QVERIFY(tabWidgetOne->getWidgetByIndex<QPushButton>(1) != nullptr);
+        { using actual_t = decltype(widget->getWidget<LineEditEntry>());
+          using expected_t = QLineEdit*;
+          TYPE_COMPARE(actual_t, expected_t); }
+        { const auto* constPtr = widget;
+          using actual_t = decltype(constPtr->getWidget<LineEditEntry>());
+          using expected_t = const QLineEdit*;
+          TYPE_COMPARE(actual_t, expected_t); }
 
-        QCOMPARE(tabWidgetOne->tabText(0), LineEditTrait::displayName());
-        QCOMPARE(tabWidgetOne->tabText(1), PushButtonTrait::displayName());
-
-        QCOMPARE(tabWidgetOne->tabToolTip(0), QString{});
-        QCOMPARE(tabWidgetOne->tabToolTip(1), PushButtonTrait::tooltip());
-
-        delete tabWidgetOne;
-    };
-
-    void test_settings_loading() {
-        TabWidgetOne* oneMoreWidget = new TabWidgetOne;
-        // Test 0
-        settingsSource.set<Draupnir::Settings::CentralWidgetIndexSetting>(0);
-        oneMoreWidget->loadSettings<SettingsSource>(&settingsSource);
-        QCOMPARE(oneMoreWidget->currentIndex(), 0);
-
-        // Reset Widget
-        delete oneMoreWidget;
-        oneMoreWidget = new TabWidgetOne;
-
-        // Test 1
-        settingsSource.set<Draupnir::Settings::CentralWidgetIndexSetting>(1);
-        oneMoreWidget->loadSettings<SettingsSource>(&settingsSource);
-        QCOMPARE(oneMoreWidget->currentIndex(), 1);
-
-        // Reset Widget
-        delete oneMoreWidget;
-        oneMoreWidget = new TabWidgetOne;
-
-        // Test invalid thing.
-        settingsSource.set<Draupnir::Settings::CentralWidgetIndexSetting>(42);
-        oneMoreWidget->loadSettings<SettingsSource>(&settingsSource);
-        QCOMPARE(oneMoreWidget->currentIndex(), Draupnir::Settings::CentralWidgetIndexSetting::defaultValue());
-
-        delete oneMoreWidget;
+        delete widget;
     }
 
-    void test_widget_injecting() {
-        TabWidgetOne* oneMoreWidget = new TabWidgetOne;
+    void test_simple_central_widget() {
+        SimpleCentralWidget* widget = new SimpleCentralWidget;
+        // Check that we have expected tabs with expected content
+        QCOMPARE(widget->count(), 2);
+        // Check first tab
+        QVERIFY(widget->getWidget<0>());
+        // Check types
+        TYPE_COMPARE(decltype(widget->getWidget<0>()), QLineEdit*);
+        QCOMPARE(widget->tabText(0), LineEditEntry::displayName());
+        QCOMPARE(widget->tabToolTip(0), QString{});
+        // Check second tab
+        QVERIFY(widget->getWidget<1>());
+        TYPE_COMPARE(decltype(widget->getWidget<1>()), QPushButton*);
+        QCOMPARE(widget->tabText(1), PushButtonEntry::displayName());
+        QCOMPARE(widget->tabToolTip(1), PushButtonEntry::tooltip());
 
-        // Widget is correctly initialized
-        QCOMPARE(oneMoreWidget->count(), 2);
-        QVERIFY(oneMoreWidget->getWidget<QLineEdit>() != nullptr);
-        QVERIFY(oneMoreWidget->getWidget<QPushButton>() != nullptr);
-        QVERIFY(oneMoreWidget->getWidget<NonDefaultConstructibleDummyWidget>() == nullptr);
+        // Given
+        settingsSource.set<CentralWidgetIndexSetting>(1);
+        // When
+        widget->template loadSettings<SettingsSource>(&settingsSource);
+        // Than
+        QCOMPARE(widget->currentIndex(), 1);
 
-        // Create QPushButton replacement
-        QPushButton* newButton = new QPushButton;
-
-        // Replace QPushButton
-        QPushButton* oldButton = oneMoreWidget->getWidget<QPushButton>();
-        oneMoreWidget->getWidget<QPushButton>() = newButton;
-        QVERIFY(oneMoreWidget->getWidget<QPushButton>() != oldButton);
-        QVERIFY(oneMoreWidget->getWidget<QPushButton>() == newButton);
-
-        // Set NonDefaultConstructible Widget
-        NonDefaultConstructibleDummyWidget* widget = new NonDefaultConstructibleDummyWidget{"Test"};
-        oneMoreWidget->getWidget<NonDefaultConstructibleDummyWidget>() = widget;
-        QVERIFY(oneMoreWidget->getWidget<NonDefaultConstructibleDummyWidget>() == widget);
+        // Given
+        widget->setCurrentIndex(0);
+        // When
+        delete widget;
+        // Than
+        QCOMPARE(settingsSource.get<CentralWidgetIndexSetting>(), 0);
     }
 
-    void test_widget_wtithout_settings() {
-        auto tabWidgetWithoutSettings = new TabWidgetWithoutSetting;
+    void test_widget_without_settings() {
+        WidgetWithoutSettings* widget = new WidgetWithoutSettings;
+        // Check that we have expected tabs with expected content
+        QCOMPARE(widget->count(), 2);
+        // Check first tab
+        QVERIFY(widget->getWidget<0>());
+        TYPE_COMPARE(decltype(widget->getWidget<0>()), QLineEdit*);
+        QCOMPARE(widget->tabText(0), LineEditEntry::displayName());
+        QCOMPARE(widget->tabToolTip(0), QString{});
+        // Check second tab
+        QVERIFY(widget->getWidget<1>());
+        TYPE_COMPARE(decltype(widget->getWidget<1>()), QPushButton*);
+        QCOMPARE(widget->tabText(1), PushButtonEntry::displayName());
+        QCOMPARE(widget->tabToolTip(1), PushButtonEntry::tooltip());
 
-        QCOMPARE(tabWidgetWithoutSettings->currentIndex(), 0);
+        // When uncommented - compilation will fail,
+        // simpleCentralWidget->template loadSettings<SettingsSource>(&settingsSource);
+        QVERIFY(!(Availability::HasLoadableSettings<WidgetWithoutSettings>));
+        QVERIFY(!(Availability::CanLoadSettingsFrom<WidgetWithoutSettings, SettingsSource>));
+        delete widget;
+    }
 
-        delete tabWidgetWithoutSettings;
+    void test_widget_with_own_and_nested_settings() {
+        WidgetWithOwnAndNestedSettings* widget = new WidgetWithOwnAndNestedSettings;
+        // Check that we have expected tabs with expected content
+        QCOMPARE(widget->count(), 3);
+        // Check first tab
+        QVERIFY(widget->getWidget<0>());
+        TYPE_COMPARE(decltype(widget->getWidget<0>()), QLineEdit*);
+        QCOMPARE(widget->tabText(0), LineEditEntry::displayName());
+        QCOMPARE(widget->tabToolTip(0), QString{});
+        // Check second tab
+        QVERIFY(widget->getWidget<1>());
+        TYPE_COMPARE(decltype(widget->getWidget<1>()), QPushButton*);
+        QCOMPARE(widget->tabText(1), PushButtonEntry::displayName());
+        QCOMPARE(widget->tabToolTip(1), PushButtonEntry::tooltip());
+        // Check third tab
+        QVERIFY(widget->getWidget<2>());
+        TYPE_COMPARE(decltype(widget->getWidget<2>()), WidgetWithSettings*);
+        QCOMPARE(widget->tabText(2), WidgetWithSettingsEntry::displayName());
+        QCOMPARE(widget->tabToolTip(2), QString{});
+
+        // Given
+        QVERIFY(!widget->getWidget<WidgetWithSettingsEntry>()->settingsBundle.isValid());
+        // When
+        widget->loadSettings(&settingsSource);
+        // Than
+        QVERIFY(widget->getWidget<WidgetWithSettingsEntry>()->settingsBundle.isValid());
+
+        // Cleanup
+        delete widget;
     }
 };
 

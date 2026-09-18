@@ -1,5 +1,5 @@
-!contains(DEFINES, DRAUPNIR_SETTINGS_RESOURCES_ENABLED) {
-    DEFINES += DRAUPNIR_SETTINGS_RESOURCES_ENABLED
+!contains(DEFINES, DRAUPNIR_RESOURCES_ENABLED) {
+    DEFINES += DRAUPNIR_RESOURCES_ENABLED
 
     !contains(CONFIG, c++23) {
         error("C++23 is required for the whole draupnir-lib. Add CONFIG += c++23 to your *.pro or *.pri file.")

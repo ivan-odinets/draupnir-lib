@@ -25,9 +25,12 @@
 #ifndef INTEGERSETTINGTRAITS_H
 #define INTEGERSETTINGTRAITS_H
 
-#include <QString>
+#include <QObject>
+
+#include "draupnir/settings_registry/concepts/SettingTraitConcept.h"
 
 /*! @class RestrictedShortSettingTrait draupnir-test/traits/settings/IntegerSettingsTraits.h
+ *  @ingroup TestHelpers
  *  @brief Some custom short setting trait for testing. */
 
 class RestrictedShortSettingTrait
@@ -41,7 +44,12 @@ public:
     static constexpr short maximalValue() { return 100; }
 };
 
+static_assert(Draupnir::Settings::SettingTraitConcept<RestrictedShortSettingTrait>);
+static_assert(Draupnir::Settings::SettingTrait::HasMinimalValue<RestrictedShortSettingTrait>);
+static_assert(Draupnir::Settings::SettingTrait::HasMaximalValue<RestrictedShortSettingTrait>);
+
 /*! @class ShortSettingTrait draupnir-test/traits/settings/IntegerSettingsTraits.h
+ *  @ingroup TestHelpers
  *  @brief Some custom short setting trait for testing. */
 
 class ShortSettingTrait
@@ -52,7 +60,10 @@ public:
     static constexpr short defaultValue() { return 42; }
 };
 
+static_assert(Draupnir::Settings::SettingTraitConcept<ShortSettingTrait>);
+
 /*! @class IntSettingTrait draupnir-test/traits/settings/IntegerSettingsTraits.h
+ *  @ingroup TestHelpers
  *  @brief Some custom integer setting trait for testing. */
 
 class IntSettingTrait
@@ -61,9 +72,14 @@ public:
     using Value = int;
     static QString key() { return "randomInteger"; }
     static constexpr int defaultValue() { return 42; }
+    static QString menuDisplayName() { return QObject::tr("Other Non Checkable Entry"); }
 };
 
+static_assert(Draupnir::Settings::SettingTraitConcept<IntSettingTrait>);
+static_assert(Draupnir::Settings::SettingTrait::HasMenuDisplayName<IntSettingTrait>);
+
 /*! @class RestrictedIntSettingTrait draupnir-test/traits/settings/IntegerSettingsTraits.h
+ *  @ingroup TestHelpers
  *  @brief Some custom integer setting trait for testing. */
 
 class RestrictedIntSettingTrait
@@ -76,5 +92,11 @@ public:
     static constexpr int minimalValue() { return 10; }
     static constexpr int maximalValue() { return 100; }
 };
+
+static_assert(Draupnir::Settings::SettingTraitConcept<RestrictedIntSettingTrait>);
+static_assert(Draupnir::Settings::SettingTrait::HasMinimalValue<RestrictedIntSettingTrait>);
+static_assert(Draupnir::Settings::SettingTrait::HasMaximalValue<RestrictedIntSettingTrait>);
+
+#include "draupnir/settings_registry/serialization/values/SimpleSerializerTemplate.h" // IWYU pragma: keep
 
 #endif // INTEGERSETTINGTRAITS_H

@@ -27,32 +27,33 @@
 
 #include <QDebug>
 
-#include "draupnir/settings_registry/core/SettingsBackendInterface.h"
-#include "draupnir/settings_registry/core/SettingTemplate.h"
-#include "draupnir/settings_registry/utils/ValueSerializerTemplate.h"
+#include "draupnir/settings_registry/concepts/SettingTraitConcept.h"
+#include "draupnir/settings_registry/core/AbstractSettingsBackend.h"
+#include "draupnir/settings_registry/serialization/ValueSerializerTemplate.h"
 
 /*! @class SettingsBackendMockTemplate tests/common/mocks/SettingsBackendMockTemplate.h
  *  @ingroup TestHelpers
- *  @brief This is a mock class implementing @ref Draupnir::Settings::SettingsBackendInterface interface. This class initializes
+ *  @brief This is a mock class implementing @ref Draupnir::Settings::AbstractSettingsBackend interface. This class initializes
  *         internal tuple with SettingTemplate objects for each of the SettingTraits specified. Settings values are initialized
  *         as default values. */
 
 template<Draupnir::Settings::SettingTraitConcept... SettingTraits>
-class SettingsBackendMockTemplate final : public Draupnir::Settings::SettingsBackendInterface
+class SettingsBackendMockTemplate final : public Draupnir::Settings::AbstractSettingsBackend
 {
 public:
     ~SettingsBackendMockTemplate() final = default;
 
-    bool contains(const QString& key) const final {
+protected:
+    bool _containsImpl(const QString& key) const final {
         return _containsImpl<SettingTraits...>(key);
     }
 
-    QVariant value(const QString& key, const QVariant& defaultValue = QVariant{}) {
+    QVariant _valueImpl(const QString& key, const QVariant& defaultValue = QVariant{}) const {
         return _valueImpl<0, SettingTraits...>(key, defaultValue);
     }
 
-    void setValue(const QString& key, const QVariant& value) final {
-        return _setValueImpl<0, SettingTraits...>(key,value);
+    void _setValueImpl(const QString& key, const QVariant& value) final {
+        _setValueImpl<0, SettingTraits...>(key,value);
     }
 
     template<Draupnir::Settings::PrimitiveSettingTraitConcept Trait>
@@ -64,7 +65,7 @@ public:
     }
 
 private:
-    std::array<QVariant,sizeof...(SettingTraits)> m_variantArray;
+    std::array<QVariant, sizeof...(SettingTraits)> m_variantArray;
 
     template<class First,class... Rest>
     bool _containsImpl(const QString& key) const {
@@ -79,7 +80,7 @@ private:
     }
 
     template<std::size_t Index, class First,class... Rest>
-    QVariant _valueImpl(const QString& key, const QVariant& defaultValue = QVariant()) {
+    QVariant _valueImpl(const QString& key, const QVariant& defaultValue = QVariant()) const {
         if (First::key() == key)
             return m_variantArray.at(Index);
 

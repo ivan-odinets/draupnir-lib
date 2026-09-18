@@ -27,7 +27,7 @@
 
 #include <type_traits>
 
-#include "draupnir/utils/class_macros.h"
+#include "draupnir/utils/macro/class_macros.h"
 
 namespace draupnir::utils
 {

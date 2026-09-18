@@ -22,16 +22,19 @@
  *
  */
 
-#include <QtTest>
 #include <QCoreApplication>
+
+#include "draupnir/logging/traits/categories/DefaultMessageCategoryTrait.h"
+#include "draupnir/logging/traits/categories/NetworkMessageCategoryTrait.h"
+#include "draupnir/logging/utils/MessageCategoriesRuntimeConfiguratorTemplate.h"
+#include "draupnir/logging/ui/widgets/LogWidget.h"
+#include "draupnir/logging/ui/widgets/MessageListView.h"
+#include "draupnir/settings_registry/utils/SettingsTraitsConcatenator.h"
 
 #include <QtTest>
 
 #include "draupnir-test/mocks/SettingsSourceMockTemplate.h"
 
-#include "draupnir/logging/ui/widgets/LogWidget.h"
-#include "draupnir/messages/ui/widgets/MessageListView.h"
-#include "draupnir/settings_registry/utils/SettingsTraitsConcatenator.h"
 
 namespace Draupnir::Logging
 {
@@ -40,7 +43,8 @@ using namespace Draupnir::Logging::Settings::LogWidget;
 
 /*! @class LogWidgetTest tests/modules/logging/unit/LogWidgetTest.cpp
  *  @ingroup LoggingTests
- *  @brief Unit test for @ref Draupnir::Logging::LogWidget class. */
+ *  @brief Unit test for @ref Draupnir::Logging::LogWidget class.
+ * @todo Tests: Extend this test, in particular: MessageListModel loading, SettingsRegistry loading and clicking through the UI. */
 
 class LogWidgetTest final : public QObject
 {
@@ -54,6 +58,11 @@ private:
     LogWidget* widget = nullptr;
 
 private slots:
+    void initTestCase() {
+        MessageCategoriesRuntimeConfiguratorTemplate<
+            DefaultMessageCategoryTrait, NetworkMessageCategoryTrait
+        >::configure();
+    }
     void init() { widget = new LogWidget; }
     void cleanup() { delete widget; widget = nullptr; }
 

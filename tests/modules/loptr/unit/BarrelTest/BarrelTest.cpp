@@ -22,12 +22,14 @@
  *
  */
 
-#include <QtTest>
 #include <QCoreApplication>
 
 #include "draupnir/loptr/utils/Barrel.h"
 
+#include <QtTest/QTest>
+
 /*! @class BarrelTest tests/modules/loptr/unit/BarrelTest/BarrelTest.cpp
+ *  @ingroup LoptrTests
  *  @brief This class is testing if the barrel roll is done properly. */
 
 class BarrelTest final : public QObject

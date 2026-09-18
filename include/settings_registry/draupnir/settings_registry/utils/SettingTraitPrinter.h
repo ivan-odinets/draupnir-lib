@@ -28,7 +28,8 @@
 #include <QTextStream>
 
 #include "draupnir/settings_registry/concepts/SettingTraitConcept.h"
-#include "draupnir/settings_registry/utils/ValueSerializerTemplate.h"
+#include "draupnir/settings_registry/serialization/ValueSerializerTemplate.h"
+#include "draupnir/utils/concepts/flags_concepts.h"
 
 namespace Draupnir::Settings
 {

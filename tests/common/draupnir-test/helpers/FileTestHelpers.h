@@ -25,19 +25,15 @@
 #ifndef FILETESTHELPERS_H
 #define FILETESTHELPERS_H
 
-#include <optional>
+#include <expected>
 
 #include <QDebug>
 #include <QTemporaryDir>
-#include <QFileDevice>
-#include <QtTest>
 
-#include <expected>
 
 /*! @class FileTestHelper draupnir-test/helpers/FileTestHelper.h
  *  @ingroup Tests
- *  @brief Static helper class for testing file-related classes and methods.
- * @todo Migrate from std::optional to std::expected. */
+ *  @brief Static helper class for testing file-related classes and methods. */
 
 class FileTestHelper
 {
@@ -47,75 +43,65 @@ public:
         QFileDevice::ReadGroup | QFileDevice::WriteGroup |
         QFileDevice::ReadOther | QFileDevice::WriteOther;
 
-    static QTemporaryDir& tempDir() {
+    static std::expected<std::reference_wrapper<QTemporaryDir>, QString> tempDir() {
         static QTemporaryDir dir;
-        if (!dir.isValid()) {
-            qCritical() << "Directory: "<<dir.path()<<" is not valid.";
-        }
-
-        return dir;
+        return dir.isValid() ?
+            std::expected<std::reference_wrapper<QTemporaryDir>, QString>(dir) :
+            std::unexpected<QString>(QString(""));
     }
 
-    static std::optional<QString> getTempFilePath(const QString& fileName) {
-        return (tempDir().isValid()) ?
-            std::optional<QString>{tempDir().filePath(fileName)} :
-            std::nullopt;
+    static std::expected<QString, QString> getTempFilePath(const QString& fileName) {
+        return (tempDir()) ?
+            std::expected<QString, QString>(tempDir().value().get().filePath(fileName)) :
+            std::unexpected<QString>(tempDir().error());
     }
 
-    static std::optional<QString> createTempFile(const QString& name, const QByteArray& data = QByteArray{}, QFileDevice::Permissions permissions = allReadWrite) {
+    static std::expected<QString, QString> createTempFile(const QString& name, const QByteArray& data = QByteArray{}, QFileDevice::Permissions permissions = allReadWrite) {
         auto maybePath = getTempFilePath(name);
         if (!maybePath.has_value())
-            return std::nullopt;
+            return std::unexpected<QString>(maybePath.error());
 
         const QString path = maybePath.value();
         QFile file{path};
         if (!file.open(QIODevice::WriteOnly)) {
-            qCritical() << "Error opening file: "<<path<<" for writing. "
-                        << file.errorString();
-            return std::nullopt;
+            return std::unexpected<QString>(QString("Error opening file: %1 for writing. Error: %2")
+                .arg(path).arg(file.errorString()));
         }
 
         if (!data.isEmpty()) {
             const qint64 bytesWritten = file.write(data);
             if (bytesWritten != data.size()) {
-                qCritical() << "Amount of bytes written: "<<bytesWritten
-                            << " but it should be: "<<data.size();
-                return std::nullopt;
+                return std::unexpected<QString>(QString("Amount of bytes written: %1. But it should be: ")
+                    .arg(bytesWritten).arg(data.size()));
             }
         }
 
         if (!file.setPermissions(permissions)) {
-            qCritical() << "Error setting permissions for: "<<path
-                        << ". Reason: "<<file.errorString();
+        return std::unexpected<QString>(QString("Error setting permissions for: %1. Reason: %2")
+            .arg(path).arg(file.errorString()));
         };
-        if (!QFile::exists(path)) {
-            return std::nullopt;
-        }
-        return path;
+        return (QFile::exists(path)) ?
+            std::expected<QString, QString>(path) :
+            std::unexpected<QString>(QString("File %1 is not existing, although it should exist").arg(path));
+
     };
 
-    static std::optional<QString> createTempDirectory(const QString& directoryName, QFileDevice::Permissions permissions = allReadWrite) {
-        const QString resultingPath = tempDir().filePath(directoryName);
-        if (!QDir{}.mkpath(resultingPath)) {
-            qCritical() << "Can not create directory: "<<resultingPath;
-            return std::nullopt;
-        }
+    static std::expected<QString, QString> createTempDirectory(const QString& directoryName, QFileDevice::Permissions permissions = allReadWrite) {
+        const QString resultingPath = tempDir().value().get().filePath(directoryName);
+        if (!QDir{}.mkpath(resultingPath))
+            return std::unexpected<QString>(QString("Can not create directory: %1").arg(resultingPath));
 
-        if (!QFile::setPermissions(resultingPath, permissions)) {
-            qCritical() << "Can not set permissions for: "<<resultingPath;
-            return std::nullopt;
-        }
-        return std::optional<QString>{resultingPath};
+        return (QFile::setPermissions(resultingPath, permissions)) ?
+            std::expected<QString, QString>(resultingPath) :
+            std::unexpected<QString>(QString("Can not set permissions for: %1").arg(resultingPath));
     }
 
-    static std::optional<QByteArray> tempFileData(const QString& filePath) {
+    static std::expected<QByteArray, QString> tempFileData(const QString& filePath) {
         QFile file{filePath};
-        if (!file.open(QIODevice::ReadOnly)) {
-            qCritical() << "Error opening file: "<<filePath<<" for reading. "
-                        << file.errorString();
-            return std::nullopt;
-        }
-        return std::optional<QByteArray>{file.readAll()};
+        if (!file.open(QIODevice::ReadOnly))
+            return std::unexpected<QString>(QString("Error opening file: %1 for reading. Error: %2")
+                .arg(filePath).arg(file.errorString()));
+        return std::expected<QByteArray, QString>(file.readAll());
     };
 };
 

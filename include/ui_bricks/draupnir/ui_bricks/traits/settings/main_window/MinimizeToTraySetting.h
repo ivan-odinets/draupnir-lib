@@ -25,9 +25,11 @@
 #ifndef MINIMIZETOTRAYSETTING_H
 #define MINIMIZETOTRAYSETTING_H
 
-#include <QString>
+#include <QObject>
 
-namespace Draupnir::Settings::MainWindow
+#include "draupnir/settings_registry/concepts/SettingTraitConcept.h"
+
+namespace Draupnir::Ui::Settings::MainWindow
 {
 
 /*! @struct MinimizeToTraySetting draupnir/settings_registry/traits/settings/main_window/MinimizeToTraySetting.h
@@ -51,8 +53,14 @@ struct MinimizeToTraySetting
 
     /*! @brief Return the default value - false. */
     static bool defaultValue() { return false; }
+
+    static QString menuDisplayName() { return QObject::tr("Minimize to tray"); }
 };
 
-}; // namespace Draupnir::Settings::MainWindow
+static_assert(Draupnir::Settings::SettingTrait::HasMenuDisplayName<MinimizeToTraySetting>);
+
+} // namespace Draupnir::Ui::Settings::MainWindow
+
+#include "draupnir/settings_registry/serialization/values/SimpleSerializerTemplate.h" // IWYU pragma: keep
 
 #endif // MINIMIZETOTRAYSETTING_H

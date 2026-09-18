@@ -55,22 +55,22 @@ public:
 
     /*! @brief Stores a single received message.
      *  @param message Shared pointer to the received message. */
-    void handleMessage(const Draupnir::Messages::MessagePtr& message) override final {
+    void handleMessage(const Draupnir::Logging::MessagePtr& message) override final {
         m_messagesReceived.append(message);
     }
 
     /*! @brief Stores all messages from a received message list.
      * @param messageList List of messages to store.
      * @details Messages are appended in their original order. */
-    void handleMessageList(const Draupnir::Messages::MessageList& messageList) override final {
+    void handleMessageList(const Draupnir::Logging::MessageList& messageList) override final {
         m_messagesReceived.append(messageList);
     };
 
     /*! @brief Messages received by this mock, stored in delivery order. */
-    const Draupnir::Messages::MessageList& messagesReceived() const { return m_messagesReceived; }
+    const Draupnir::Logging::MessageList& messagesReceived() const { return m_messagesReceived; }
 
 private:
-    Draupnir::Messages::MessageList m_messagesReceived;
+    Draupnir::Logging::MessageList m_messagesReceived;
 };
 
 #endif // MESSAGEHANDLERMOCKTEMPLATE_H

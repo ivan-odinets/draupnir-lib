@@ -25,11 +25,10 @@
 #include <QtTest>
 
 #include "draupnir-test/helpers/FileTestHelpers.h"
-#include "draupnir-test/mocks/DummyFiles.h"
+#include "draupnir-test/files/DummyFiles.h"
 
 /*! @class AbstractJsonFileTest tests/modules/files/unit/AbstractJsonFileTest.cpp
- *  @ingroup Files
- *  @ingroup Tests
+ *  @ingroup FilesTests
  *  @brief Unit tests for @ref Draupnir::Files::AbstractJsonFile class. */
 
 class AbstractJsonFileTest : public QObject
@@ -60,13 +59,17 @@ private:
     }};
     QString invalidJsonFilePath;
 
-    const QString filePathToWrite{"json_file_written.json"};
+    QString filePathToWrite{};
 
     DummyJsonFile* file = nullptr;
 
 private slots:
     void initTestCase() {
-        auto result = FileTestHelper::createTempFile(
+        auto result = FileTestHelper::getTempFilePath("json_file_written.json");
+        QVERIFY(result.has_value());
+        filePathToWrite = result.value();
+
+        result = FileTestHelper::createTempFile(
             "valid_json.json", jsonDocument.toJson() );
         QVERIFY(result.has_value());
         validJsonFilePath = result.value();

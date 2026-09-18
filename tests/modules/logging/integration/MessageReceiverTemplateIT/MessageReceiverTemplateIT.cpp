@@ -22,15 +22,15 @@
  *
  */
 
-#include <QtTest>
 #include <QCoreApplication>
 
 #include "draupnir/logging/core/MessageReceiverTemplate.h"
-#include "draupnir/messages/traits/categories/DefaultMessageCategoryTrait.h"
-#include "draupnir/messages/traits/categories/NetworkMessageCategoryTrait.h"
+#include "draupnir/logging/traits/categories/DefaultMessageCategoryTrait.h"
+#include "draupnir/logging/traits/categories/NetworkMessageCategoryTrait.h"
+
+#include <QtTest>
 
 using namespace Draupnir::Logging;
-using namespace Draupnir::Messages;
 
 /*! @class MessageReceiverTemplateIT tests/modules/logging/integration/MessageReceiverTemplateIT.cpp
  *  @ingroup LoggingTests
@@ -56,7 +56,6 @@ private:
     };
 
 private slots:
-
     void init() { receiver = new MessageReceiver; }
     void cleanup() { delete receiver; receiver = nullptr; }
 

@@ -22,15 +22,18 @@
  *
  */
 
-#include "draupnir/ui_bricks/ui/menus/MenuTemplate.h"
+#include "draupnir/ui_bricks/menus/components/MenuTemplate.h"
 
 #include <QCoreApplication>
 #include <QtTest>
 
-#include "draupnir/ui_bricks/traits/menu_entries/FileMenuEntries.h"
-#include "draupnir/ui_bricks/traits/menu_entries/HelpMenuEntries.h"
-#include "draupnir/ui_bricks/traits/menu_entries/decoration/SeparatorEntry.h"
-#include "draupnir/ui_bricks/traits/menu_entries/templates/MenuTemplateEntry.h"
+#include "draupnir/ui_bricks/menus/entries/common/ExitApplicationEntry.h"
+#include "draupnir/ui_bricks/menus/entries/file/FileNewEntry.h"
+#include "draupnir/ui_bricks/menus/entries/file/FileOpenEntry.h"
+#include "draupnir/ui_bricks/menus/entries/file/RecentFilesEntry.h"
+#include "draupnir/ui_bricks/menus/entries/help/AboutQtEntry.h"
+#include "draupnir/ui_bricks/menus/entries/decoration/SeparatorEntry.h"
+#include "draupnir/ui_bricks/menus/entries/MenuTemplateEntry.h"
 
 #include "draupnir-test/helpers/TypeHelpers.h"
 
@@ -49,11 +52,10 @@ private:
         FileNewEntry,
         FileOpenEntry,
         SeparatorEntry,
-        RecentFileEntry,
+        RecentFilesEntry,
         MenuTemplateEntry<[]() { return QString{"Help!"}; },
             FileNewEntry,
-            AboutAppMenuTrait,
-            AboutQtMenuTrait
+            AboutQtEntry
         >
     >;
     Menu* menu;
@@ -70,10 +72,8 @@ private slots:
     void test_count() {
         QCOMPARE(menu->entriesCount(), 5);
 
-        QCOMPARE(menu->recursiveEntriesCount<AboutAppMenuTrait>(), 1);
-        QCOMPARE(menu->recursiveEntriesCount<AboutAppMenuTrait>(), 1);
-        QCOMPARE(menu->recursiveEntriesCount<FileNewEntry>(), 2);
-        QCOMPARE(menu->recursiveEntriesCount<ExitApplicationEntry>(), 0);
+        QCOMPARE(menu->recursiveCountOf<FileNewEntry>(), 2);
+        QCOMPARE(menu->recursiveCountOf<ExitApplicationEntry>(), 0);
     }
 
     void test_if_all_entries_properly_initialized() {
@@ -81,11 +81,11 @@ private slots:
         TYPE_COMPARE(decltype(menu->getUiElement<FileNewEntry>()),QAction*);
         QVERIFY(menu->getUiElement<FileOpenEntry>() != nullptr);
         TYPE_COMPARE(decltype(menu->getUiElement<FileOpenEntry>()),QAction*);
-        QVERIFY(menu->getUiElementRecursive<RecentFileEntry>() != nullptr);
-        TYPE_COMPARE(decltype(menu->getUiElement<RecentFileEntry>()),RecentFilesMenu*);
+        QVERIFY(menu->getUiElementRecursive<RecentFilesEntry>() != nullptr);
+        TYPE_COMPARE(decltype(menu->getUiElement<RecentFilesEntry>()),RecentFilesMenu*);
 
-        QVERIFY(menu->getUiElementRecursive<AboutAppMenuTrait>() != nullptr);
-        TYPE_COMPARE(decltype(menu->getUiElementRecursive<AboutAppMenuTrait>()),QAction*);
+        QVERIFY(menu->getUiElementRecursive<AboutQtEntry>() != nullptr);
+        TYPE_COMPARE(decltype(menu->getUiElementRecursive<AboutQtEntry>()),QAction*);
     }
 
     void test_contains() {
@@ -93,8 +93,8 @@ private slots:
         QVERIFY(menu->contains<FileOpenEntry>());
         QVERIFY(menu->contains<SeparatorEntry>());
 
-        QCOMPARE(menu->contains<AboutAppMenuTrait>(), false);
-        QCOMPARE(menu->recursiveContains<AboutAppMenuTrait>(), true);
+        QCOMPARE(menu->contains<AboutQtEntry>(), false);
+        QCOMPARE(menu->recursiveContains<AboutQtEntry>(), true);
     }
 };
 

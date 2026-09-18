@@ -164,11 +164,11 @@ private slots:
         auto emptyGroup = dummyLogger->beginMessageGroup();
         const QString messageText = "text";
         const QString messageBrief = "brief";
-        const auto expectedType = Draupnir::Messages::MessageType{
-            Draupnir::Messages::MessageLevel::Debug,
-            Draupnir::Messages::MessageCategory::Default
+        const auto expectedType = MessageType{
+            MessageLevel::Debug,
+            MessageCategory::Default
         };
-        Draupnir::Messages::MessagePtr messagePtr = nullptr;
+        MessagePtr messagePtr = nullptr;
 
         // Check if logDebug(const QString& text) is producing propper debug messages
         dummyLogger->logDebug(messageText);
@@ -177,7 +177,7 @@ private slots:
         QVERIFY(dummyLogger->m_messageGroupsMap[emptyGroup].isEmpty());
         messagePtr = dummyLogger->m_tempMessageStorage.last();
         // Check if Message if what we expect
-        QCOMPARE(messagePtr->brief(), Draupnir::Messages::MessageLevel::debugDisplayName());
+        QCOMPARE(messagePtr->brief(), MessageLevel::debugDisplayName());
         QCOMPARE(messagePtr->what(), messageText);
         QCOMPARE(messagePtr->type(), expectedType);
 
@@ -199,7 +199,7 @@ private slots:
         QVERIFY(dummyLogger->m_messageGroupsMap[emptyGroup].isEmpty());
         messagePtr = dummyLogger->m_messageGroupsMap[group].last();
         // Check if Message if what we expect
-        QCOMPARE(messagePtr->brief(), Draupnir::Messages::MessageLevel::debugDisplayName());
+        QCOMPARE(messagePtr->brief(), MessageLevel::debugDisplayName());
         QCOMPARE(messagePtr->what(), messageText);
         QCOMPARE(messagePtr->type(), expectedType);
 
@@ -224,11 +224,11 @@ private slots:
         auto emptyGroup = dummyLogger->beginMessageGroup();
         const QString messageText = "text";
         const QString messageBrief = "brief";
-        const auto expectedType = Draupnir::Messages::MessageType{
-            Draupnir::Messages::MessageLevel::Info,
-            Draupnir::Messages::MessageCategory::Default
+        const auto expectedType = MessageType{
+            MessageLevel::Info,
+            MessageCategory::Default
         };
-        Draupnir::Messages::MessagePtr messagePtr = nullptr;
+        MessagePtr messagePtr = nullptr;
 
         // Check if logInfo(const QString& text) is producing propper info messages
         dummyLogger->logInfo(messageText);

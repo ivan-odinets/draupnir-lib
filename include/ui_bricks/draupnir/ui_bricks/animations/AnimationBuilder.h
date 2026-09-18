@@ -30,7 +30,7 @@
 #include <QScreen>
 #include <QWindow>
 
-#include "draupnir/ui_bricks/ui/widgets/AnimationOverlayWidget.h"
+#include "draupnir/ui_bricks/widgets/components/AnimationOverlayWidget.h"
 
 namespace Draupnir::Ui
 {

@@ -69,7 +69,6 @@ std::expected<void,QString> AbstractFile::open(const QFileInfo& fileInfo)
 
 std::expected<void,QString> AbstractFile::save()
 {
-    Q_ASSERT(!isUntitled());
     return saveAs(fileInfo());
 }
 

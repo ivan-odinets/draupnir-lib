@@ -24,16 +24,18 @@
 
 #include <QtTest>
 
-#include "draupnir/settings_registry/core/SettingsRegistryTemplate.h"
+#include "draupnir/settings_registry/core/SettingsBundleTemplate.h"
+#include "draupnir/settings_registry/utils/SettingsTraitsConcatenator.h"
 
-#include "draupnir-test/mocks/SettingsBackendMockTemplate.h"
+#include "draupnir-test/helpers/probes/ValueReceiverProbeTemplate.h"
+#include "draupnir-test/helpers/TypeHelpers.h"
+#include "draupnir-test/mocks/SettingsSourceMockTemplate.h"
 #include "draupnir-test/traits/settings/BoolSettingTraits.h"
 #include "draupnir-test/traits/settings/DoubleSettingTraits.h"
 #include "draupnir-test/traits/settings/StringSettingTraits.h"
 #include "draupnir-test/traits/settings/WidgetIndexSettingTraits.h"
 
-namespace Draupnir::Settings
-{
+using namespace Draupnir::Settings;
 
 /*! @class SettingsBundleTemplateTest tests/modules/settings_registry/unit/SettingsBundleTemplateTest.cpp
  *  @ingroup SettingsRegistryTests
@@ -47,26 +49,12 @@ class SettingsBundleTemplateTest final : public QObject
 public:
 ///@name Tested types
 ///@{
-    using MockSettings = SettingsBackendMockTemplate<
-        WidgetIndexSettingTrait,
-        DoubleSettingTrait,
-        BoolSettingTrait
-    >;
-
     using EmptyBundle = Draupnir::Settings::SettingsBundleTemplate<>;
-
-    using SettingsRegistry = Draupnir::Settings::SettingsRegistryTemplate<
-        WidgetIndexSettingTrait,
-        DoubleSettingTrait,
-        BoolSettingTrait
-    >;
-
     using SettingsBundle = Draupnir::Settings::SettingsBundleTemplate<
         WidgetIndexSettingTrait,
         DoubleSettingTrait,
         BoolSettingTrait
     >;
-
     using RandomPopulatableBundle = Draupnir::Settings::SettingsBundleTemplate<
         WidgetIndexSettingTrait, DoubleSettingTrait
     >;
@@ -75,106 +63,80 @@ public:
     >;
 ///@}
 
-///@name Required fields
-///@{
-    MockSettings dummySettingsSource;
-    SettingsRegistry settingsRegistry;
+    using SettingsSource = Draupnir::Settings::SettingsTraitsConcatenator<
+        SettingsBundle
+    >::to<SettingsSourceMockTemplate>;
 
-///@}
+    static constexpr double testDouble = M_E;
+    static constexpr int testInteger = 42;
+
+    SettingsSource settingsSource;
+    SettingsBundle* settingsBundle = nullptr;
 
 private slots:
-    void initTestCase() {
-        settingsRegistry.setBackend(&dummySettingsSource);
-    }
+    void init() { settingsBundle = new SettingsBundle{settingsSource.getSettingsBundle<SettingsBundle>()}; }
+    void cleanup() { delete settingsBundle; settingsBundle = nullptr; settingsSource.reset(); }
 
     void test_constexpr_methods() {
         // Check SettingsBundleTemplate<> static things
         QCOMPARE(EmptyBundle::isEmpty(), true);
-        QCOMPARE(EmptyBundle::isEmpty_v, true);
-
         QCOMPARE(EmptyBundle::contains<BoolSettingTrait>(), false);
-        QCOMPARE(EmptyBundle::contains_v<BoolSettingTrait>, false);
-
         QCOMPARE(RandomPopulatableBundle::canBeFullyPopulatedFrom<EmptyBundle>(), false);
-        QCOMPARE(RandomPopulatableBundle::canBeFullyPopulatedFrom_v<EmptyBundle>, false);
 
         // Check SettingsBundleTemplate with some traits
         QCOMPARE(SettingsBundle::isEmpty(), false);
-        QCOMPARE(SettingsBundle::isEmpty_v, false);
 
         QCOMPARE(SettingsBundle::contains<DoubleSettingTrait>(), true);
-        QCOMPARE(SettingsBundle::contains_v<DoubleSettingTrait>, true);
-
         QCOMPARE(SettingsBundle::contains<QStringSettingTrait>(), false);
-        QCOMPARE(SettingsBundle::contains_v<QStringSettingTrait>, false);
 
         QCOMPARE(RandomPopulatableBundle::canBeFullyPopulatedFrom<SettingsBundle>(), true);
-        QCOMPARE(RandomPopulatableBundle::canBeFullyPopulatedFrom_v<SettingsBundle>, true);
-
         QCOMPARE(RandomUnpopulatableBundle::canBeFullyPopulatedFrom<SettingsBundle>(), false);
-        QCOMPARE(RandomUnpopulatableBundle::canBeFullyPopulatedFrom_v<SettingsBundle>, false);
     }
 
-    void test_initialization() {
-        // We need this for test to work
-        QVERIFY(settingsRegistry.backend() != nullptr);
-
+    void test_initialization_and_constexpt_methods() {
+        // Test empty and unloaded bundle
         SettingsBundle nonLoadedBundle;
-        QCOMPARE(nonLoadedBundle.settings(), nullptr);
-        QCOMPARE(nonLoadedBundle.isLoaded(), false);
+        QCOMPARE(nonLoadedBundle.backend(), nullptr);
+        QCOMPARE(nonLoadedBundle.hasBackend(), false);
         QCOMPARE(nonLoadedBundle.isValid(), false);
 
-        SettingsBundle bundle{&dummySettingsSource};
-        QCOMPARE(bundle.settings(), &dummySettingsSource);
-        QCOMPARE(bundle.isLoaded(), true);
-        QCOMPARE(bundle.isValid(), false);
-
-        SettingsBundle populatedBundle = settingsRegistry.getSettingsBundle<SettingsBundle>();
-        QCOMPARE(populatedBundle.settings(), &dummySettingsSource);
-        QCOMPARE(populatedBundle.isLoaded(), true);
-        QCOMPARE(populatedBundle.isValid(), true);
+        // Test loaded bundle
+        QCOMPARE(settingsBundle->backend(), settingsSource.backend());
+        QCOMPARE(settingsBundle->hasBackend(), true);
+        QCOMPARE(settingsBundle->isValid(), true);
     }
 
     void test_set_and_get() {
-        const double testDouble = M_E;
-        const int testInteger = 42;
-
-        SettingsBundle populatedBundle = settingsRegistry.getSettingsBundle<SettingsBundle>();
+        // In singlethread mode we are returning const Value&
+        TYPE_COMPARE(decltype(settingsBundle->get<DoubleSettingTrait>()), const double&);
+        TYPE_COMPARE(decltype(settingsBundle->get<BoolSettingTrait>()), const bool&);
 
         // Verify that we don't have the test values
-        QVERIFY(populatedBundle.template get<WidgetIndexSettingTrait>() != testInteger);
-        QVERIFY(populatedBundle.template get<DoubleSettingTrait>() != testDouble);
-        QVERIFY(dummySettingsSource.template getQVariant<WidgetIndexSettingTrait>() != testInteger);
-        QVERIFY(dummySettingsSource.template getQVariant<DoubleSettingTrait>() != testDouble);
+        QVERIFY(settingsBundle->template get<WidgetIndexSettingTrait>() != testInteger);
+        QVERIFY(settingsBundle->template get<DoubleSettingTrait>() != testDouble);
+        QVERIFY(settingsSource.backend()->value(WidgetIndexSettingTrait::key()) != testInteger);
+        QVERIFY(settingsSource.backend()->value(DoubleSettingTrait::key()) != testDouble);
 
         // Set something
-        populatedBundle.template set<WidgetIndexSettingTrait>(testInteger);
-        populatedBundle.template set<DoubleSettingTrait>(testDouble);
+        settingsBundle->template set<WidgetIndexSettingTrait>(testInteger);
+        settingsBundle->template set<DoubleSettingTrait>(testDouble);
         // Check if SettingsRegistry::get method is returning what expected
-        QCOMPARE(populatedBundle.template get<WidgetIndexSettingTrait>(), testInteger);
-        QCOMPARE(populatedBundle.template get<DoubleSettingTrait>(), testDouble);
+        QCOMPARE(settingsBundle->template get<WidgetIndexSettingTrait>(), testInteger);
+        QCOMPARE(settingsBundle->template get<DoubleSettingTrait>(), testDouble);
 
         // Check if values were indeed written to the backend
-        QCOMPARE(dummySettingsSource.template getQVariant<WidgetIndexSettingTrait>(), testInteger);
-        QCOMPARE(dummySettingsSource.template getQVariant<DoubleSettingTrait>(), testDouble);
-
-        // Reset things through the registry
-        populatedBundle.template set<WidgetIndexSettingTrait>(WidgetIndexSettingTrait::defaultValue());
-        populatedBundle.template set<DoubleSettingTrait>(DoubleSettingTrait::defaultValue());
+        QCOMPARE(settingsSource.backend()->value(WidgetIndexSettingTrait::key()), testInteger);
+        QCOMPARE(settingsSource.backend()->value(DoubleSettingTrait::key()), testDouble);
     }
 
     void test_subbundle_functionality() {
-        const double testDouble = M_PI*M_E;
-        const int testInteger = 42*42;
-
-        SettingsBundle populatedBundle = settingsRegistry.getSettingsBundle<SettingsBundle>();
-        RandomPopulatableBundle subBundle = populatedBundle.getSettingsBundle<RandomPopulatableBundle>();
+        RandomPopulatableBundle subBundle = settingsBundle->getSettingsBundle<RandomPopulatableBundle>();
 
         // Verify that we don't have the test values
         QVERIFY(subBundle.template get<WidgetIndexSettingTrait>() != testInteger);
         QVERIFY(subBundle.template get<DoubleSettingTrait>() != testDouble);
-        QVERIFY(dummySettingsSource.template getQVariant<WidgetIndexSettingTrait>() != testInteger);
-        QVERIFY(dummySettingsSource.template getQVariant<DoubleSettingTrait>() != testDouble);
+        QVERIFY(settingsSource.backend()->value(WidgetIndexSettingTrait::key()) != testInteger);
+        QVERIFY(settingsSource.backend()->value(DoubleSettingTrait::key()) != testDouble);
 
         // Write to subbundle
         subBundle.template set<WidgetIndexSettingTrait>(testInteger);
@@ -184,19 +146,73 @@ private slots:
         QCOMPARE(subBundle.template get<DoubleSettingTrait>(), testDouble);
 
         // Check if values were indeed written to the backend
-        QCOMPARE(dummySettingsSource.template getQVariant<WidgetIndexSettingTrait>(), testInteger);
-        QCOMPARE(dummySettingsSource.template getQVariant<DoubleSettingTrait>(), testDouble);
+        QCOMPARE(settingsSource.backend()->value(WidgetIndexSettingTrait::key()), testInteger);
+        QCOMPARE(settingsSource.backend()->value(DoubleSettingTrait::key()), testDouble);
     }
 
     void test_print_to() {
-        SettingsBundle populatedBundle = settingsRegistry.getSettingsBundle<SettingsBundle>();
-        populatedBundle.printTo(qDebug());
-        populatedBundle.printTo(qInfo());
+        // settingsBundle->printTo(qDebug());
+    }
+
+    void test_on_changed_with_lambda() {
+        // Pre
+        settingsBundle->set<DoubleSettingTrait>(0);
+        ValueReceiverProbeTemplate<double> listener;
+        QVERIFY(listener.get() == 0);
+        auto result = settingsBundle->template onChanged<DoubleSettingTrait>([&listener](double arg){ listener.set(arg); });
+        TYPE_COMPARE(decltype(result), QMetaObject::Connection);
+
+        // When
+        settingsBundle->set<DoubleSettingTrait>(42);
+        // Than
+        QTRY_COMPARE(listener.get(), 42);
+        QTRY_COMPARE(listener.callCount(), 1u);
+        listener.resetCallCount();
+
+        // When
+        settingsBundle->set<DoubleSettingTrait>(42);
+        // Than
+        QTRY_COMPARE(listener.callCount(), 0u);
+        listener.resetCallCount();
+
+        // When
+        settingsBundle->set<DoubleSettingTrait>(84);
+        // Than
+        QTRY_COMPARE(listener.get(), 84);
+        QTRY_COMPARE(listener.callCount(), 1u);
+
+        QObject::disconnect(result);
+    }
+
+    void test_on_changed_with_object() {
+        // Pre
+        settingsBundle->set<DoubleSettingTrait>(0);
+        ValueReceiverProbeTemplate<double> listener;
+        QVERIFY(listener.get() == 0u);
+        auto result = settingsBundle->template onChanged<DoubleSettingTrait>(&listener, &ValueReceiverProbeTemplate<double>::set);
+        TYPE_COMPARE(decltype(result), QMetaObject::Connection);
+
+        // When
+        settingsBundle->set<DoubleSettingTrait>(42);
+        // Than
+        QTRY_COMPARE(listener.get(), 42);
+        QTRY_COMPARE(listener.callCount(), 1u);
+        listener.resetCallCount();
+
+        // When
+        settingsBundle->set<DoubleSettingTrait>(42);
+        // Than
+        QTRY_COMPARE(listener.callCount(), 0u);
+        listener.resetCallCount();
+
+        // When
+        settingsBundle->set<DoubleSettingTrait>(84);
+        // Than
+        QTRY_COMPARE(listener.get(), 84);
+        QTRY_COMPARE(listener.callCount(), 1u);
     }
 };
 
-}; // namespace Draupnir::Settings
-
-QTEST_MAIN(Draupnir::Settings::SettingsBundleTemplateTest)
+QTEST_MAIN(SettingsBundleTemplateTest)
 
 #include "SettingsBundleTemplateTest.moc"

@@ -1,7 +1,7 @@
 TEST_NAME = $$basename(PWD)
-include(../../../../common/TestConfig.pri)
+include(../../../../pri/TestConfig.pri)
 
-include(../../../../common/TypeHelpers.pri)
+include(../../../../pri/helpers/TypeHelpers.pri)
 
 include(../../../../../modules/Utils.pri)
 

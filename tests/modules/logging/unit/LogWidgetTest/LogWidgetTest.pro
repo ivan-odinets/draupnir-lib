@@ -1,13 +1,14 @@
 TEST_NAME = $$basename(PWD)
-include(../../../../common/TestConfig.pri)
+include(../../../../pri/TestConfig.pri)
 
 QT += widgets
 
-DEFINES += DRAUPNIR_SETTINGS_USE_CUSTOM
+DEFINES += DRAUPNIR_SETTINGS_REGISTRY_CUSTOM_BACKEND
+DEFINES += DRAUPNIR_SETTINGS_REGISTRY_SINGLETHREAD
 DEFINES += DRAUPNIR_LOGGING_SINGLETHREAD
 
-include(../../../../common/MessageHandlerMock.pri)
-include(../../../../common/SettingsSourceMockTemplate.pri)
+include(../../../../pri/mocks/MessageHandlerMock.pri)
+include(../../../../pri/mocks/SettingsSourceMockTemplate.pri)
 
 include(../../../../../modules/Logging.pri)
 

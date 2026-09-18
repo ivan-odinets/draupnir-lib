@@ -22,17 +22,15 @@
  *
  */
 
-#include <QtTest>
-
-#include <QSignalSpy>
-
-#include "draupnir-test/helpers/FileTestHelpers.h"
-#include "draupnir-test/mocks/DummyFiles.h"
 #include "draupnir/files/ScopedFileTemplate.h"
 
+#include <QtTest>
+
+#include "draupnir-test/helpers/FileTestHelpers.h"
+#include "draupnir-test/files/DummyFiles.h"
+
 /*! @class ScopedFileTemplateTest tests/modules/files/unit/ScopedFileTemplateTest.cpp
- *  @ingroup Files
- *  @ingroup Tests
+ *  @ingroup FilesTests
  *  @brief Unit tests for @ref Draupnir::Files::ScopedFileTemplate class. */
 
 class ScopedFileTemplateTest : public QObject
@@ -53,7 +51,7 @@ private:
 
 private slots:
     void initTestCase() {
-        QVERIFY(FileTestHelper::tempDir().isValid());
+        QVERIFY(FileTestHelper::tempDir()->get().isValid());
 
         auto result = FileTestHelper::createTempFile("file_to_read.txt", fileData );
         QVERIFY(result.has_value());

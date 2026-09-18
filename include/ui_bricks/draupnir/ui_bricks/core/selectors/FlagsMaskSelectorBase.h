@@ -27,9 +27,10 @@
 
 #include <QDebug>
 
-#include "draupnir/ui_bricks/concepts/UiTraitConcepts.h"
+#include "draupnir/ui_bricks/concepts/ComponentConcepts.h"
+#include "draupnir/ui_bricks/concepts/UiEntryConcepts.h"
 #include "draupnir/ui_bricks/utils/CheckableUiElementHelper.h"
-#include "draupnir/utils/class_macros.h"
+#include "draupnir/utils/macro/class_macros.h"
 #include "draupnir/utils/template_detectors.h"
 #include "draupnir/utils/tuple_like_merge.h"
 #include "draupnir/utils/type_presence.h"
@@ -652,12 +653,12 @@ private:
     static QString _getDisplayString() {
         using Trait = typename Wrapper::Type;
 
-        if constexpr (HasDisplayName<Trait>) {
+        if constexpr (Draupnir::Ui::UiEntry::HasDisplayNameMethod<Trait>) {
             return Trait::displayName();
-        } else if constexpr (HasValueToDisplayName<_Flags, _Flags>) {
+        } else if constexpr (Draupnir::Ui::UiEntry::HasValueToDisplayNameMethod<_Flags, _Flags>) {
             return _Flags::toDisplayName(_Flags{Trait::value()});
         } else {
-            static_assert(HasDisplayName<Trait> || HasValueToDisplayName<_Flags, _Flags>,
+            static_assert(Draupnir::Ui::UiEntry::HasDisplayNameMethod<Trait> || Draupnir::Ui::UiEntry::HasValueToDisplayNameMethod<_Flags, _Flags>,
                 "Can not resolve display string for selector entry." );
             return {};
         }
@@ -767,7 +768,8 @@ private:
      *           Current mask:  0b0111 | 0b0111
      *           Checked:         true |  false
      *           @endcode
-     * @note This overload is available only when the selector contains at least one displayed preset mask. */
+     * @note This overload is available only when the selector contains at least one displayed preset mask.
+     * @todo Bug: Seems that NotificationMenus are not working with this base properly. */
     template<class TupleElement> requires (
         _hasAnyDisplayedMasks && draupnir::utils::is_instantiation_of_v<TupleElement, _MaskTraitWrapper>
     )

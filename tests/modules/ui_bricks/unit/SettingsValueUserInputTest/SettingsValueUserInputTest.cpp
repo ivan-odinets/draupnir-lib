@@ -22,31 +22,40 @@
  *
  */
 
-#include <QtTest>
 #include <QCoreApplication>
 
-#include "draupnir-test/helpers/UiTestHelper.h"
+#include <QtTest>
+
+#include "draupnir/ui_bricks/utils/SettingsValueUserInput.h"
+
+#include "draupnir-test/helpers/ui/scenarios/InputDialogScenario.h"
 #include "draupnir-test/traits/settings/DoubleSettingTraits.h"
 #include "draupnir-test/traits/settings/IntegerSettingTraits.h"
 #include "draupnir-test/traits/settings/StringSettingTraits.h"
 
-#include "draupnir/ui_bricks/utils/SettingsValueUserInput.h"
-
-namespace Draupnir::Ui {
+using namespace Draupnir::Ui;
 
 /*! @class SettingsValueUserInputTest tests/modules/ui_bricks/unit/SettingsValueUserInputTest/SettingsValueUserInputTest.cpp
- *  @ingroup UiBricks
- *  @ingroup Tests
+ *  @ingroup UiBricksTests
  *  @brief Unit test for @ref Draupnir::Ui::SettingsValueUserInput. */
 
 class SettingsValueUserInputTest final : public QObject
 {
     Q_OBJECT
 private:
-    template<Settings::SettingTraitConcept Trait, class Value>
+    template<Draupnir::Settings::SettingTraitConcept Trait, class Value>
     static std::optional<typename Trait::Value> getInputResult(Value oldValue, Value newValue, bool shouldBeAccepted) {
-        UiTestHelper::scheduleQInputDialogUserInput(newValue,shouldBeAccepted);
-        return Handlers::SettingsValueUserInput<Trait>::getValue(oldValue);
+        UiScenarioResult uiScenarioResult = InputDialogScenario::start()
+            .setValue(newValue)
+            .accept(shouldBeAccepted)
+        .schedule();
+        auto dialogResult = SettingsValueUserInput<Trait>::getValue(oldValue);
+        uiScenarioResult.waitForFinished();
+        if (!uiScenarioResult.success()) {
+            qWarning() << "Ui Scenario failed: " << qUtf8Printable(uiScenarioResult.error());
+            return std::nullopt;
+        }
+        return dialogResult;
     }
 
     static constexpr double round(double value, int decimals) {
@@ -60,21 +69,21 @@ private slots:
         constexpr short oldInt = 42;
         constexpr short newInt = 142;
         // Test canceling dialog
-        auto result = getInputResult<ShortSettingTrait,short>(oldInt,newInt,false);
+        auto result = getInputResult<ShortSettingTrait,short>(oldInt, newInt, false);
         QVERIFY(result.has_value() == false);
 
         // Test accepting dialog
-        result = getInputResult<ShortSettingTrait,short>(oldInt,newInt,true);
+        result = getInputResult<ShortSettingTrait,short>(oldInt, newInt, true);
         QVERIFY(result.has_value());
         QCOMPARE(result.value(), newInt);
 
         // Test inputing values higher than short can contain.
-        result = getInputResult<ShortSettingTrait,int>(oldInt,100000,true);
+        result = getInputResult<ShortSettingTrait,int>(oldInt, 100000, true);
         QVERIFY(result.has_value());
         QCOMPARE(result.value(), std::numeric_limits<short>::max());
 
         // Test inputing values lower than short can contain.
-        result = getInputResult<ShortSettingTrait,int>(oldInt,-100000,true);
+        result = getInputResult<ShortSettingTrait,int>(oldInt, -100000, true);
         QVERIFY(result.has_value());
         QCOMPARE(result.value(), std::numeric_limits<short>::min());
 
@@ -93,21 +102,21 @@ private slots:
         constexpr int oldInt = 42;
         constexpr int newInt = 142;
         // Test canceling dialog
-        auto result = getInputResult<IntSettingTrait,int>(oldInt,newInt,false);
+        auto result = getInputResult<IntSettingTrait,int>(oldInt, newInt, false);
         QVERIFY(result.has_value() == false);
 
         // Test accepting dialog
-        result = getInputResult<IntSettingTrait,int>(oldInt,newInt,true);
+        result = getInputResult<IntSettingTrait,int>(oldInt, newInt, true);
         QVERIFY(result.has_value());
         QCOMPARE(result.value(), newInt);
 
         // Test restricted integer value from above
-        result = getInputResult<RestrictedIntSettingTrait,int>(oldInt,1000,true);
+        result = getInputResult<RestrictedIntSettingTrait,int>(oldInt, 1000,true);
         QVERIFY(result.has_value());
         QCOMPARE(result.value(), RestrictedIntSettingTrait::maximalValue());
 
         // Test restricted integer value from below
-        result = getInputResult<RestrictedIntSettingTrait,int>(oldInt,-1000,true);
+        result = getInputResult<RestrictedIntSettingTrait,int>(oldInt, -1000,true);
         QVERIFY(result.has_value());
         QCOMPARE(result.value(), RestrictedIntSettingTrait::minimalValue());
     }
@@ -116,11 +125,11 @@ private slots:
         constexpr float oldFloat = 1.55;
         constexpr float newFloat = 42.42;
         // Test canceling dialog
-        auto result = getInputResult<FloatSettingTrait>(oldFloat,newFloat,false);
+        auto result = getInputResult<FloatSettingTrait>(oldFloat, newFloat, false);
         QVERIFY(!result.has_value());
 
         // Test accepting dialog
-        result = getInputResult<FloatSettingTrait>(oldFloat,newFloat,true);
+        result = getInputResult<FloatSettingTrait>(oldFloat, newFloat, true);
         QVERIFY(result.has_value());
         QCOMPARE(result.value(), newFloat);
     }
@@ -143,7 +152,7 @@ private slots:
         constexpr double doubleWithinRange = M_E;
 
         // Test amount of decimals when accepted
-        auto result = getInputResult<RestrictedDoubleSettingTrait>(oldDouble,doubleWithinRange,true);
+        auto result = getInputResult<RestrictedDoubleSettingTrait>(oldDouble, doubleWithinRange, true);
         QVERIFY(result.has_value());
         QCOMPARE(result.value(), round(doubleWithinRange,RestrictedDoubleSettingTrait::floatingPointDecimals()));
 
@@ -183,8 +192,6 @@ private slots:
     }
 };
 
-} // namespace Draupnir::Ui
-
-QTEST_MAIN(Draupnir::Ui::SettingsValueUserInputTest)
+QTEST_MAIN(SettingsValueUserInputTest)
 
 #include "SettingsValueUserInputTest.moc"

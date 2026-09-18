@@ -27,7 +27,7 @@
 
 #include <QObject>
 
-#include "draupnir/messages/core/Message.h"
+#include "draupnir/logging/messages/Message.h"
 
 namespace Draupnir::Logging
 {
@@ -37,15 +37,10 @@ namespace Draupnir::Logging
  *  @brief Abstract base class for classes that receive and process logged messages.
  *
  *  @details @ref Draupnir::Logging::AbstractMessageReceiver is used by @ref Draupnir::Logging::Logger to forward created
- *           @ref Draupnir::Messages::MessagePtr objects to an external processing backend.
+ *           @ref Draupnir::Logging::MessagePtr objects to an external processing backend.
  *
  *           Implementations may store messages, forward them to log sinks, write them to files, expose them through Qt models,
- *           dispatch notifications, or perform any other application-specific processing.
- *
- * @see Draupnir::MessageSystem::AbstractMessageHandler
- * @see Draupnir::MessageSystem::MessageHandlerTemplate
- *
- * @todo Documentation: Write a page how and when inherit from this class. */
+ *           dispatch notifications, or perform any other application-specific processing. */
 
 class AbstractMessageReceiver : public QObject
 {
@@ -63,14 +58,14 @@ public:
     /*! @brief Default destructor. */
     virtual ~AbstractMessageReceiver() override = default;
 
-    /*! @brief Handles a single @ref Draupnir::Messages::MessagePtr object.
-     *  @param message @ref Draupnir::Messages::MessagePtr referencing the message object to be handled. */
-    virtual void handleMessage(const Draupnir::Messages::MessagePtr& message) = 0;
+    /*! @brief Handles a single @ref Draupnir::Logging::MessagePtr object.
+     *  @param message @ref Draupnir::Logging::MessagePtr referencing the message object to be handled. */
+    virtual void handleMessage(const Draupnir::Logging::MessagePtr& message) = 0;
 
-    /*! @brief Handles a @ref Draupnir::Messages::MessageList.
-     *  @param messageList @ref Draupnir::Messages::MessageList object containing @ref Draupnir::Messages::MessagePtr
+    /*! @brief Handles a @ref Draupnir::Logging::MessageList.
+     *  @param messageList @ref Draupnir::Logging::MessageList object containing @ref Draupnir::Logging::MessagePtr
      *         objects to be handled. */
-    virtual void handleMessageList(const Draupnir::Messages::MessageList& messageList) = 0;
+    virtual void handleMessageList(const Draupnir::Logging::MessageList& messageList) = 0;
 };
 
 } // namespace Draupnir::Logging

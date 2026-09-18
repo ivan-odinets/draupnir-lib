@@ -26,6 +26,7 @@
 
 #include "draupnir/settings_registry/utils/SettingsTraitsConcatenator.h"
 
+#include "draupnir-test/helpers/TypeHelpers.h"
 #include "draupnir-test/traits/settings/BoolSettingTraits.h"
 #include "draupnir-test/traits/settings/DoubleSettingTraits.h"
 #include "draupnir-test/traits/settings/StringSettingTraits.h"
@@ -33,17 +34,19 @@
 class ClassWithBundle
 {
 public:
-    using SettingsBundle = Draupnir::Settings::SettingsBundleTemplate<
-        BoolSettingTrait, QStringSettingTrait
-    >;
+    using SettingsBundle = Draupnir::Settings::SettingsBundleTemplate<BoolSettingTrait, QStringSettingTrait>;
 };
 
 class OtherClassWithBundle
 {
 public:
-    using SettingsBundle = Draupnir::Settings::SettingsBundleTemplate<
-        DoubleSettingTrait, QStringSettingTrait, FloatSettingTrait
-    >;
+    using SettingsBundle = Draupnir::Settings::SettingsBundleTemplate<DoubleSettingTrait, QStringSettingTrait, FloatSettingTrait>;
+};
+
+class ClassWithTrait
+{
+public:
+    using SettingTrait = OtherBoolSettingTrait;
 };
 
 class ClassWithoutBundle
@@ -52,8 +55,7 @@ public:
     using NotBundle = void;
 };
 
-namespace Draupnir::Settings
-{
+using namespace Draupnir::Settings;
 
 /*! @class SettingsTraitsConcatenatorTest tests/modules/settings_registry/unit/SettingsTraitsConcatenatorTest/SettingsTraitsConcatenatorTest.cpp
  *  @ingroup SettingsRegistryTests
@@ -63,6 +65,15 @@ class SettingsTraitsConcatenatorTest final : public QObject
 {
     Q_OBJECT
 private slots:
+    void test_random_stuff_is_handled() {
+        using ResultingConcatenator = Draupnir::Settings::SettingsTraitsConcatenator<
+            void, double, QStringList, std::tuple<QString, QObject*>
+        >;
+
+        TYPE_COMPARE(ResultingConcatenator::to<std::tuple>, std::tuple<>);
+        TYPE_COMPARE(ResultingConcatenator::toSettingsBundle, SettingsBundleTemplate<>);
+    }
+
     void test_complex_bundle_building() {
         using Result = Draupnir::Settings::SettingsTraitsConcatenator<
             Draupnir::Settings::SettingsBundleTemplate<
@@ -94,18 +105,20 @@ private slots:
         using Result = Draupnir::Settings::SettingsTraitsConcatenator<
             ClassWithBundle,
             ClassWithoutBundle,
-            OtherClassWithBundle
+            OtherClassWithBundle,
+            ClassWithTrait
         >::toSettingsBundle;
 
-        QCOMPARE(Result::isEmpty(), false);
-        QCOMPARE(Result::traitCount(), 4);
-        QCOMPARE(Result::contains_v<BoolSettingTrait>, true);
-        QCOMPARE(Result::contains_v<DoubleSettingTrait>, true);
-        QCOMPARE(Result::contains_v<QStringSettingTrait>, true);
-        QCOMPARE(Result::contains_v<FloatSettingTrait>, true);
+        QVERIFY(!Result::isEmpty());
+        QCOMPARE(Result::traitCount(), 5u);
+        QVERIFY(Result::contains<BoolSettingTrait>());
+        QVERIFY(Result::contains<OtherBoolSettingTrait>());
+        QVERIFY(Result::contains<DoubleSettingTrait>());
+        QVERIFY(Result::contains<QStringSettingTrait>());
+        QVERIFY(Result::contains<FloatSettingTrait>());
     }
 
-    void test_mergint_into_registry() {
+    void test_merging_into_registry() {
         using Result = Draupnir::Settings::SettingsTraitsConcatenator<
             ClassWithBundle,
             ClassWithoutBundle,
@@ -113,15 +126,13 @@ private slots:
             OtherClassWithBundle
         >::toSettingsRegistry;
 
-        QCOMPARE(Result::contains<BoolSettingTrait>(),true);
-        QCOMPARE(Result::contains<DoubleSettingTrait>(),true);
-        QCOMPARE(Result::contains<QStringSettingTrait>(),true);
-        QCOMPARE(Result::contains<FloatSettingTrait>(),true);
+        QVERIFY(Result::contains<BoolSettingTrait>());
+        QVERIFY(Result::contains<DoubleSettingTrait>());
+        QVERIFY(Result::contains<QStringSettingTrait>());
+        QVERIFY(Result::contains<FloatSettingTrait>());
     }
 };
 
-}; // namespace Draupnir::Settings
-
-QTEST_MAIN(Draupnir::Settings::SettingsTraitsConcatenatorTest)
+QTEST_MAIN(SettingsTraitsConcatenatorTest)
 
 #include "SettingsTraitsConcatenatorTest.moc"

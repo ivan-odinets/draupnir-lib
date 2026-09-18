@@ -28,6 +28,8 @@
 #include <QSize>
 #include <QString>
 
+#include "draupnir/settings_registry/concepts/SettingTraitConcept.h"
+
 namespace Draupnir::Logging::Settings
 {
 
@@ -51,8 +53,12 @@ struct IconSizeSettingTrait
     [[nodiscard]] static QSize defaultValue() { return QSize{64,64}; }
 };
 
+static_assert(Draupnir::Settings::SettingTraitConcept<IconSizeSettingTrait>);
+
 } // namespace LogWidget
 
 } // namespace Draupnir::Logging::Settings
+
+#include "draupnir/settings_registry/serialization/values/QSizeSerializer.h" // IWYU pragma: keep
 
 #endif // ICONSIZESETTING_H

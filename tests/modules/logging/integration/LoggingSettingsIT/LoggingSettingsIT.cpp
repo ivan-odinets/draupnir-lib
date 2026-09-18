@@ -29,21 +29,19 @@
 #include "draupnir/logging/traits/settings/log_widget/DisplayedMessageLevelsSettingTrait.h"
 #include "draupnir/logging/traits/settings/log_widget/DisplayedMessageViewItemFieldsSettingTrait.h"
 #include "draupnir/logging/traits/settings/log_widget/IconSizeSetting.h"
-#include "draupnir/messages/categories/MessageCategoriesSerializerTemplate.h"
-#include "draupnir/messages/traits/categories/DefaultMessageCategoryTrait.h"
-#include "draupnir/messages/traits/categories/NetworkMessageCategoryTrait.h"
-#include "draupnir/messages/utils/MessageCategoriesSerializer.h"
+#include "draupnir/logging/utils/MessageCategoriesRuntimeConfiguratorTemplate.h"
+#include "draupnir/logging/traits/categories/DefaultMessageCategoryTrait.h"
+#include "draupnir/logging/traits/categories/NetworkMessageCategoryTrait.h"
 
 #include "draupnir-test/mocks/SettingsSourceMockTemplate.h"
 
 using namespace Draupnir::Logging;
 using namespace Draupnir::Logging::Settings::LogWidget;
-using namespace Draupnir::Messages;
 using namespace Draupnir::Settings;
 
 /*! @class LoggingSettingsIT tests/modules/logging/integration/LoggingSettingsIT.cpp
  *  @ingroup LoggingTests
- *  @brief This is an integration test. */
+ *  @brief Integration tests for storing settings reuqired for the @ref Logging module. */
 
 class LoggingSettingsIT final : public QObject
 {
@@ -55,88 +53,87 @@ private:
         DisplayedMessageCategoriesSettingTrait,
         IconSizeSettingTrait
     >;
-    SettingsSource registry;
-
-    using MessageCategoriesSerializer = MessageCategoriesSerializerTemplate<
-        DefaultMessageCategoryTrait, NetworkMessageCategoryTrait
-    >;
+    SettingsSource settingsSource;
 
 private slots:
     void initTestCase() {
-        ValueSerializerTemplate<MessageCategories>::registerImplementation(
-            new MessageCategoriesSerializer
-        );
+        MessageCategoriesRuntimeConfiguratorTemplate<
+            DefaultMessageCategoryTrait, NetworkMessageCategoryTrait
+        >::configure();
     }
+
+    void cleanup() { settingsSource.reset(); }
 
     void test_message_categories_setting() {
         // Check if individual things are written properly
-        registry.set<DisplayedMessageCategoriesSettingTrait>(DefaultMessageCategoryTrait::value());
+        settingsSource.set<DisplayedMessageCategoriesSettingTrait>(DefaultMessageCategoryTrait::value());
         QCOMPARE(
-            registry.backend()->value(DisplayedMessageCategoriesSettingTrait::key()).toString(),
+            settingsSource.backend()->value(DisplayedMessageCategoriesSettingTrait::key()).toString(),
             DefaultMessageCategoryTrait::configString()
         );
 
         // Check if All is written properly
-        registry.set<DisplayedMessageCategoriesSettingTrait>(MessageCategories::All);
+        settingsSource.set<DisplayedMessageCategoriesSettingTrait>(MessageCategories::All);
         QCOMPARE(
-            registry.backend()->value(DisplayedMessageCategoriesSettingTrait::key()).toString(),
+            settingsSource.backend()->value(DisplayedMessageCategoriesSettingTrait::key()).toString(),
             MessageCategories::allConfigKey()
         );
 
         // Check if None is written properly
-        registry.set<DisplayedMessageCategoriesSettingTrait>(MessageCategories::None);
+        settingsSource.set<DisplayedMessageCategoriesSettingTrait>(MessageCategories::None);
         QCOMPARE(
-            registry.backend()->value(DisplayedMessageCategoriesSettingTrait::key()).toString(),
+            settingsSource.backend()->value(DisplayedMessageCategoriesSettingTrait::key()).toString(),
             MessageCategories::noneConfigKey()
         );
     }
 
     void test_message_fields_setting() {
         // Check if individual things are written properly
-        registry.set<DisplayedMessageViewItemFieldsSettingTrait>(MessageViewItemField::Brief);
+        settingsSource.set<DisplayedMessageViewItemFieldsSettingTrait>(MessageViewItemField::Brief);
         QCOMPARE(
-            registry.backend()->value(DisplayedMessageViewItemFieldsSettingTrait::key()).toString(),
+            settingsSource.backend()->value(DisplayedMessageViewItemFieldsSettingTrait::key()).toString(),
             MessageViewItemField::briefConfigToken()
         );
-        registry.set<DisplayedMessageViewItemFieldsSettingTrait>(MessageViewItemField::What);
+        settingsSource.set<DisplayedMessageViewItemFieldsSettingTrait>(MessageViewItemField::What);
         QCOMPARE(
-            registry.backend()->value(DisplayedMessageViewItemFieldsSettingTrait::key()).toString(),
+            settingsSource.backend()->value(DisplayedMessageViewItemFieldsSettingTrait::key()).toString(),
             MessageViewItemField::whatConfigToken()
         );
 
         // Check if All is written properly
-        registry.set<DisplayedMessageViewItemFieldsSettingTrait>(MessageViewItemFields::All);
+        settingsSource.set<DisplayedMessageViewItemFieldsSettingTrait>(MessageViewItemFields::All);
         QCOMPARE(
-            registry.backend()->value(DisplayedMessageViewItemFieldsSettingTrait::key()).toString(),
+            settingsSource.backend()->value(DisplayedMessageViewItemFieldsSettingTrait::key()).toString(),
             MessageViewItemFields::allConfigToken()
         );
     }
 
     void test_message_levels_setting() {
         // Check if individual things are written properly
-        registry.set<DisplayedMessageLevelsSettingTrait>(MessageLevel::Warning);
+        settingsSource.set<DisplayedMessageLevelsSettingTrait>(MessageLevel::Warning);
         QCOMPARE(
-            registry.backend()->value(DisplayedMessageLevelsSettingTrait::key()).toString(),
+            settingsSource.backend()->value(DisplayedMessageLevelsSettingTrait::key()).toString(),
             MessageLevel::warningToken()
         );
 
         // Check if All written properly
-        registry.set<DisplayedMessageLevelsSettingTrait>(MessageLevels::All);
+        settingsSource.set<DisplayedMessageLevelsSettingTrait>(MessageLevels::All);
         QCOMPARE(
-            registry.backend()->value(DisplayedMessageLevelsSettingTrait::key()).toString(),
+            settingsSource.backend()->value(DisplayedMessageLevelsSettingTrait::key()).toString(),
             MessageLevels::allToken()
         );
     }
 
     void test_icon_size_setting() {
         const QSize newSize{42,42};
-        QVERIFY(newSize != registry.get<IconSizeSettingTrait>());
+        const QVariant newSizeVariant = ValueSerializerTemplate<QSize>::toQVariant(newSize);
+        QVERIFY(newSize != settingsSource.get<IconSizeSettingTrait>());
 
         // Check if individual things are written properly
-        registry.set<IconSizeSettingTrait>(newSize);
+        settingsSource.set<IconSizeSettingTrait>(newSize);
         QCOMPARE(
-            registry.backend()->value(IconSizeSettingTrait::key()),
-            newSize
+            settingsSource.backend()->value(IconSizeSettingTrait::key()),
+            newSizeVariant
         );
     }
 };

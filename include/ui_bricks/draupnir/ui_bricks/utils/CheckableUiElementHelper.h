@@ -93,7 +93,7 @@ public:
     /*! @brief Helper method to create and connect a new checkable UI element.
      *  @param callable Slot to call on toggled/triggered(bool).
      *  @return A new UiElement* properly connected and checkable. */
-    template<typename F> requires(std::invocable<F,bool>)
+    template<typename F> requires(std::invocable<F, bool>)
     static UiElement* createConnectedUiElement(F&& callable) {
         UiElement* result = createUiElement();
         connectElement(result, std::forward<F>(callable));

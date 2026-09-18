@@ -25,6 +25,8 @@
 #ifndef APPSETTINGS_H
 #define APPSETTINGS_H
 
+#include "draupnir/settings_registry/core/AbstractSettingsBackend.h"
+
 #include <QDebug>
 #include <QSettings>
 #include <QString>
@@ -35,197 +37,61 @@ namespace Draupnir::Settings
 
 /*! @class AppSettings draupnir/settings_registry/core/AppSettings.h
  *  @ingroup SettingsRegistry
- *  @brief Wrapper class around `QSettings` providing sectioned access, optional config preservation, and enum support.
+ *  @brief Settings backend implementation backed by `QSettings`.
  *
- *  @details AppSettings simplifies work with application configuration stored via `QSettings`:
- *           - Provides access by section (Core, Network, Files, GUI, Global);
- *           - Allows "preserve mode" (if enabled, settings are never written to disk);
- *           - Offers templated methods for seamless enum <-> string conversion for config keys;
+ *  @details AppSettings adapts an owned `QSettings` instance to the @ref Draupnir::Settings::AbstractSettingsBackend interface.
  *
- *           To use enum types with AppSettings template methods, your type must be a class or struct (Container) that
- *           defines:
- *           - enum Type;
- *           - static Type fromConfigString(const QString&);
- *           - static QString toConfigString(Type);
+ *           The backend supports the standard settings operations exposed by @ref Draupnir::Settings::AbstractSettingsBackend
+ *           and optionally suppresses writes while preserve mode is enabled.
  *
- * @todo Cleanup: Remove unused things from this class.
- * @todo Question: Is this class indeed required? Or the preserveConfig functionality can be moved to the SettingsRegistryTemplate? */
+ *           Thread synchronization of backend operations is provided by @ref Draupnir::Settings::AbstractSettingsBackend in
+ *           multithread mode. The preserve-mode flag is stored atomically in multithread builds.
+ *
+ * @note AppSettings owns its underlying `QSettings` instance. When constructed from an externally provided `QSettings*`, ownership
+ *       is transferred to AppSettings. */
 
-class AppSettings
+class AppSettings final : public AbstractSettingsBackend
 {
 public:
-    /*! @brief Defines configuration sections (used as key prefixes). Global: keys without a specific section. Core, Network,
-     *         Files, GUI: map to corresponding QSettings sections/prefixes. */
-    enum Section {
-        Global,    /*!< @brief This corresponds to the default section of the config file: everything which is not fitting
-                               to the categories below. */
-        Core,      /*!< @brief This corresponds to the [core] section of config file. */        
-        Network,   /*!< @brief This corresponds to the [network] section of config file. */
-        Files,     /*!< @brief This corresponds to the [files] section of config file. */
-        GUI,       /*!< @brief This corresponds to the [gui] section of config file. */
-    };
-
-    /*! @brief Default constructor.
-     *  @details Initializes QSettings and sets preserveConfig to false. */
+    /*! @brief Constructs a backend using the default `QSettings` configuration. Preserve mode is disabled initially. */
     AppSettings();
 
-    /*! @brief Construct AppSettings object on base of provided QSettings.
-     *  @param settings - pointer to QSettings object.
-     * @note AppSettings will take ownership on the provided QSettings and will try to delete it within destructor. */
-    AppSettings(QSettings* settings) :
+    /*! @brief Constructs a backend using the provided `QSettings` instance.
+     *  @param settings QSettings instance to use as the underlying persistence implementation. Must not be `nullptr`.
+     *  @details Ownership of `settings` is transferred to AppSettings. Preserve mode is disabled initially.
+     * @todo Feature: Allow choosing behaviour for handling wrong arguments. Q_ASSERT / UB / fallback. For example by using
+     *       DRAUPNIR_ENABLE_SAFE_RELEASE macro. */
+    explicit AppSettings(QSettings* settings) :
+        m_preserveConfig{false},
         p_settings{settings}
-    {}
-
-    /*! @brief Destructor.
-     *  @details Synchronizes (flushes) changes and deletes internal QSettings instance. */
-    ~AppSettings();
-
-    /*! @brief Enable or disable preservation mode (no writing to config file).
-     *  @param arg - if true, changes will not be persisted to disk. */
-    void setPreserveConfig(bool arg) { m_preserveConfig = arg; }
-
-    /*! @brief Returns true if preservation mode is enabled. */
-    bool preserveConfig() const { return m_preserveConfig; }
-
-    /*! @brief Checks if a value exists by key (optionally in a given section).
-     * @param key - configuration key (optionally with section prefix).
-     * @return True if the value exists.
-     * @note If the provided key has no section specified (e.g. gui/mainWindowSize) - this method checks keys in the Global
-     *       section of config file. */
-    bool contains(const QString& key) const;
-
-    /*! @brief Checks if a value exists in the specified section.
-     *  @param section - section to look in.
-     *  @param key - key (relative to section).
-     *  @return True if the value exists. */
-    bool contains(Section section, const QString& key) const;
-
-    /*! @brief Removes a value from config by key (if not preserving). Does nothing if AppSettings::preserveConfig() is true.
-     *  @param key - configuration key (optionally with section prefix).
-     * @note If the provided key has no section specified (e.g. gui/mainWindowSize) - this method removes the key from the
-     *       Global section of config file. */
-    void remove(const QString& key);
-
-    /*! @brief Removes a value from a specific section (if not preserving). Does nothing if AppSettings::preserveConfig() is true.
-     *  @param section - section to remove from.
-     *  @param key - key to remove. */
-    void remove(Section section, const QString& key);
-
-///@name Generic QVariant-based access methods
-///@{
-
-    /*! @brief Reads a QVariant from config by key, with optional default.
-     *  @param key - configuration key.
-     *  @param defaultValue - value to return if key is missing.
-     *  @return The value (or defaultValue if missing).
-     * @note If the provided key has no section specified (e.g. gui/mainWindowSize) - this method reads keys from the Global
-     *       section of config file. */
-    QVariant value(const QString& key,const QVariant& defaultValue = QVariant()) const;
-
-    /*! @brief Reads a QVariant from a specific section.
-     *  @param section - section to look in.
-     *  @param key - key to read.
-     *  @param defaultValue - value to return if key is missing.
-     *  @return The value (or defaultValue if missing). */
-    QVariant value(Section section, const QString& key,const QVariant& defaultValue = QVariant()) const;
-
-    /*! @brief Writes a QVariant value to config by key (if not preserving). Does nothing if AppSettings::preserveConfig() is true.
-     *  @param key - key to write.
-     *  @param value - value to store.
-     * @note If the provided key has no section specified (e.g. gui/mainWindowSize) - this method writes keys to the Global
-     *       section of config file. */
-    void setValue(const QString& key,const QVariant& value);
-
-    /*! @brief Writes a QVariant value to config in a specific section (if not preserving). Does nothing if AppSettings::preserveConfig()
-     *         is true.
-     *  @param section - section to write in.
-     *  @param key - key to write.
-     *  @param value - value to store. */
-    void setValue(Section section, const QString& key,const QVariant& value);
-///@}
-
-///@name Templated enum-based access methods.
-///@{
-    /*! @brief Reads an enum value from config by key using a container with required static methods.
-     *  @tparam Container - class that must define: enum Type and static Type fromConfigString(const QString&).
-     *  @param key - configuration key.
-     *  @return Enum value parsed from string or default-constructed if missing.
-     * @note If the provided key has no section specified (e.g. gui/mainWindowSize) - this method writes keys to the Global
-     *       section of config file. */
-    template<class Container>
-    typename Container::Type value(const QString& key) {
-        const QString valueString = AppSettings::value(key,QString()).toString();
-        return Container::fromConfigString(valueString);
+    {
+        Q_ASSERT_X(settings, Q_FUNC_INFO, "Provided QSettings pointer is nullptr." );
     }
 
-    /*! @brief Reads an enum value from a specific section.
-     *  @tparam Container - class that must define: enum Type and static Type fromConfigString(const QString&).
-     *  @param section - section to look in.
-     *  @param key - key to read.
-     *  @return Enum value parsed from string or default-constructed if missing. */
-    template<class Container>
-    typename Container::Type value(Section section, const QString& key) {
-        return AppSettings::value<Container>(_sectionToString(section) + key);
-    }
+    /*! @brief Synchronizes and destroys the underlying `QSettings` instance. */
+    ~AppSettings() override;
 
-    /*! @brief Reads an enum value with a provided default.
-     *  @tparam Container - class that must define: enum Type and static Type fromConfigString(const QString&).
-     *  @param key - configuration key.
-     *  @param defaultValue - value to use if key is missing or invalid.
-     *  @return Enum value or defaultValue if missing.
-     * @note If the provided key has no section specified (e.g. gui/mainWindowSize) - this method writes keys to the Global
-     *       section of config file. */
-    template<class Container>
-    typename Container::Type value(const QString& key, const typename Container::Type defaultValue) {
-        const QString valueString = AppSettings::value(key,QString()).toString();
-        return (valueString.isEmpty()) ? defaultValue : Container::fromConfigString(valueString);
-    }
+    /*! @brief Enables or disables write preservation mode.
+     *  @param preserve If `true`, subsequent write requests through this backend are ignored. */
+    void setPreserveConfig(bool arg);
 
-    /*! @brief Reads an enum value from a specific section with default.
-     *  @tparam Container - class that must define: enum Type and static Type fromConfigString(const QString&).
-     *  @param section - section to look in.
-     *  @param key - key to read.
-     *  @param defaultValue - value to use if key is missing or invalid.
-     *  @return Enum value or defaultValue if missing. */
-    template<class Container>
-    typename Container::Type value(Section section, const QString& key, const typename Container::Type defaultValue) {
-        return AppSettings::value<Container>(_sectionToString(section) + key,defaultValue);
-    }
+    /*! @brief Returns whether write preservation mode is enabled.
+     *  @return `true` if writes through this backend are currently suppressed. */
+    [[nodiscard]] bool preserveConfig() const;
 
-    /*! @brief Writes an enum value to config by key using a container with required static methods. Does nothing if AppSettings::preserveConfig()
-     *         is true.
-     *  @tparam Container Class that must define: enum Type and static QString toConfigString(Type).
-     *  @param key - configuration key.
-     *  @param value - enum value to store (converted to string).
-     * @note If the provided key has no section specified (e.g. gui/mainWindowSize) - this method writes keys to the Global
-     *       section of config file. */
-    template<class Container>
-    void setValue(const QString& key, const typename Container::Type value) {
-        AppSettings::setValue(key,Container::toConfigString(value));
-    }
-
-    /*! @brief Writes an enum value to config in a specific section. Does nothing if AppSettings::preserveConfig()
-     *         is true.
-     *  @tparam Container Class that must define: enum Type and static QString toConfigString(Type).
-     *  @param section - section to write in.
-     *  @param key - key to write.
-     *  @param value - enum value to store (converted to string). */
-    template<class Container>
-    void setValue(Section section, const QString& key, const typename Container::Type value) {
-        AppSettings::setValue<Container>(_sectionToString(section)+key,value);
-    }
-///@}
+protected:
+    bool _containsImpl(const QString& key) const override final;
+    void _setValueImpl(const QString& key, const QVariant& value) override final;
+    QVariant _valueImpl(const QString& key, const QVariant& defaultValue) const override final;
 
 private:
     Q_DISABLE_COPY(AppSettings);
-    bool        m_preserveConfig;
-
+#ifdef DRAUPNIR_SETTINGS_REGISTRY_SINGLETHREAD
+    bool m_preserveConfig;
+#else // DRAUPNIR_SETTINGS_REGISTRY_SINGLETHREAD
+    std::atomic<bool> m_preserveConfig;
+#endif // !DRAUPNIR_SETTINGS_REGISTRY_SINGLETHREAD
     QSettings*  p_settings;
-
-    /*! @brief Converts a Section enum to its string prefix for use in config keys.
-     *  @param section - section to convert.
-     *  @return QString prefix for the section. */
-    static QString _sectionToString(Section section);
 };
 
 }; // namespace Draupnir::Settings

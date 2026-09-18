@@ -22,12 +22,11 @@
  *
  */
 
-#include <QtTest>
-#include <QtConcurrent>
-
 #include "draupnir/logging/core/Logger.h"
 
-#include "draupnir-test/helpers/ConcurrentTestHelpers.h"
+#include <QtTest>
+
+#include "draupnir-test/helpers/ConcurrencyTestHelpers.h"
 #include "draupnir-test/mocks/MessageReceiverMock.h"
 
 namespace Draupnir::Logging
@@ -55,7 +54,7 @@ private slots:
         constexpr int expectedGroupCount = threadCount * callCount;
 
         // Try to call Logger::beginMessageGroup method from many threads
-        ConcurrentTestHelpers::performSpamCalls(threadCount,callCount,[this](){
+        ConcurrencyTestHelpers::performSpamCalls(threadCount,callCount,[this](){
             static_cast<void>(dummyLogger->beginMessageGroup());
         });
 
@@ -76,7 +75,7 @@ private slots:
             groupList.append(dummyLogger->beginMessageGroup());
 
         // Try to call Logger::isGroupExisting method from many threads
-        ConcurrentTestHelpers::performSpamCalls(threadCount,callCount,[this,&groupList](){
+        ConcurrencyTestHelpers::performSpamCalls(threadCount,callCount,[this,&groupList](){
             int index = rand() % expectedGroupCount;
             QVERIFY(dummyLogger->isGroupExisting(groupList.at(index)));
         });
@@ -133,7 +132,7 @@ private slots:
         constexpr int expectedMessages = threadCount * callCount;
 
         // Try to call one of logging methods from many threads
-        ConcurrentTestHelpers::performSpamCalls(threadCount,callCount,[this](){
+        ConcurrencyTestHelpers::performSpamCalls(threadCount,callCount,[this](){
             dummyLogger->logDebug(QString{"Blah"});
         });
 
@@ -153,7 +152,7 @@ private slots:
         dummyLogger->setMessageReceiver(&dummyHandler);
 
         // Try to call one of logging methods from many threads
-        ConcurrentTestHelpers::performSpamCalls(threadCount, callCount, [this](){
+        ConcurrencyTestHelpers::performSpamCalls(threadCount, callCount, [this](){
             dummyLogger->logDebug(QString{"Blah"});
         });
 
@@ -172,7 +171,7 @@ private slots:
         const auto groupOne = dummyLogger->beginMessageGroup();
         const auto groupTwo = dummyLogger->beginMessageGroup();
 
-        ConcurrentTestHelpers::performSpamCalls(threadCount,callCount,[this,groupOne,groupTwo](){
+        ConcurrencyTestHelpers::performSpamCalls(threadCount,callCount,[this,groupOne,groupTwo](){
             if (rand() % 2) {
                 dummyLogger->logDebug("debug",groupOne);
             } else {

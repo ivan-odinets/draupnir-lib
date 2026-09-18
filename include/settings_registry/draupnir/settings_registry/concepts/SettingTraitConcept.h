@@ -27,13 +27,16 @@
 
 #include <QString>
 
+#include "draupnir/utils/macro/adapter_macro.h"
+
 namespace Draupnir::Settings
 {
 
 /*! @namespace SettingTrait
  *  @ingroup SettingsRegistry
  *  @brief Namespace containing concepts of individual elements of the setting traits objects.
- * @todo Question: Maybe it make sense to add validation of minimal / maximal value, precision etc here? */
+ * @todo Question: Maybe it make sense to add validation of minimal / maximal value, precision etc here?
+ * @todo Cleanup: Finalize names / location of concepts within this file. */
 
 namespace SettingTrait
 {
@@ -89,6 +92,11 @@ concept HasFloatingPointDecimals = requires {
     { Candidate::floatingPointDecimals() } -> std::convertible_to<int>;
 };
 
+template<class Candidate>
+concept HasMenuDisplayName = requires {
+    { Candidate::menuDisplayName() } -> std::same_as<QString>;
+};
+
 /*! @headerfile draupnir/settings_registry/concepts/SettingTraitConcept.h
  *  @ingroup SettingsRegistry
  *  @brief This concept requires type `Candidate` to have public static method `QString Candidate::settingDescription()` */
@@ -111,6 +119,11 @@ concept SettingTraitConcept =
     SettingTrait::HasValueType<Candidate> &&
     SettingTrait::HasDefaultValueMethod<Candidate>;
 
+template<class Candidate>
+concept HasNestedSettingTrait =
+    requires { typename Candidate::SettingTrait; } &&
+    SettingTraitConcept<typename Candidate::SettingTrait>;
+
 /*! @headerfile draupnir/settings_registry/concepts/SettingTraitConcept.h
  *  @ingroup SettingsRegistry
  *  @brief This concept is combination of three other concepts: @ref Draupnir::Settings::SettingTrait::HasValueType,
@@ -123,6 +136,8 @@ concept PrimitiveSettingTraitConcept =
     SettingTrait::HasKeyMethod<Candidate> &&
     SettingTrait::HasDefaultValueMethod<Candidate>;
 
-}; // namespace Draupnir::Settings
+DRAUPNIR_CONCEPT_ADAPTER(PrimitiveSettingTraitConcept, Adapter);
+
+} // namespace Draupnir::Settings
 
 #endif // SETTINGTRAITCONCEPT_H

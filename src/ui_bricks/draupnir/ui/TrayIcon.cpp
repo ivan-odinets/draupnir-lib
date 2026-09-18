@@ -59,4 +59,4 @@ void TrayIcon::addMenu(QMenu* menu)
     w_trayMenu->addMenu(menu);
 }
 
-};
+} // namespace Draupnir::Ui

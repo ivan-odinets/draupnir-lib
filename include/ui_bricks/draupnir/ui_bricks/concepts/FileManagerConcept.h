@@ -40,35 +40,7 @@ namespace Draupnir::Handlers
 
 namespace FileManagerConcept
 {
-    template<class Manager>
-    concept HasCloseCurrentFileMethod = requires(Manager manager) {
-        { manager.closeCurrentFile() } -> std::same_as<void>;
-    };
 
-    template<class Manager>
-    concept HasIsCurrentFileSavedMethod = requires(Manager manager) {
-        { manager.isCurrentFileSaved() } -> std::same_as<bool>;
-    };
-
-    template<class Manager>
-    concept HasHasNothingOpenedMethod = requires(Manager manager) {
-        { manager.hasNothingOpened() } -> std::same_as<bool>;
-    };
-
-    template<class Manager>
-    concept HasNewFileMethod = requires(Manager manager) {
-        { manager.newFile() } -> std::same_as<void>;
-    };
-
-    template<class Manager>
-    concept CanHaveMultipleFilesOpened =
-        requires { { Manager::canHaveMultipleFilesOpened() } -> std::same_as<bool>; } &&
-        Manager::canHaveMultipleFilesOpened();
-
-    template<class Manager>
-    concept HasOpenFileMethod = requires(Manager manager, QFileInfo i) {
-        manager.openFile(i);
-    };
 };
 
 };

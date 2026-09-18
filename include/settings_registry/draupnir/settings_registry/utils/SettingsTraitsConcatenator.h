@@ -32,67 +32,103 @@ namespace Draupnir::Settings
 {
 
 /*! @class SettingsTraitsConcatenator draupnir/settings_registry/utils/SettingsTraitsConcatenator.h
- *  @brief Utility class that normalizes a heterogeneous pack of types into settings-related bundles and registries.
+ *  @brief Normalizes and merges settings metadata exposed by a heterogeneous pack of types.
  *
- *  @details This class accepts an arbitrary pack of types `Things...`, where each element can be:
- *           - A type that exposes a nested `T::SettingsBundle` which is an instantiation of @ref Draupnir::Settings::SettingsBundleTemplate;
+ *  @details This utility accepts an arbitrary pack of types `Things...`. Each type may be:
+ *           - A type exposing a nested `T::SettingsBundle`;
+ *           - A type exposing a nested `T::SettingTrait`;
  *           - A direct instantiation of @ref Draupnir::Settings::SettingsBundleTemplate;
- *           - A valid setting trait (as determined by @ref Draupnir::Settings::SettingTraitConcept );
- *           - Or any other unrelated type;
+ *           - A setting trait satisfying @ref Draupnir::Settings::SettingTraitConcept;
+ *           - Or an unrelated type exposing no recognized settings metadata.
  *
- *           For each such type `T`, the internal machinery converts it to an appropriate `SettingsBundleTemplate<...>` form
- *           (or an empty bundle), and then merges all resulting bundles into a single settings bundle and/or settings registry,
- *           depending on the requested output.
+ *           Each type is normalized into a @ref Draupnir::Settings::SettingsBundleTemplate: nested bundles are used directly, nested
+ *           or direct setting traits are wrapped into single-trait bundles, and unrelated types produce empty bundles. The resulting
+ *           bundles are then merged into the requested output container.
+ *
+ *           A type exposing both `T::SettingsBundle` and `T::SettingTrait` is considered ambiguous and is rejected at compile time.
  *
  *           The main entry points are:
- *           - @ref to : generic conversion into an arbitrary "tuple-like" output container template;
- *           - @ref toSettingsRegistry : convenience alias that produces a unified @ref Draupnir::Settings::SettingsRegistryTemplate;
- *           - @ref toSettingsBundle : convenience alias that produces a unified @ref Draupnir::Settings::SettingsBundleTemplate. */
+ *           - @ref to - merges the normalized settings into an arbitrary compatible variadic output container;
+ *           - @ref toSettingsRegistry - produces a unified @ref Draupnir::Settings::SettingsRegistryTemplate;
+ *           - @ref toSettingsBundle - produces a unified @ref Draupnir::Settings::SettingsBundleTemplate.
+ * @todo Tests: Add compilation failure tests. And improve diagnostic messages. */
 
 template<class... Things>
 class SettingsTraitsConcatenator
 {
 private:
-    /*! @brief Normalizes arbitrary type `T` into a settings bundle type. This template performs the following conversion rules:
-     *         - If `T` exposes a nested `T::SettingsBundle` that is an instantiation of @ref Draupnir::Settings::SettingsBundleTemplate
-     *           - that type is used as the result;
-     *         - If `T` itself is an instantiation of @ref Draupnir::Settings::SettingsBundleTemplate — `T` is used as the result;
-     *         - If `T` is a valid setting trait (according to @ref SettingTraitConcept) - a single-trait bundle `SettingsBundleTemplate<T>`
-     *           is used as the result;
-     *         - Otherwise, an empty @ref Draupnir::Settings::SettingsBundleTemplate is used.
+    /*! @brief Normalizes an arbitrary type `T` into a settings bundle type.
+     *  @details The following conversion rules are applied:
+     *           - If `T` exposes a nested `T::SettingsBundle`, that bundle is used directly;
+     *           - If `T` exposes a nested `T::SettingTrait`, the trait is wrapped into `SettingsBundleTemplate<T::SettingTrait>`;
+     *           - If `T` itself is an instantiation of @ref SettingsBundleTemplate, `T` is used directly;
+     *           - If `T` satisfies @ref SettingTraitConcept, it is wrapped into `SettingsBundleTemplate<T>`;
+     *           - Otherwise, an empty `SettingsBundleTemplate<>` is produced.
      *
-     *         These rules allow callers to pass traits, handlers, existing bundles, or unrelated types, and always obtain a well-formed
-     *         bundle type as the output. */
-    template<
-        class T,
-        bool = HasNestedSettingsBundle<T>,
-        bool = draupnir::utils::is_instantiation_of_v<T,SettingsBundleTemplate>,
-        bool = SettingTraitConcept<T>
-    >
+     *           A type exposing both `T::SettingsBundle` and `T::SettingTrait` is rejected as ambiguous at compile time. */
+    template<class T>
     struct convertToBundle { using type = Settings::SettingsBundleTemplate<>; };
 
-    /*! @brief Specialization: `T` exposes a nested `T::SettingsBundle` which is a valid bundle. Uses `T::SettingsBundle` directly as the
-     *         resulting bundle type. */
-    template<class T>
-    struct convertToBundle<T, true, false, false> { using type = typename T::SettingsBundle; };
+    /*! @brief Specialization: `T` exposes a nested `T::SettingsBundle` which is a valid bundle. Uses `T::SettingsBundle`
+     *         directly as the resulting bundle type. */
+    template<class T> requires(
+        (HasNestedSettingsBundle<T>) &&
+        (!draupnir::utils::is_instantiation_of_v<T, SettingsBundleTemplate>) &&
+        (!SettingTraitConcept<T>) &&
+        (!HasNestedSettingTrait<T>)
+    )
+    struct convertToBundle<T> { using type = typename T::SettingsBundle; };
 
-    /*! @brief Specialization: `T` itself is a @ref SettingsBundleTemplate instantiation. Uses `T` directly as the resulting bundle type. */
-    template<class T>
-    struct convertToBundle<T, false, true, false> { using type = T; };
+    /*! @brief Specialization for a type exposing a nested `T::SettingTrait`. Wraps `T::SettingTrait` into `SettingsBundleTemplate<T::SettingTrait>`. */
+    template<class T> requires(
+        (!HasNestedSettingsBundle<T>) &&
+        (!draupnir::utils::is_instantiation_of_v<T, SettingsBundleTemplate>) &&
+        (!SettingTraitConcept<T>) &&
+        (HasNestedSettingTrait<T>)
+    )
+    struct convertToBundle<T> { using type = SettingsBundleTemplate<typename T::SettingTrait>; };
+
+    /*! @brief Specialization: `T` itself is a @ref SettingsBundleTemplate instantiation. Uses `T` directly as the resulting bundle
+     *         type. */
+    template<class T> requires(
+        (!HasNestedSettingsBundle<T>) &&
+        (draupnir::utils::is_instantiation_of_v<T, SettingsBundleTemplate>) &&
+        (!SettingTraitConcept<T>) &&
+        (!HasNestedSettingTrait<T>)
+    )
+    struct convertToBundle<T> { using type = T; };
 
     /*! @brief Specialization: `T` is a valid setting trait. Wraps the trait into a single-trait bundle @ref SettingsBundleTemplate. */
-    template<class T>
-    struct convertToBundle<T, false, false, true> { using type = SettingsBundleTemplate<T>; };
+    template<class T> requires(
+        (!HasNestedSettingsBundle<T>) &&
+        (!draupnir::utils::is_instantiation_of_v<T, SettingsBundleTemplate>) &&
+        (SettingTraitConcept<T>) &&
+        (!HasNestedSettingTrait<T>)
+    )
+    struct convertToBundle<T> { using type = SettingsBundleTemplate<T>; };
 
     /*! @brief Specialization: `T` is some random thing. */
-    template<class T>
-    struct convertToBundle<T, false, false, false> { using type = SettingsBundleTemplate<>; };
+    template<class T> requires(
+        (!HasNestedSettingsBundle<T>) &&
+        (!draupnir::utils::is_instantiation_of_v<T, SettingsBundleTemplate>) &&
+        (!SettingTraitConcept<T>) &&
+        (!HasNestedSettingTrait<T>)
+    )
+    struct convertToBundle<T> { using type = SettingsBundleTemplate<>; };
+
+    /*! @brief Rejects types exposing both `T::SettingsBundle` and `T::SettingTrait`. Such a type provides two competing sources
+     *         of settings metadata and is therefore considered ambiguous. */
+    template<class T> requires(
+        (HasNestedSettingsBundle<T>) &&
+        (!draupnir::utils::is_instantiation_of_v<T, SettingsBundleTemplate>) &&
+        (!SettingTraitConcept<T>) &&
+        (HasNestedSettingTrait<T>)
+    )
+    struct convertToBundle<T> { static_assert(false); };
 
 public:
     /*! @brief Converts all `Things...` into settings bundles and merges them into a single container.
-     *  @tparam OutputContainer A "tuple-like" template that will be used as the final container type. It is expected to have the form
-     *          `template<class...> class OutputContainer`.
-     *
+     *  @tparam OutputContainer Variadic class template used as the final merged container.
      *  @details Internally, each `Things` element is transformed via @ref convertToBundle into a concrete `SettingsBundleTemplate<...>`
      *           (possibly empty). All these bundles are then merged together using @ref draupnir::utils::tuple_like_merge_t, with @ref
      *           SettingsBundleTemplate acting as the "input tuple-like" container and `OutputContainer` as the resulting container type.
@@ -113,6 +149,6 @@ public:
     using toSettingsBundle = to<SettingsBundleTemplate>;
 };
 
-};
+} // namespace Draupnir::Settings
 
 #endif // SETTINGSTRAITSCONCATENATOR_H

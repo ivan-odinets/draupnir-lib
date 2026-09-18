@@ -25,7 +25,7 @@
 #ifndef TYPE_LIST_H
 #define TYPE_LIST_H
 
-#include "draupnir/utils/class_macros.h"
+#include "draupnir/utils/macro/class_macros.h"
 #include "draupnir/utils/index_of.h"
 #include "draupnir/utils/template_adapters.h"
 #include "draupnir/utils/type_if.h"
@@ -693,6 +693,15 @@ public:
      *           a @ref type_list, its elements are expanded and appended to the end of this list. */
     template<class Type>
     using append_t = typename append<Type>::result;
+
+    /*! @brief Appends a type or another type_list to the end of this list if the condition provided is `true`. Otherwise - will return
+     *         this `type_list<...>`
+     *  @tparam Condition Bool condition
+     *  @tparam Type Either a single type or an instantiation of @ref type_list. */
+    template<bool Condition, class Type>
+    using append_if_t = typename std::conditional<
+        Condition, append_t<Type>, type_list<Ts...>
+    >::type;
 
     /*! @brief Appends a type to the end of this list.
      *  @tparam Type Single type.

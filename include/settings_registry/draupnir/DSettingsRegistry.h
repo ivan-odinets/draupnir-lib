@@ -2,7 +2,7 @@
  **********************************************************************************************************************
  *
  * draupnir-lib
- * Copyright (C) 2025-2026 Ivan Odinets <i_odinets@protonmail.com>
+ * Copyright (C) 2026 Ivan Odinets <i_odinets@protonmail.com>
  *
  * This file is part of draupnir-lib
  *
@@ -25,31 +25,44 @@
 #ifndef DRAUPNIR_SETTINGSREGISTRY_H
 #define DRAUPNIR_SETTINGSREGISTRY_H
 
-/*! @file draupnir/SettingsRegistry.h
+/*! @file draupnir/DSettingsRegistry.h
  *  @ingroup SettingsRegistry
  *  @brief Umbrella-header for the @ref SettingsRegistry module. */
 
+// Global
+#include "draupnir/DraupnirGlobal.h" // IWYU pragma: keep
+
 // Concepts
-#include "draupnir/settings_registry/concepts/SettingsBackendConcept.h"        // IWYU pragma: keep
+#include "draupnir/settings_registry/concepts/SettingsAvailabilityConcepts.h"  // IWYU pragma: keep
+#include "draupnir/settings_registry/concepts/SettingsBackendConcepts.h"       // IWYU pragma: keep
 #include "draupnir/settings_registry/concepts/SettingsBundleConcept.h"         // IWYU pragma: keep
 #include "draupnir/settings_registry/concepts/SettingsSerializationConcepts.h" // IWYU pragma: keep
+#include "draupnir/settings_registry/concepts/SettingsSourceConcepts.h"        // IWYU pragma: keep
 #include "draupnir/settings_registry/concepts/SettingTraitConcept.h"           // IWYU pragma: keep
 
 // Core
-#include "draupnir/settings_registry/core/SettingsRegistryTemplate.h"  // IWYU pragma: keep
+#include "draupnir/settings_registry/core/AbstractSettingsBackend.h"   // IWYU pragma: keep
 #include "draupnir/settings_registry/core/SettingsBundleTemplate.h"    // IWYU pragma: keep
+#include "draupnir/settings_registry/core/SettingsRegistryTemplate.h"  // IWYU pragma: keep
+#include "draupnir/settings_registry/core/SettingsSourceTemplate.h"    // IWYU pragma: keep
 
-// To work with SettingTraits
-#include "draupnir/settings_registry/utils/SettingsTraitsConcatenator.h" // IWYU pragma: keep
+#ifdef DRAUPNIR_SETTINGS_REGISTRY_APPSETTINGS_BACKEND
+    #include "draupnir/settings_registry/core/AppSettings.h"    // IWYU pragma: keep
+#endif // DRAUPNIR_SETTINGS_REGISTRY_APPSETTINGS_BACKEND
+
+// Serialization
+#include "draupnir/settings_registry/serialization/SettingTraitSerializerTemplate.h"                 // IWYU pragma: keep
+#include "draupnir/settings_registry/serialization/ValueSerializerTemplate.h"                        // IWYU pragma: keep
+#include "draupnir/settings_registry/serialization/values/EnumFlagsSerializerTemplate.h"             // IWYU pragma: keep
+#include "draupnir/settings_registry/serialization/values/SimpleSerializerTemplate.h"                // IWYU pragma: keep
+#include "draupnir/settings_registry/serialization/values/QSizeSerializer.h"                         // IWYU pragma: keep
+#include "draupnir/settings_registry/serialization/values/flags/FlagConfigSerializerTemplate.h"      // IWYU pragma: keep
+#include "draupnir/settings_registry/serialization/values/flags/FlagsMaskConfigSerializerTemplate.h" // IWYU pragma: keep
 
 // Utils
-#include "draupnir/settings_registry/utils/FlagSerializerTemplate.h"      // IWYU pragma: keep
-#include "draupnir/settings_registry/utils/FlagsMaskSerializerTemplate.h" // IWYU pragma: keep
-#include "draupnir/settings_registry/utils/OptionalSettingsBundle.h"      // IWYU pragma: keep
-#include "draupnir/settings_registry/utils/SettingsTraitsConcatenator.h"  // IWYU pragma: keep
-#include "draupnir/settings_registry/utils/SettingTraitPrinter.h"         // IWYU pragma: keep
-#include "draupnir/settings_registry/utils/SettingTraitSerializer.h"      // IWYU pragma: keep
-#include "draupnir/settings_registry/utils/ValueSerializerTemplate.h"     // IWYU pragma: keep
-
+#include "draupnir/settings_registry/utils/ConditionalSettingsBundleBase.h"    // IWYU pragma: keep
+#include "draupnir/settings_registry/utils/SettingsTraitsConcatenator.h"       // IWYU pragma: keep
+#include "draupnir/settings_registry/utils/SettingsTraitsConcatenator.h"       // IWYU pragma: keep
+#include "draupnir/settings_registry/utils/SettingTraitPrinter.h"              // IWYU pragma: keep
 
 #endif // DRAUPNIR_SETTINGSREGISTRY_H

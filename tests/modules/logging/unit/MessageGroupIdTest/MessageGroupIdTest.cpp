@@ -22,19 +22,17 @@
  *
  */
 
+#include "draupnir/logging/messages/MessageGroupId.h"
+
 #include <QtTest>
-#include <QCoreApplication>
 
-#include "draupnir/logging/core/MessageGroupId.h"
-
-#include "draupnir-test/helpers/ConcurrentTestHelpers.h"
+#include "draupnir-test/helpers/ConcurrencyTestHelpers.h"
 
 using namespace Draupnir::Logging;
 
 /*! @class MessageGroupTest tests/modules/logging/unit/MessageGroupIdTest.cpp
  *  @ingroup LoggingTests
- *  @brief Unit test for @ref Draupnir::Logging::MessageGroupId class.
- * @todo Question: Maybe add testing of concurrent usage of `MessageGroupId` */
+ *  @brief Unit test for @ref Draupnir::Logging::MessageGroupId class. */
 
 class MessageGroupIdTest final : public QObject
 {
@@ -71,7 +69,7 @@ private slots:
 
     void test_concurrent_generate_unique_group_usage() {
         // If something wrong will happen - we should fail.
-        ConcurrentTestHelpers::performSpamCalls(20, 5000, [](){
+        ConcurrencyTestHelpers::performSpamCalls(20, 5000, [](){
             auto _ = MessageGroupId::generate();
         });
     }

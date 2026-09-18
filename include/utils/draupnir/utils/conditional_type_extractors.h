@@ -35,12 +35,12 @@ namespace draupnir::utils
  *  @details This file provides utility templates that return either a requested type or `void` depending on a compile-time
  *           condition. These helpers are intended for metaprogramming and SFINAE-style type deduction. */
 
-
 /*! @struct type_or_void draupnir/utils/conditional_type_extractors.h
  *  @brief Returns `Type` if the boolean condition is `true`, otherwise returns `void`. The selected type is exposed through
  *         the nested alias `result`
  *  @tparam getOrNot Compile-time boolean controlling the resulting type.
  *  @tparam Type Type to return when `getOrNot == true`. */
+
 template<bool getOrNot, class Type>
 struct type_or_void;
 

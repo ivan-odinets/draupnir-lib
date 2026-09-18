@@ -27,9 +27,10 @@
 
 #include <cmath>
 
-#include <QString>
+#include "draupnir/settings_registry/concepts/SettingTraitConcept.h"
 
 /*! @class FloatSettingTrait draupnir-test/traits/settings/FloatSettingTrait.h
+ *  @ingroup TestHelpers
  *  @brief Some custom float setting trait for testing. */
 
 class FloatSettingTrait
@@ -40,7 +41,10 @@ public:
     static constexpr float defaultValue() { return M_E; }
 };
 
+static_assert(Draupnir::Settings::SettingTraitConcept<FloatSettingTrait>);
+
 /*! @class DoubleSettingTrait draupnir-test/traits/settings/DoubleSettingTrait.h
+ *  @ingroup TestHelpers
  *  @brief Some custom double setting trait for testing. */
 
 class DoubleSettingTrait
@@ -50,6 +54,12 @@ public:
     static QString key() { return "randomDouble"; }
     static constexpr double defaultValue() { return M_PI; }
 };
+
+static_assert(Draupnir::Settings::SettingTraitConcept<DoubleSettingTrait>);
+
+/*! @class DoubleSettingTrait draupnir-test/traits/settings/DoubleSettingTrait.h
+ *  @ingroup TestHelpers
+ *  @brief Some custom double setting trait for testing, with limits of maximal and minimal possible values. */
 
 class RestrictedDoubleSettingTrait
 {
@@ -63,5 +73,10 @@ public:
     static constexpr double maximalValue() { return 100; }
 };
 
+static_assert(Draupnir::Settings::SettingTraitConcept<RestrictedDoubleSettingTrait>);
+static_assert(Draupnir::Settings::SettingTrait::HasMinimalValue<RestrictedDoubleSettingTrait>);
+static_assert(Draupnir::Settings::SettingTrait::HasMaximalValue<RestrictedDoubleSettingTrait>);
+
+#include "draupnir/settings_registry/serialization/values/SimpleSerializerTemplate.h" // IWYU pragma: keep
 
 #endif // DOUBLESETTINGTRAITS_H

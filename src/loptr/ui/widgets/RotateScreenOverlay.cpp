@@ -81,4 +81,4 @@ void RotateScreenOverlay::paintEvent(QPaintEvent*)
     p.drawPixmap(0, 0, m_pixmap);
 }
 
-}; // namespace Draupnir::Loptr
+} // namespace Draupnir::Loptr

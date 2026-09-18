@@ -159,6 +159,13 @@ private slots:
         using listWithAppendedEmptyList = ListOfDoubles::append_t<draupnir::utils::type_list<>>;
         TYPE_COMPARE(listWithAppendedEmptyList,ListOfDoubles);
 
+        // Appending using append_if "method"
+        using conditionalyAppendedString = ListOfDoubles::append_if_t<true, QString>;
+        TYPE_COMPARE(conditionalyAppendedString, listWithAppendedQString);
+
+        using conditionalyNonAppendedString = ListOfDoubles::append_if_t<false, QString>;
+        TYPE_COMPARE(conditionalyNonAppendedString, ListOfDoubles);
+
         // Appending using push_back_t "method"
         using listWithPushedQString = ListOfDoubles::push_back_t<QString>;
         TYPE_COMPARE(listWithAppendedQString,listWithPushedQString);

@@ -22,12 +22,12 @@
  *
  */
 
-#include <QtTest>
-
 #include "draupnir/utils/ProxySerializer.h"
 
+#include <QtTest>
+
 /*! @class ProxySerializerTest tests/proxy_helper/ProxySerializerTest/ProxySerializerTest.cpp
- *  @brief Test class for the ProxySerializer static class. */
+ *  @brief Unit test for the ProxySerializer. */
 
 class ProxySerializerTest final : public QObject
 {

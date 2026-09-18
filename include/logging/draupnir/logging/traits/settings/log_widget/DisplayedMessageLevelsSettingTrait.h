@@ -27,7 +27,8 @@
 
 #include <QSize>
 
-#include "draupnir/messages/core/MessageLevels.h"
+#include "draupnir/logging/messages/MessageLevels.h"
+#include "draupnir/settings_registry/concepts/SettingTraitConcept.h"
 
 namespace Draupnir::Logging::Settings
 {
@@ -39,26 +40,31 @@ namespace LogWidget
  *  @ingroup Logging
  *  @brief Setting trait for message levels displayed by a log widget.
  *
- *  @details Stores the @ref Draupnir::Messages::MessageLevels mask used to filter messages displayed by the associated log widget.
+ *  @details Stores the @ref Draupnir::Logging::MessageLevels mask used to filter messages displayed by the associated log widget.
  *
- *           By default, messages of all levels are displayed. */
+ *           By default, messages of all levels are displayed.
+ *
+ * @todo Cleanup: Maybe this trait types can be somehow generalized and moved to the Messages module. As ValueSerializer is already there
+ *       and it would be inconsistent. */
 
 struct DisplayedMessageLevelsSettingTrait
 {
     /*! @brief Underlying value type. */
-    using Value = Draupnir::Messages::MessageLevels;
+    using Value = Draupnir::Logging::MessageLevels;
 
     /*! @brief Return the persistent key as a `QString`. */
     [[nodiscard]] static QString key() { return QString{"log_widget/message_levels_shown"}; }
 
     /*! @brief Return the default value. */
-    [[nodiscard]] static Draupnir::Messages::MessageLevels defaultValue() {
-        return Draupnir::Messages::MessageLevels::All;
+    [[nodiscard]] static Draupnir::Logging::MessageLevels defaultValue() {
+        return Draupnir::Logging::MessageLevels::All;
     }
 };
 
-}; // namespace LogWidget
+static_assert(Draupnir::Settings::SettingTraitConcept<DisplayedMessageLevelsSettingTrait>);
 
-}; // namespace Draupnir::Logging::Settings
+} // namespace LogWidget
+
+} // namespace Draupnir::Logging::Settings
 
 #endif // DISPLAYEDMESSAGELEVELSSETTINGTRAIT_H

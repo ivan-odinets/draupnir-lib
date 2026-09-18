@@ -1,10 +1,10 @@
 TEST_NAME = $$basename(PWD)
-include(../../../../common/TestConfig.pri)
+include(../../../../pri/TestConfig.pri)
 
-DEFINES += DRAUPNIR_SETTINGS_USE_CUSTOM
+DEFINES += DRAUPNIR_SETTINGS_REGISTRY_CUSTOM_BACKEND
+DEFINES += DRAUPNIR_SETTINGS_REGISTRY_SINGLETHREAD
 
-include(../../../../common/MockSettingsTemplate.pri)
-include(../../../../common/SettingsTraits.pri)
+include(../../../../pri/traits/SettingsTraits.pri)
 
 include(../../../../../modules/SettingsRegistry.pri)
 

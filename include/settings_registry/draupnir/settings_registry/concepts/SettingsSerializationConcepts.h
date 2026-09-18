@@ -26,6 +26,7 @@
 #define SETTINGSSERIALIZATIONCONCEPTS_H
 
 #include <QLatin1String>
+#include <QSize>
 
 #include "draupnir/utils/concepts/flags_concepts.h"
 #include "draupnir/utils/concepts/type_concepts.h"
@@ -65,6 +66,14 @@ concept ValueSerializableBy =
         { Serializer::toConfigString(value) } -> std::same_as<QString>;
         { Serializer::fromConfigString(string) } -> std::same_as<std::optional<Value>>;
     };
+
+template<class Candidate>
+concept SimplySerializableValue =
+    std::is_same_v<Candidate, bool> ||
+    draupnir::utils::is_integer_v<Candidate> ||
+    std::is_floating_point_v<Candidate> ||
+    std::is_same_v<Candidate, QString> ||
+    std::is_same_v<Candidate, QStringList>;
 
 }; // namespace Draupnir::Settings
 

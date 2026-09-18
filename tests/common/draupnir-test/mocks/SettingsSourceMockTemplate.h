@@ -27,8 +27,9 @@
 
 #include "draupnir/settings_registry/concepts/SettingTraitConcept.h"
 #include "draupnir/settings_registry/concepts/SettingsBundleConcept.h"
-#include "draupnir/settings_registry/core/SettingTemplate.h"
-#include "draupnir/settings_registry/utils/SettingTraitSerializer.h"
+#include "draupnir/settings_registry/core/SettingsSourceTemplate.h"
+#include "draupnir/settings_registry/core/SettingStorageTemplate.h"
+#include "draupnir/settings_registry/serialization/SettingTraitSerializerTemplate.h"
 #include "draupnir/utils/type_presence.h"
 
 #include "draupnir-test/mocks/SettingsBackendMockTemplate.h"
@@ -39,95 +40,58 @@ namespace Draupnir::Settings
 /*! @class SettingsSourceMockTemplate draupnir/tests/mocks/SettingsSourceMockTemplate.h
  *  @ingroup TestHelpers
  *  @brief Class to mock @ref Draupnir::Settings::SettingsRegistryTemplate and @ref Draupnir::Settings::SettingsBundleTemplate
- *         instantiations.
- * @todo Refractor this class and @ref SettingsBackendMockTemplate. */
+ *         instantiations. */
 
-template<class... SettingTraits>
-class SettingsSourceMockTemplate
+template<Draupnir::Settings::SettingTraitConcept... Traits>
+class SettingsSourceMockTemplate :
+    public Draupnir::Settings::SettingsSourceTemplate<
+        SettingsSourceMockTemplate<Traits...>,
+        Traits...
+    >
 {
-    using Backend = SettingsBackendMockTemplate<SettingTraits...>;
+    using _Base = Draupnir::Settings::SettingsSourceTemplate<
+        SettingsSourceMockTemplate<Traits...>,
+        Traits...
+    >;
 
-    using AbstractSettingsTuple = std::tuple<Draupnir::Settings::SettingTemplate<SettingTraits>...>;
+    using MockBackend = SettingsBackendMockTemplate<Traits...>;
+
+    using AbstractSettingsTuple = std::tuple<Draupnir::Settings::SettingStorageTemplate<Traits>...>;
 
 public:
-    /*! @brief Returns `true` if the specified SettingTrait is known within this @ref Draupnir::Settings::SettingsSourceMockTemplate. */
-    template<Draupnir::Settings::SettingTraitConcept Trait>
-    static constexpr bool contains() {
-        return draupnir::utils::is_type_in_tuple_v<Draupnir::Settings::SettingTemplate<Trait>,AbstractSettingsTuple>;
+    SettingsSourceMockTemplate() :
+        _Base{new MockBackend}
+    {}
+
+    ~SettingsSourceMockTemplate() {
+        delete this->backend();
     }
 
-    /*! @brief Resets state of the @ref RegistryMockTemplate to the default state. This includes resetting internally stored instances
-     *         of the @ref Draupnir::Settings::SettingTemplate instantiations with the default values of the corresponding `SettingTraits...`
-     *         traits and writing the same values in the internal @ref Draupnir::Settings::SettingsBackendMockTemplate. */
+    /*! @brief Resets state of the @ref SettingsSourceMockTemplate to the default state. This includes resetting internally
+     *         stored instances of the @ref Draupnir::Settings::SettingStorageTemplate instantiations with the default values
+     *         of the corresponding `Traits...` traits and writing the same values in the internal backend. */
     void reset() {
-        _resetImpl();
+        ((_resetImpl<Traits>()), ...);
     }
 
-    Backend* backend() { return &m_backend; }
+protected:
+    template<class, Draupnir::Settings::SettingTraitConcept...>
+    friend class SettingsSourceTemplate;
 
-    template<Draupnir::Settings::SettingsBundleConcept Bundle>
-    Bundle getSettingsBundle() {
-        static_assert(Bundle::template canBeFullyPopulatedFrom<SettingsSourceMockTemplate<SettingTraits...>>(),
-            "Requested Bundle can not be fully populated by this SettingsSourceMock<SettingTraits...> instance.");
-
-        Bundle result{&m_backend};
-        _populateSettingBundle<Bundle>(result);
-        return result;
-    }
-
-    /*! @brief Gets the value of a specific setting.
-     *  @tparam SettingTrait Trait present in the registry.
-     *  @return const reference to the setting's stored value. */
-    template<Draupnir::Settings::SettingTraitConcept SettingTrait>
-    const typename SettingTrait::Value& get() const {
-        static_assert(contains<SettingTrait>(),
-                      "SettingTrait specified is not registered within this SettingsRegistry.");
-        return std::get<Draupnir::Settings::SettingTemplate<SettingTrait>>(m_settings).value;
-    }
-
-    /*! @brief Sets and persists a new value for a specific setting.
-     *  @tparam SettingTrait Trait present in the registry.
-     *  @param value New value to store and persist. */
-    template<Draupnir::Settings::SettingTraitConcept SettingTrait>
-    void set(const typename SettingTrait::Value& value) {
-        static_assert(contains<SettingTrait>(),
-                      "SettingTrait specified is not registered within this SettingsRegistry.");
-        std::get<Draupnir::Settings::SettingTemplate<SettingTrait>>(m_settings).value = value;
-        Draupnir::Settings::SettingTraitSerializer<Backend,SettingTrait>::set(&m_backend, value);
+    template<SettingTraitConcept Trait, class Self>
+    draupnir::utils::copy_const_from_t<Self, SettingStorageTemplate<Trait>>* getSettingStorageImpl(this Self&& self) {
+        return &std::get<SettingStorageTemplate<Trait>>(self.m_settings);
     }
 
 private:
-    Backend m_backend;
-    AbstractSettingsTuple m_settings;
+    std::tuple<SettingStorageTemplate<Traits>...> m_settings;
 
-    template<std::size_t Index>
-    struct _TraitForIndex {
-        using type = typename std::tuple_element_t<Index,AbstractSettingsTuple>::Trait;
-    };
-
-    template<std::size_t Index = 0>
-    inline void _resetImpl() {
-        using CurrentTrait = _TraitForIndex<Index>::type;
-
-        std::get<Index>(m_settings).value = CurrentTrait::defaultValue();
-        Draupnir::Settings::SettingTraitSerializer<
-            Backend, CurrentTrait
-        >::set(&m_backend, CurrentTrait::defaultValue());
-
-        if constexpr (Index + 1 < std::tuple_size_v<AbstractSettingsTuple>)
-            _resetImpl<Index+1>();
-    }
-
-    template<class Bundle,std::size_t Index = 0>
-    inline void _populateSettingBundle(Bundle& bundle) {
-        using Trait = typename _TraitForIndex<Index>::type;
-
-        if constexpr (Bundle::template contains<Trait>()) {
-            bundle.registerSetting(&std::get<Draupnir::Settings::SettingTemplate<Trait>>(m_settings));
-        }
-
-        if constexpr (Index + 1 < std::tuple_size_v<AbstractSettingsTuple>)
-            _populateSettingBundle<Bundle,Index+1>(bundle);
+    template<Draupnir::Settings::SettingTraitConcept Trait>
+    void _resetImpl() {
+        std::get<SettingStorageTemplate<Trait>>(m_settings).set(Trait::defaultValue());
+        Draupnir::Settings::SettingTraitSerializerTemplate<
+            typename _Base::Backend, Trait
+        >::set(this->backend(), Trait::defaultValue());
     }
 };
 

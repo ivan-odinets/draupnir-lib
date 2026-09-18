@@ -30,11 +30,43 @@
 #include <QStringList>
 
 /*! @class DummyFileManagerBase draupnir-test/mocks/DummyFileManagerBase.h
- *  @brief This is a base class for FileManager mocks. */
+ *  @ingroup TestHelpers
+ *  @brief This is a base class for FileManager mocks.
+ * @todo Feature: Make some kind of macro to simplify definition of such test methods. */
 
 class DummyFileManagerBase
 {
 public:
+    void reset() {
+        hasUnsavedData_value = false;
+        hasNothingOpened_value = true;
+        closeCurrentFile_callCount = 0;
+        currentFileHasName_value = false;
+        saveCurrentFile_callCount = 0;
+        saveCurrentFileAs_callCount = 0;
+        saveCurrentFileAs_callArguments.clear();
+        newFile_callCount = 0;
+    }
+
+    void openFile(const QFileInfo& fileInfo) {
+        m_openFileCalledArgumentsList.append(fileInfo);
+        m_openFileCallCount++;
+    };
+
+    int openFileCallCount() { return m_openFileCallCount; }
+    QFileInfoList openFileCalledArguments() { return m_openFileCalledArgumentsList; }
+
+    void resetOpenFileCounts() {
+        m_openFileCallCount = 0;
+        m_openFileCalledArgumentsList.clear();
+    }
+
+private:
+    int m_openFileCallCount = 0;
+    QFileInfoList m_openFileCalledArgumentsList;
+
+public:
+
     bool hasUnsavedData_value;
     bool hasUnsavedData() const { return hasUnsavedData_value; }
 
@@ -59,14 +91,6 @@ public:
 
     int newFile_callCount = 0;
     void newFile() { newFile_callCount++; }
-
-    void openFile(const QFileInfo&) {};
-
-    QString openDialogTitle() { return QString{}; }
-
-    QString supportedExtensions() { return QString{}; }
-
-    QString saveDialogTitle() { return QString{}; }
 };
 
 #endif // DUMMYFILEMANAGERBASE_H

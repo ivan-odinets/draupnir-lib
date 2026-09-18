@@ -32,21 +32,21 @@
     #include <QMutexLocker>
 #endif // DRAUPNIR_LOGGING_SINGLETHREAD
 
-#include "draupnir/logging/core/MessageGroupId.h"
-#include "draupnir/messages/core/Message.h"
-#include "draupnir/messages/core/MessageLevels.h"
-#include "draupnir/messages/categories/MessageCategories.h"
+#include "draupnir/logging/messages/MessageGroupId.h"
+#include "draupnir/logging/messages/Message.h"
+#include "draupnir/logging/messages/MessageLevels.h"
+#include "draupnir/logging/messages/categories/MessageCategories.h"
 
 namespace Draupnir::Logging
 {
 
 class AbstractMessageReceiver;
 
-/*! @class Logger draupnir/core/logging/Logger.h
+/*! @class Logger draupnir/logging/core/Logger.h
  *  @ingroup Logging
  *  @brief Central entry point for creating and submitting log messages.
  *
- *  @details The @ref Logger class is used to create and submit @ref Draupnir::Messages::Message objects from different parts
+ *  @details The @ref Logger class is used to create and submit @ref Draupnir::Logging::Message objects from different parts
  *           of the application.
  *
  *           Messages can be logged immediately or associated with a @ref Draupnir::Logging::MessageGroupId and flushed later.
@@ -121,12 +121,12 @@ public:
 
 ///@name This group of methods allows logging custom @ref Draupnir::Message::Message objects.
 ///@{
-    /*! @brief Logs a preconstructed @ref Draupnir::Messages::Message object.
+    /*! @brief Logs a preconstructed @ref Draupnir::Logging::Message object.
      *  @param message Message object to log.
      * @note The pointer must not be null.
      * @todo Feature: Allow choosing behaviour for handling wrong arguments. Q_ASSERT / UB / fallback. For example by using
      *       DRAUPNIR_ENABLE_SAFE_RELEASE macro. */
-    void logMessage(Draupnir::Messages::MessagePtr message);
+    void logMessage(Draupnir::Logging::MessagePtr message);
 
     /*! @brief Logs a preconstructed message into a message group.
      *  @param message Message object to log.
@@ -134,14 +134,14 @@ public:
      * @note The pointer must not be null.
      * @todo Feature: Allow choosing behaviour for handling wrong arguments. Q_ASSERT / UB / fallback. For example by using
      *       DRAUPNIR_ENABLE_SAFE_RELEASE macro. */
-    void logMessage(Draupnir::Messages::MessagePtr message, MessageGroupId group);
+    void logMessage(Draupnir::Logging::MessagePtr message, MessageGroupId group);
 
 
-    /*! @brief Logs a @ref Draupnir::Messages::MessageList object.
-     *  @param messageList List of @ref Draupnir::Messages::MessagePtr objects to log.
+    /*! @brief Logs a @ref Draupnir::Logging::MessageList object.
+     *  @param messageList List of @ref Draupnir::Logging::MessagePtr objects to log.
      * @todo Feature: Allow choosing behaviour for handling wrong arguments. Q_ASSERT / UB / fallback. For example by using
      *       DRAUPNIR_ENABLE_SAFE_RELEASE macro. */
-    void logMessageList(const Draupnir::Messages::MessageList& messageList);
+    void logMessageList(const Draupnir::Logging::MessageList& messageList);
 ///@}
 
 ///@name This group of methods allows logging the default levels of messages.
@@ -152,12 +152,12 @@ public:
      *  @param messageCategory Message category. */
     void logMessage(
         const QString& what,
-        Draupnir::Messages::MessageLevel::Value messageLevel,
-        Draupnir::Messages::MessageCategory messageCategory = Draupnir::Messages::MessageCategory::Default
+        Draupnir::Logging::MessageLevel::Value messageLevel,
+        Draupnir::Logging::MessageCategory messageCategory = Draupnir::Logging::MessageCategory::Default
     ) {
         logMessage(
-            Draupnir::Messages::Message::create(
-                Messages::MessageLevels::toDisplayName(messageLevel),
+            Draupnir::Logging::Message::create(
+                Logging::MessageLevels::toDisplayName(messageLevel),
                 what,
                 messageLevel,
                 messageCategory
@@ -175,12 +175,12 @@ public:
     void logMessage(
         const QString& what,
         MessageGroupId group,
-        Draupnir::Messages::MessageLevel::Value messageLevel,
-        Draupnir::Messages::MessageCategory messageCategory = Draupnir::Messages::MessageCategory::Default
+        Draupnir::Logging::MessageLevel::Value messageLevel,
+        Draupnir::Logging::MessageCategory messageCategory = Draupnir::Logging::MessageCategory::Default
     ) {
         logMessage(
-            Draupnir::Messages::Message::create(
-                Messages::MessageLevels::toDisplayName(messageLevel),
+            Draupnir::Logging::Message::create(
+                Logging::MessageLevels::toDisplayName(messageLevel),
                 what,
                 messageLevel,
                 messageCategory
@@ -194,10 +194,10 @@ public:
      *  @param messageCategory Message category. */
     void logMessage(const QString& brief,
         const QString& what,
-        Draupnir::Messages::MessageLevel::Value messageLevel,
-        Draupnir::Messages::MessageCategory messageCategory = Draupnir::Messages::MessageCategory::Default
+        Draupnir::Logging::MessageLevel::Value messageLevel,
+        Draupnir::Logging::MessageCategory messageCategory = Draupnir::Logging::MessageCategory::Default
     ) {
-        logMessage(Draupnir::Messages::Message::create(brief, what, messageLevel, messageCategory));
+        logMessage(Draupnir::Logging::Message::create(brief, what, messageLevel, messageCategory));
     }
 
     /*! @brief Logs a message with brief and full text into a group.
@@ -210,10 +210,10 @@ public:
         const QString& brief,
         const QString& what,
         MessageGroupId group,
-        Draupnir::Messages::MessageLevel::Value messageLevel,
-        Draupnir::Messages::MessageCategory messageCategory = Draupnir::Messages::MessageCategory::Default
+        Draupnir::Logging::MessageLevel::Value messageLevel,
+        Draupnir::Logging::MessageCategory messageCategory = Draupnir::Logging::MessageCategory::Default
     ) {
-        logMessage(Draupnir::Messages::Message::create(brief, what, messageLevel, messageCategory), group);
+        logMessage(Draupnir::Logging::Message::create(brief, what, messageLevel, messageCategory), group);
     }
 
     /*! @brief Logs a debug message immediately.
@@ -221,9 +221,9 @@ public:
      *  @param messageCategory Message category. */
     void logDebug(
         const QString& what,
-        Draupnir::Messages::MessageCategory messageCategory = Draupnir::Messages::MessageCategory::Default
+        Draupnir::Logging::MessageCategory messageCategory = Draupnir::Logging::MessageCategory::Default
     ) {
-        logMessage(what, Draupnir::Messages::MessageLevel::Debug, messageCategory);
+        logMessage(what, Draupnir::Logging::MessageLevel::Debug, messageCategory);
     }
 
     /*! @brief Logs a debug message into a message group.
@@ -233,9 +233,9 @@ public:
     void logDebug(
         const QString& what,
         MessageGroupId group,
-        Draupnir::Messages::MessageCategory messageCategory = Draupnir::Messages::MessageCategory::Default
+        Draupnir::Logging::MessageCategory messageCategory = Draupnir::Logging::MessageCategory::Default
     ) {
-        logMessage(what, group, Draupnir::Messages::MessageLevel::Debug, messageCategory);
+        logMessage(what, group, Draupnir::Logging::MessageLevel::Debug, messageCategory);
     }
 
     /*! @brief Logs a debug message with brief and details.
@@ -245,9 +245,9 @@ public:
     void logDebug(
         const QString& brief,
         const QString& what,
-        Draupnir::Messages::MessageCategory messageCategory = Draupnir::Messages::MessageCategory::Default
+        Draupnir::Logging::MessageCategory messageCategory = Draupnir::Logging::MessageCategory::Default
     ) {
-        logMessage(brief, what, Draupnir::Messages::MessageLevel::Debug, messageCategory);
+        logMessage(brief, what, Draupnir::Logging::MessageLevel::Debug, messageCategory);
     }
 
     /*! @brief Logs debug message with brief and details into a group.
@@ -259,8 +259,8 @@ public:
         const QString& brief,
         const QString& what,
         MessageGroupId group,
-        Draupnir::Messages::MessageCategory messageCategory = Draupnir::Messages::MessageCategory::Default) {
-        logMessage(brief, what, group, Draupnir::Messages::MessageLevel::Debug, messageCategory);
+        Draupnir::Logging::MessageCategory messageCategory = Draupnir::Logging::MessageCategory::Default) {
+        logMessage(brief, what, group, Draupnir::Logging::MessageLevel::Debug, messageCategory);
     }
 
     /*! @brief Logs an info message immediately.
@@ -268,9 +268,9 @@ public:
      *  @param messageCategory Message category. */
     void logInfo(
         const QString& what,
-        Draupnir::Messages::MessageCategory messageCategory = Draupnir::Messages::MessageCategory::Default
+        Draupnir::Logging::MessageCategory messageCategory = Draupnir::Logging::MessageCategory::Default
     ) {
-        logMessage(what, Draupnir::Messages::MessageLevel::Info, messageCategory);
+        logMessage(what, Draupnir::Logging::MessageLevel::Info, messageCategory);
     }
 
     /*! @brief Logs an info message into a message group.
@@ -280,9 +280,9 @@ public:
     void logInfo(
         const QString& what,
         MessageGroupId group,
-        Draupnir::Messages::MessageCategory messageCategory = Draupnir::Messages::MessageCategory::Default
+        Draupnir::Logging::MessageCategory messageCategory = Draupnir::Logging::MessageCategory::Default
     ) {
-        logMessage(what, group, Draupnir::Messages::MessageLevel::Info, messageCategory);
+        logMessage(what, group, Draupnir::Logging::MessageLevel::Info, messageCategory);
     }
 
     /*! @brief Logs an info message with brief and details.
@@ -292,9 +292,9 @@ public:
     void logInfo(
         const QString& brief,
         const QString& what,
-        Draupnir::Messages::MessageCategory messageCategory = Draupnir::Messages::MessageCategory::Default
+        Draupnir::Logging::MessageCategory messageCategory = Draupnir::Logging::MessageCategory::Default
     ) {
-        logMessage(brief, what, Draupnir::Messages::MessageLevel::Info, messageCategory);
+        logMessage(brief, what, Draupnir::Logging::MessageLevel::Info, messageCategory);
     }
 
     /*! @brief Logs an info message with brief and details into a group.
@@ -306,9 +306,9 @@ public:
         const QString& brief,
         const QString& what,
         MessageGroupId group,
-        Draupnir::Messages::MessageCategory messageCategory = Draupnir::Messages::MessageCategory::Default
+        Draupnir::Logging::MessageCategory messageCategory = Draupnir::Logging::MessageCategory::Default
     ) {
-        logMessage(brief, what, group, Draupnir::Messages::MessageLevel::Info, messageCategory);
+        logMessage(brief, what, group, Draupnir::Logging::MessageLevel::Info, messageCategory);
     }
 
     /*! @brief Logs a warning message immediately.
@@ -316,9 +316,9 @@ public:
      *  @param messageCategory Message category. */
     void logWarning(
         const QString& what,
-        Draupnir::Messages::MessageCategory messageCategory = Draupnir::Messages::MessageCategory::Default
+        Draupnir::Logging::MessageCategory messageCategory = Draupnir::Logging::MessageCategory::Default
     ) {
-        logMessage(what, Draupnir::Messages::MessageLevel::Warning, messageCategory);
+        logMessage(what, Draupnir::Logging::MessageLevel::Warning, messageCategory);
     }
 
     /*! @brief Logs a warning message into a message group.
@@ -328,9 +328,9 @@ public:
     void logWarning(
         const QString& what,
         MessageGroupId group,
-        Draupnir::Messages::MessageCategory messageCategory = Draupnir::Messages::MessageCategory::Default
+        Draupnir::Logging::MessageCategory messageCategory = Draupnir::Logging::MessageCategory::Default
     ) {
-        logMessage(what, group, Draupnir::Messages::MessageLevel::Warning, messageCategory);
+        logMessage(what, group, Draupnir::Logging::MessageLevel::Warning, messageCategory);
     }
 
     /*! @brief Logs a warning message with brief and details.
@@ -340,9 +340,9 @@ public:
     void logWarning(
         const QString& brief,
         const QString& what,
-        Draupnir::Messages::MessageCategory messageCategory = Draupnir::Messages::MessageCategory::Default
+        Draupnir::Logging::MessageCategory messageCategory = Draupnir::Logging::MessageCategory::Default
     ) {
-        logMessage(brief, what, Draupnir::Messages::MessageLevel::Warning, messageCategory);
+        logMessage(brief, what, Draupnir::Logging::MessageLevel::Warning, messageCategory);
     }
 
     /*! @brief Logs a warning message with brief and details into a group.
@@ -354,9 +354,9 @@ public:
         const QString& brief,
         const QString& what,
         MessageGroupId group,
-        Draupnir::Messages::MessageCategory messageCategory = Draupnir::Messages::MessageCategory::Default
+        Draupnir::Logging::MessageCategory messageCategory = Draupnir::Logging::MessageCategory::Default
     ) {
-        logMessage(brief, what, group, Draupnir::Messages::MessageLevel::Warning, messageCategory);
+        logMessage(brief, what, group, Draupnir::Logging::MessageLevel::Warning, messageCategory);
     }
 
     /*! @brief Logs an error message immediately.
@@ -364,9 +364,9 @@ public:
      *  @param messageCategory Message category. */
     void logError(
         const QString& what,
-        Draupnir::Messages::MessageCategory messageCategory = Draupnir::Messages::MessageCategory::Default
+        Draupnir::Logging::MessageCategory messageCategory = Draupnir::Logging::MessageCategory::Default
     ) {
-        logMessage(what, Draupnir::Messages::MessageLevel::Error, messageCategory);
+        logMessage(what, Draupnir::Logging::MessageLevel::Error, messageCategory);
     }
 
     /*! @brief Logs an error message into a message group.
@@ -376,9 +376,9 @@ public:
     void logError(
         const QString& what,
         MessageGroupId group,
-        Draupnir::Messages::MessageCategory messageCategory = Draupnir::Messages::MessageCategory::Default
+        Draupnir::Logging::MessageCategory messageCategory = Draupnir::Logging::MessageCategory::Default
     ) {
-        logMessage(what, group, Draupnir::Messages::MessageLevel::Error, messageCategory);
+        logMessage(what, group, Draupnir::Logging::MessageLevel::Error, messageCategory);
     }
 
     /*! @brief Logs an error message with brief and details.
@@ -388,9 +388,9 @@ public:
     void logError(
         const QString& brief,
         const QString& what,
-        Draupnir::Messages::MessageCategory messageCategory = Draupnir::Messages::MessageCategory::Default
+        Draupnir::Logging::MessageCategory messageCategory = Draupnir::Logging::MessageCategory::Default
     ) {
-        logMessage(brief, what, Draupnir::Messages::MessageLevel::Error, messageCategory);
+        logMessage(brief, what, Draupnir::Logging::MessageLevel::Error, messageCategory);
     }
 
     /*! @brief Logs an error message with brief and details into a group.
@@ -402,9 +402,9 @@ public:
         const QString& brief,
         const QString& what,
         MessageGroupId group,
-        Draupnir::Messages::MessageCategory messageCategory = Draupnir::Messages::MessageCategory::Default
+        Draupnir::Logging::MessageCategory messageCategory = Draupnir::Logging::MessageCategory::Default
     ) {
-        logMessage(brief, what, group, Draupnir::Messages::MessageLevel::Error, messageCategory);
+        logMessage(brief, what, group, Draupnir::Logging::MessageLevel::Error, messageCategory);
     }
 
 ///@}
@@ -415,13 +415,13 @@ signals:
      *  @param message Logged message.
      * @note Passing messages through this signal is used in the multithreaded mode, where logging methods may be called from
      *       different threads while final message processing is performed in the receiver thread. */
-    void messageReceived(Draupnir::Messages::MessagePtr message);
+    void messageReceived(Draupnir::Logging::MessagePtr message);
 
     /*! @brief Emitted when a list of messages is ready to be processed.
      *  @param messageList List of logged messages.
      * @note Passing messages through this signal is used in the multithreaded mode, where logging methods may be called from
      *       different threads while final message processing is performed in the receiver thread. */
-    void messageListReceived(Draupnir::Messages::MessageList messageList);
+    void messageListReceived(Draupnir::Logging::MessageList messageList);
 
 #endif // DRAUPNIR_LOGGING_SINGLETHREAD
 
@@ -436,10 +436,10 @@ private:
 
     /*! @brief Temporary storage for messages logged before a handler is installed. Once a message handler is installed,
      *         messages from this storage are forwarded to the handler. */
-    Draupnir::Messages::MessageList m_tempMessageStorage;
+    Draupnir::Logging::MessageList m_tempMessageStorage;
 
     /*! @brief Stores messages associated with active message groups. */
-    QMap<MessageGroupId, Draupnir::Messages::MessageList> m_messageGroupsMap;
+    QMap<MessageGroupId, Draupnir::Logging::MessageList> m_messageGroupsMap;
 
     /*! @brief Message handler used to process submitted messages.
      * @note This pointer is non-owning. */
@@ -484,16 +484,16 @@ private:
     bool _takeGroupMessagesForDeliveryUnsafe(
         MessageGroupId group,
         bool removeGroup,
-        Draupnir::Messages::MessageList& out
+        Draupnir::Logging::MessageList& out
     );
 
     /*! @brief Thread-unsafe implementation of single message delivery.
      *  @param message Message to deliver. */
-    void _deliverMessageUnsafe(Draupnir::Messages::MessagePtr message);
+    void _deliverMessageUnsafe(MessagePtr message);
 
     /*! @brief Thread-unsafe implementation of message list delivery.
      *  @param messageList List of messages to log. */
-    void _deliverMessageListUnsafe(const Draupnir::Messages::MessageList& messageList);
+    void _deliverMessageListUnsafe(const MessageList& messageList);
 };
 
 } // namespace Draupnir::Logging

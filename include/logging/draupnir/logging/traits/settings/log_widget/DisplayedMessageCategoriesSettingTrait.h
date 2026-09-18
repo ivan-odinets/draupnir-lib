@@ -25,7 +25,8 @@
 #ifndef DISPLAYEDMESSAGECATEGORIESSETTINGTRAIT_H
 #define DISPLAYEDMESSAGECATEGORIESSETTINGTRAIT_H
 
-#include "draupnir/messages/categories/MessageCategories.h"
+#include "draupnir/logging/messages/categories/MessageCategories.h"
+#include "draupnir/settings_registry/concepts/SettingTraitConcept.h"
 
 namespace Draupnir::Logging::Settings
 {
@@ -39,12 +40,14 @@ namespace LogWidget
  *
  *  @details Stores the @ref Draupnir::Messages::MessageCategories mask used to filter messages displayed by the associated log widget.
  *
- *           By default, messages from all categories are displayed. */
+ *           By default, messages from all categories are displayed.
+ * @todo Cleanup: Maybe this trait types can be somehow generalized and moved to the Messages module. As ValueSerializer is already there
+ *       and it would be inconsistent. */
 
 struct DisplayedMessageCategoriesSettingTrait
 {
     /*! @brief Message category mask stored by this setting. */
-    using Value = Draupnir::Messages::MessageCategories;
+    using Value = Draupnir::Logging::MessageCategories;
 
     /*! @brief Returns the persistent configuration key.
      *  @return Configuration key used to store the displayed category mask. */
@@ -52,13 +55,17 @@ struct DisplayedMessageCategoriesSettingTrait
 
     /*! @brief Returns the default displayed category mask.
      *  @return Mask representing all message categories. */
-    [[nodiscard]] static Draupnir::Messages::MessageCategories defaultValue() {
-        return Draupnir::Messages::MessageCategories::All;
+    [[nodiscard]] static Draupnir::Logging::MessageCategories defaultValue() {
+        return Draupnir::Logging::MessageCategories::All;
     }
 };
+
+static_assert(Draupnir::Settings::SettingTraitConcept<DisplayedMessageCategoriesSettingTrait>);
 
 } // namespace LogWidget
 
 } // namespace Draupnir::Logging::Settings
+
+#include "draupnir/logging/messages/categories/serialization/MessageCategoriesSerializer.h" // IWYU pragma: keep
 
 #endif // DISPLAYEDMESSAGECATEGORIESSETTINGTRAIT_H

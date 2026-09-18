@@ -1,23 +1,20 @@
 !contains(DEFINES, DRAUPNIR_UTILS_ENABLED) {
     DEFINES += DRAUPNIR_UTILS_ENABLED
 
-    !contains(CONFIG, c++23) {
-        error("Utils.pri: C++23 is required for the whole draupnir-lib. Add CONFIG += c++23 to your *.pro or *.pri file.")
-    }
-
-    include(DraupnirVersion.pri)
+    include(DraupnirGlobal.pri)
 
     INCLUDEPATH += $$PWD/../include/utils
 
     HEADERS += \
         $$PWD/../include/utils/draupnir/utils/advance_enum.h \
-        $$PWD/../include/utils/draupnir/utils/class_macros.h \
+        $$PWD/../include/utils/draupnir/utils/macro/adapter_macro.h \
         $$PWD/../include/utils/draupnir/utils/conditional_type_extractors.h \
         $$PWD/../include/utils/draupnir/utils/filter_if.h \
         $$PWD/../include/utils/draupnir/utils/flags.h \
         $$PWD/../include/utils/draupnir/utils/index_of.h \
         $$PWD/../include/utils/draupnir/utils/integer_normalization.h \
         $$PWD/../include/utils/draupnir/utils/integer_wrapper.h \
+        $$PWD/../include/utils/draupnir/utils/macro/class_macros.h \
         $$PWD/../include/utils/draupnir/utils/sfinae_detector_macro.h \
         $$PWD/../include/utils/draupnir/utils/template_adapters.h \
         $$PWD/../include/utils/draupnir/utils/template_constructors.h \

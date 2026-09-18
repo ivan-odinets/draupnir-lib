@@ -25,7 +25,8 @@
 #ifndef DISPLAYEDMESSAGEVIEWITEMFIELDSSETTINGTRAIT_H
 #define DISPLAYEDMESSAGEVIEWITEMFIELDSSETTINGTRAIT_H
 
-#include "draupnir/messages/core/MessageViewItemFields.h"
+#include "draupnir/logging/messages/MessageViewItemFields.h"
+#include "draupnir/settings_registry/concepts/SettingTraitConcept.h"
 
 namespace Draupnir::Logging::Settings
 {
@@ -40,24 +41,31 @@ namespace LogWidget
  *  @details Stores the @ref Draupnir::Messages::MessageViewItemFields mask that controls which parts of each message are displayed in the
  *           associated log widget.
  *
- *           By default, all available message fields are displayed. */
+ *           By default, all available message fields are displayed.
+ *
+ * @todo Cleanup: Maybe this trait types can be somehow generalized and moved to the Messages module. As ValueSerializer is already there
+ *       and it would be inconsistent. */
 
 struct DisplayedMessageViewItemFieldsSettingTrait
 {
     /*! @brief Underlying value type. */
-    using Value = Draupnir::Messages::MessageViewItemFields;
+    using Value = Draupnir::Logging::MessageViewItemFields;
 
     /*! @brief Return the persistent key as a `QString`. */
     [[nodiscard]] static QString key() { return QString{"log_widget/message_fields_shown"}; }
 
     /*! @brief Return the default value. */
-    [[nodiscard]] static Draupnir::Messages::MessageViewItemFields defaultValue() {
-        return Draupnir::Messages::MessageViewItemFields::All;
+    [[nodiscard]] static Draupnir::Logging::MessageViewItemFields defaultValue() {
+        return Draupnir::Logging::MessageViewItemFields::All;
     }
 };
+
+static_assert(Draupnir::Settings::SettingTraitConcept<DisplayedMessageViewItemFieldsSettingTrait>);
 
 } // namespace LogWidget
 
 } // namespace Draupnir::Logging::Settings
+
+#include "draupnir/settings_registry/serialization/values/EnumFlagsSerializerTemplate.h" // IWYU pragma: keep
 
 #endif // DISPLAYEDMESSAGEVIEWITEMFIELDSSETTINGTRAIT_H

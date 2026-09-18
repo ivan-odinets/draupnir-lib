@@ -26,12 +26,11 @@
 
 #include <QSignalSpy>
 
+#include "draupnir-test/files/DummyFiles.h"
 #include "draupnir-test/helpers/FileTestHelpers.h"
-#include "draupnir-test/mocks/DummyFiles.h"
 
 /*! @class AbstractTextFileTest tests/modules/files/unit/AbstractTextFileTest.cpp
- *  @ingroup Files
- *  @ingroup Tests
+ *  @ingroup FilesTests
  *  @brief Unit tests for @ref Draupnir::Files::AbstractTextFile class. */
 
 class AbstractTextFileTest : public QObject
@@ -82,7 +81,7 @@ private:
 
 private slots:
     void initTestCase() {
-        QVERIFY(FileTestHelper::tempDir().isValid());
+        QVERIFY(FileTestHelper::tempDir()->get().isValid());
 
         auto result = FileTestHelper::createTempFile( "unreadable_file.txt", {}, {} );
         QVERIFY(result.has_value());

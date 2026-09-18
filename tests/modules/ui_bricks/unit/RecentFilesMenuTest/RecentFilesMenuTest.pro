@@ -1,11 +1,12 @@
 TEST_NAME = $$basename(PWD)
-include(../../../../common/TestConfig.pri)
+include(../../../../pri/TestConfig.pri)
 
 QT += widgets
 
-DEFINES += DRAUPNIR_SETTINGS_USE_CUSTOM
+DEFINES += DRAUPNIR_SETTINGS_REGISTRY_CUSTOM_BACKEND
 
 include(../../../../../modules/UiBricks.pri)
+include(../../../../pri/helpers/Probes.pri)
 
 SOURCES +=  \
     RecentFilesMenuTest.cpp

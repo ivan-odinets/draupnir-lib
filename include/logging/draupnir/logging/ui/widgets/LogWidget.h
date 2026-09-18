@@ -27,8 +27,8 @@
 
 #include <QWidget>
 
-#include "draupnir/messages/core/MessageViewItemFields.h"
-#include "draupnir/messages/categories/MessageCategories.h"
+#include "draupnir/logging/messages/MessageViewItemFields.h"
+#include "draupnir/logging/messages/categories/MessageCategories.h"
 #include "draupnir/logging/traits/settings/log_widget/DisplayedMessageCategoriesSettingTrait.h"
 #include "draupnir/logging/traits/settings/log_widget/DisplayedMessageLevelsSettingTrait.h"
 #include "draupnir/logging/traits/settings/log_widget/IconSizeSetting.h"
@@ -40,11 +40,14 @@ class QPushButton;
 class QSlider;
 class QToolButton;
 
-namespace Draupnir::Messages
+namespace Draupnir::Logging
 {
 
+class AbstractMessageCategoriesSelectorMenu;
+class MessageLevelsSelectorMenu;
 class MessageListModel;
 class MessageListView;
+class MessageViewItemFieldsSelectorMenu;
 
 };
 
@@ -73,7 +76,8 @@ public:
     using SettingsBundle = Draupnir::Settings::SettingsBundleTemplate<
         Draupnir::Logging::Settings::LogWidget::IconSizeSettingTrait,
         Draupnir::Logging::Settings::LogWidget::DisplayedMessageViewItemFieldsSettingTrait,
-        Draupnir::Logging::Settings::LogWidget::DisplayedMessageCategoriesSettingTrait
+        Draupnir::Logging::Settings::LogWidget::DisplayedMessageCategoriesSettingTrait,
+        Draupnir::Logging::Settings::LogWidget::DisplayedMessageLevelsSettingTrait
     >;
 
     /*! @brief Default constructor. Accepts pointer to parent `QWidget` object and creates @ref LogWidget, which needs to be
@@ -98,6 +102,7 @@ public:
             "Provided SettingsSource can not populate the SettingsBundle for this LogWidget.");
         Q_ASSERT_X(source, Q_FUNC_INFO, "Specified source is nullptr");
         Q_ASSERT_X(!m_settingsBundle.isValid(), Q_FUNC_INFO, "This method must be called only once.");
+        Q_ASSERT(w_categroriesSelectorMenu);
 
         m_settingsBundle = source->template getSettingsBundle<SettingsBundle>();
         _applyLoadedSettings();
@@ -105,13 +110,13 @@ public:
 
     /*! @brief Sets the @ref Draupnir::Logging::MessageListModel to be displayed in the internal @ref Draupnir::Logging::MessageListView.
      *  @param model Pointer to a valid @ref Draupnir::Logging::MessageListModel. */
-    void setMessageListModel(Draupnir::Messages::MessageListModel* model);
+    void setMessageListModel(Draupnir::Logging::MessageListModel* model);
 
     /*! @brief Returns currently used @ref Draupnir::Messages::MessageListModel.
-     * @note Displaying the messages from the model is done through the @ref Draupnir::Messages::MessageListProxyModel (
+     * @note Displaying the messages from the model is done through the @ref Draupnir::Logging::MessageListProxyModel (
      *       within the @ref Draupnir::Logging::MessageListView widget). This method will return **the original** model
      *       passed to @ref Draupnir::Logging::LogWidget, but **not the** @ref MessageListProxyModel being used internally. */
-    Draupnir::Messages::MessageListModel* messageListModel();
+    Draupnir::Logging::MessageListModel* messageListModel();
 
 protected:
     /*! @brief Handles dynamic retranslation when the application language changes.
@@ -121,10 +126,12 @@ protected:
 
 private slots:
     /*! @brief This private slot handles changes of displayed message types. */
-    void _onMessageCategoryFilterChanged(Draupnir::Messages::MessageCategory, bool);
+    void _onMessageCategoryFilterChanged(Draupnir::Logging::MessageCategory, bool);
+
+    void _onMessageLevelFilterChanged(Draupnir::Logging::MessageLevel::Value level, bool arg);
 
     /*! @brief This private slot handles changes of displayed message fields. */
-    void _onMessageFieldVisibilityChanged(Draupnir::Messages::MessageViewItemField::Value field, bool isDisplayed);
+    void _onMessageFieldVisibilityChanged(Draupnir::Logging::MessageViewItemField::Value field, bool isDisplayed);
 
     /*! @brief This private slot handles movement of the icon size selector slider. */
     void _onIconSizeChange(int newSize);
@@ -144,15 +151,20 @@ private:
 
     // Non-displayed fields
     SettingsBundle m_settingsBundle;
-//    MessageListModel* p_messageListModel;
 
     // UI-subelements
-    Draupnir::Messages::MessageListView* w_messagesListView;
+    MessageListView* w_messagesListView;
+    // Controls
+    QPushButton* w_clearLogButton;
+    QToolButton* w_categoriesSelectorMenuButton;
+    AbstractMessageCategoriesSelectorMenu* w_categroriesSelectorMenu;
+    QToolButton* w_levelsSelectorMenuButton;
+    MessageLevelsSelectorMenu* w_levelsSelectorMenu;
+    QToolButton* w_itemFieldsSelectorMenuButton;
+    MessageViewItemFieldsSelectorMenu* w_itemFieldsSelectorMenu;
     // Icon size changers
     QLabel* w_iconSizeLabel;
     QSlider* w_iconSizeSlider;
-
-    QPushButton* w_clearLogButton;
 };
 
 }; // namespace Draupnir::Logging

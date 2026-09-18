@@ -25,9 +25,22 @@
 #include <QCoreApplication>
 #include <QtTest>
 
-#include "draupnir/UiBricks.h"         // IWYU pragma: keep
+#include "draupnir/DUiBricks.h"         // IWYU pragma: keep
 
 #include "draupnir-test/mocks/SettingsSourceMockTemplate.h"
+
+using namespace Draupnir::Settings;
+using namespace Draupnir::Ui;
+
+class TestClosureConfirmer
+{
+public:
+    bool canWindowBeClosed() {
+        return canWeClose;
+    }
+
+    bool canWeClose = true;
+};
 
 /*! @class MainWindowTemplateTest tests/ui_bricks/unit/MainWindowTemplateTest/MainWindowTemplateTest.cpp
  *  @ingroup UiBricksTests
@@ -37,124 +50,127 @@ class MainWindowTemplateTest final : public QObject
 {
     Q_OBJECT
 public:
-    Draupnir::Settings::SettingsSourceMockTemplate<
-        Draupnir::Settings::MainWindow::MinimizeOnCloseSetting,
-        Draupnir::Settings::MainWindow::MinimizeToTraySetting,
-        Draupnir::Settings::MainWindow::WindowSizeSetting
-    > settings;
+    using MainWindow = MainWindowTemplate<
+        Features::ClosureConfirmationTemplate<TestClosureConfirmer>,
+        Features::RememberMainWindowSize,
+        Features::MinimizeMainWindowOnClose,
+        Features::MinimizeMainWindowToTray
+    >;
+    MainWindow* mainWindow = nullptr;
 
-    Draupnir::Ui::TrayIcon trayIcon;
-
-    const QSize defaultWindowSize = QSize{100,100};
+    using SettingsSource = SettingsTraitsConcatenator<
+        MainWindow
+    >::to<SettingsSourceMockTemplate>;
+    SettingsSource settingsSource;
 
 private slots:
-    void init() {
-        settings.set<Draupnir::Settings::MainWindow::MinimizeOnCloseSetting>(false);
-        settings.set<Draupnir::Settings::MainWindow::MinimizeToTraySetting>(false);
-        settings.set<Draupnir::Settings::MainWindow::WindowSizeSetting>(defaultWindowSize);
+    void cleanup() {
+        settingsSource.reset();
     }
 
-    void test_window_resize() {
-        auto* window = new Draupnir::Ui::MainWindowTemplate<
-            Draupnir::Ui::MainWindow::RememberWindowSize
-        >;
-        window->setAttribute(Qt::WA_DontShowOnScreen);
-        window->loadSettings(&settings);
+    void test_window_size_remebering() {
+        mainWindow = new MainWindow;
 
-        // Show window
-        window->show();
-        QVERIFY(window->isVisible());
+        const QSize expectedSize{42,42};
+        QVERIFY(expectedSize != Draupnir::Ui::Settings::MainWindow::WindowSizeSettingTrait::defaultValue());
+        settingsSource.set<Draupnir::Ui::Settings::MainWindow::WindowSizeSettingTrait>(expectedSize);
+        mainWindow->loadSettings(&settingsSource);
 
         // We have proper size of the MainWindowTemplate
-        QCOMPARE(window->size(), defaultWindowSize);
+        QCOMPARE(mainWindow->size(), expectedSize);
 
         // Resize window and check if indeed settings are updated
-        const QSize newSize{42,42};
-        window->resize(newSize);
-        QCOMPARE(window->size(), newSize);
+        const QSize newSize{84,84};
+        mainWindow->resize(newSize);
+        QCOMPARE(mainWindow->size(), newSize);
 
         // Delete the window to save settings
-        delete window;
+        delete mainWindow;
+        mainWindow = nullptr;
         // Check if updated
-        QCOMPARE(settings.get<Draupnir::Settings::MainWindow::WindowSizeSetting>(), newSize);
+        QCOMPARE(settingsSource.get<Draupnir::Ui::Settings::MainWindow::WindowSizeSettingTrait>(), newSize);
     }
 
-    void test_window_minimize_on_close() {
-        auto* window = new Draupnir::Ui::MainWindowTemplate<
-            Draupnir::Ui::MainWindow::MinimizableOnClose
-        >;
-        window->setAttribute(Qt::WA_DontShowOnScreen);
-        window->loadSettings(&settings);
-        QVERIFY(window->minimizeOnClose() == false);
+    void test_window_minimization_on_close() {
+        mainWindow = new MainWindow;
+
+        settingsSource.set<Draupnir::Ui::Settings::MainWindow::MinimizeOnCloseSettingTrait>(false);
+        mainWindow->loadSettings(&settingsSource);
 
         // Show window
-        window->show();
-        QVERIFY(window->isVisible());
+        mainWindow->show();
+        QTRY_VERIFY(mainWindow->isVisible());
+        QVERIFY(!mainWindow->isMinimized());
 
         // Close window w/o MinimizeOnClose
-        QCOMPARE(window->close(), true);
-        QCOMPARE(window->isMinimized(), false);
-        QCOMPARE(window->isVisible(), false);
+        QTRY_COMPARE(mainWindow->close(), true);
+        QTRY_COMPARE(mainWindow->isMinimized(), false);
+        QTRY_COMPARE(mainWindow->isVisible(), false);
 
         // Change MinimizeOnClose state
-        window->show();
-        window->setMinimizeOnClose(true);
-        QVERIFY(window->isVisible());
+        mainWindow->show();
+        settingsSource.set<Draupnir::Ui::Settings::MainWindow::MinimizeOnCloseSettingTrait>(true);
+        QTRY_VERIFY(mainWindow->isVisible());
 
         // Try closing again
-        QCOMPARE(window->close(), false);
-        QCOMPARE(window->isVisible(), true);
-        QCOMPARE(window->isMinimized(), true);
+        QTRY_COMPARE(mainWindow->close(), false);
+        QTRY_COMPARE(mainWindow->isMinimized(), true);
+        QTRY_COMPARE(mainWindow->isVisible(), true);
 
         // Cleanup
-        delete window;
+        delete mainWindow;
     }
 
-    void test_window_minimize_to_tray() {
-        auto* window = new Draupnir::Ui::MainWindowTemplate<
-            Draupnir::Ui::MainWindow::MinimizableToTray,
-            Draupnir::Ui::MainWindow::UseTrayIcon<>
-        >;
-        window->setAttribute(Qt::WA_DontShowOnScreen);
-        window->loadSettings(&settings);
-        QVERIFY(window->minimizeToTray() == false);
+    void test_window_minimization_to_tray() {
+        mainWindow = new MainWindow;
+
+        settingsSource.set<Draupnir::Ui::Settings::MainWindow::MinimizeToTraySetting>(false);
+        mainWindow->loadSettings(&settingsSource);
 
         // Show window
-        window->show();
-        QVERIFY(window->isVisible());
+        mainWindow->show();
+        QTRY_VERIFY(mainWindow->isVisible());
+        QVERIFY(!mainWindow->isMinimized());
 
-        // Try minimizing window
-        window->setWindowState(Qt::WindowState::WindowMinimized);
-        // And check if we minimized
-        QCOMPARE(window->isVisible(), true);
-        QCOMPARE(window->isMinimized(), true);
+        // Minimize
+        mainWindow->setWindowState(mainWindow->windowState() | Qt::WindowMinimized);
+        QTRY_COMPARE(mainWindow->isMinimized(), true);
+        QTRY_COMPARE(mainWindow->isVisible(), true);
 
-        // Maximise, and change settings
-        window->setWindowState(window->windowState() & ~Qt::WindowMinimized | Qt::WindowActive);
-        window->setMinimizeToTray(true);
+        // Change MinimizeToTray state
+        mainWindow->showNormal();
+        settingsSource.set<Draupnir::Ui::Settings::MainWindow::MinimizeToTraySetting>(true);
+        QTRY_VERIFY(mainWindow->isVisible());
 
-        // Try minimizing again
-        window->setWindowState(Qt::WindowState::WindowMinimized);
-        // Now we are hidden
-        QCOMPARE(window->isVisible(), false);
-        QCOMPARE(window->isMinimized(), false);
+        // Try closing again
+        mainWindow->setWindowState(mainWindow->windowState() | Qt::WindowMinimized);
+        QTRY_COMPARE(mainWindow->isMinimized(), false);
+        QTRY_COMPARE(mainWindow->isVisible(), false);
 
-        delete window;
+        // Cleanup
+        delete mainWindow;
     }
 
-    void test_full_featured_window() {
-        Draupnir::Ui::MainWindowTemplate<
-            Draupnir::Ui::MainWindow::MinimizableOnClose,
-            Draupnir::Ui::MainWindow::MinimizableToTray,
-            Draupnir::Ui::MainWindow::RememberWindowSize,
-            Draupnir::Ui::MainWindow::UseTrayIcon<Draupnir::Ui::TrayIcon>
-        > window;
-        window.setAttribute(Qt::WA_DontShowOnScreen);
-        window.loadSettings(&settings);
-        window.registerTrayIcon(&trayIcon);
+    void test_window_closure_confirmation() {
+        mainWindow = new MainWindow;
+        mainWindow->loadSettings(&settingsSource);
+        auto& confirmationFeature = mainWindow->getFeatureTemplate<Features::ClosureConfirmationTemplate>();
 
-        window.show();
-        QVERIFY(window.isVisible());
+        // Given
+        confirmationFeature.closureConfirmator.canWeClose = true;
+        // When
+        QTRY_VERIFY(mainWindow->close());
+        // Than
+        QVERIFY(!mainWindow->isVisible());
+
+        // Given
+        confirmationFeature.closureConfirmator.canWeClose = false;
+        mainWindow->show();
+        // When
+        QTRY_VERIFY(!mainWindow->close());
+        // Than
+        QVERIFY(mainWindow->isVisible());
+        delete mainWindow;
     }
 };
 

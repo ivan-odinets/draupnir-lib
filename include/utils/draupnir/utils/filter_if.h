@@ -2,7 +2,7 @@
  **********************************************************************************************************************
  *
  * draupnir-lib
- * Copyright (C) 2025 Ivan Odinets <i_odinets@protonmail.com>
+ * Copyright (C) 2025-2026 Ivan Odinets <i_odinets@protonmail.com>
  *
  * This file is part of draupnir-lib
  *
@@ -25,56 +25,46 @@
 #ifndef FILTER_IF_H
 #define FILTER_IF_H
 
-#include <type_traits>
-
 namespace draupnir::utils
 {
 
 /*! @class filter_if draupnir/utils/filter_if.h
  *  @brief Compile-time filter for a variadic pack of types.
  *  @tparam Detector    Unary type trait / predicate of the form `template<class...> class Detector`. It must provide a
- *                      `Detector<T>::value` that is contextually convertible to `bool` for every `T` in @p Types....
+ *                      `Detector<T>::value` that is contextually convertible to `bool` for every `T` in `Types...`.
  *  @tparam Types       Variadic list of types to be inspected.
  *
- *  @details This metafunction implements a generic "filter" over a parameter pack of types. Given a predicate @p Detector
- *           and a pack @p Types..., it produces, via the nested alias template @ref filter_if::toContainer, an instantiation
- *           of an arbitrary variadic class template @p Container that contains only those types @p T from @p Types... for
+ *  @details This metafunction implements a generic "filter" over a parameter pack of types. Given a predicate `Detector`
+ *           and a pack `Types...`, it produces, via the nested alias template @ref filter_if::toContainer, an instantiation
+ *           of an arbitrary variadic class template `Container` that contains only those types `T` from `Types...` for
  *           which `Detector<T>::value` is `true`.
  *
  *           In other words, `filter_if<Detector, Types...>::toContainer<Container>` yields a type equivalent to: `Container<
- *           Ts... >` *  where `Ts...` is the subsequence of @p Types... that satisfies the predicate @p Detector.
+ *           Ts... >` *  where `Ts...` is the subsequence of `Types...` that satisfies the predicate `Detector`.
  *
- * @todo Allow 'chained' filter_if usage. */
+ * @todo Feature: Allow 'chained' filter_if usage. */
 
 template<template <class> class Detector, class... Types>
 class filter_if
 {
 private:
-    /*! @brief Conditionally appends a type @p T to an accumulator @p Result.
-     *  @tparam Result  Current accumulator, expected to be a class template specialization of the form `Pack<Us...>`, where
-     *                  `Pack` is a variadic class template and `Us...` are the types collected so far.
-     *  @tparam T       Candidate type to be appended.
-     *
-     *  @details The primary template is left undefined; a partial specialization (below) matches the case where @p Result
-     *           is of the form `Pack<Us...>`. If `Detector<T>::value` is `true`, the resulting `type` alias is `Pack<Us...,
-     *           T>`. Otherwise, the resulting `type` alias is simply `Pack<Us...>`.
-     *
-     *           This helper is the core mechanism that enforces the filtering logic inside @ref merge_if_true. */
-    template<typename Result, typename T>
-    struct push_if_true;
+    template<bool ShouldPush, class Result, class T>
+    struct push_if_true_impl;
 
-    /*! @brief Specialization of @ref push_if_true for accumulator types of the form `Pack<Us...>`.
-     *  @tparam Pack    Variadic class template used as the accumulator container.
-     *  @tparam Us      Types already stored in the accumulator.
-     *  @tparam T       Candidate type to be appended if it satisfies @p Detector. */
     template<template<class...> class Pack, class... Us, class T>
-    struct push_if_true<Pack<Us...>, T> {
-        using type = std::conditional_t<
-            (Detector<T>::value),
-            Pack<Us..., T>,
-            Pack<Us...>
-        >;
+    struct push_if_true_impl<true, Pack<Us...>, T> {
+        using type = Pack<Us..., T>;
     };
+
+    template<template<class...> class Pack, class... Us, class T>
+    struct push_if_true_impl<false, Pack<Us...>, T> {
+        using type = Pack<Us...>;
+    };
+
+    template<class Result, class T>
+    struct push_if_true
+        : push_if_true_impl<Detector<T>::value, Result, T>
+    {};
 
     /*! @brief Recursive fold over a variadic pack of types @p Ts..., accumulating filtered types into @p Result.
      *  @tparam Container    Variadic class template that represents the target container (e.g. `std::tuple`).

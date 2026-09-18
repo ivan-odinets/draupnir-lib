@@ -29,4 +29,9 @@
         $$PWD/../src/notifications/draupnir/channels/TrayNotificationChannel.cpp
 }
 
+HEADERS += \
+    $$PWD/../include/notifications/draupnir/notifications/ui/factories/AbstractNotificationChannelSelectorMenuFactory.h \
+    $$PWD/../include/notifications/draupnir/notifications/ui/factories/NotificationChannelSelectorMenuFactoryTemplate.h \
+    $$PWD/../include/notifications/draupnir/notifications/ui/menus/entries/MessageNotificationSettingsMenuEntryTemplate.h
+
 

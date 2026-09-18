@@ -27,11 +27,10 @@
 #include "draupnir/files/managers/SingleFileManagerTemplate.h"
 
 #include "draupnir-test/helpers/FileTestHelpers.h"
-#include "draupnir-test/mocks/DummyFiles.h"
+#include "draupnir-test/files/DummyFiles.h"
 
 /*! @class SingleFileManagerTemplateTest tests/modules/files/unit/SingleFileManagerTemplateTest.cpp
- *  @ingroup Files
- *  @ingroup Tests
+ *  @ingroup FilesTests
  *  @brief Unit tests for @ref Draupnir::Files::SingleFileManagerTemplate class. */
 
 class SingleFileManagerTemplateTest : public QObject
@@ -59,18 +58,16 @@ private:
 
 private slots:
     void initTestCase() {
-        QVERIFY(FileTestHelper::tempDir().isValid());
-
         auto result = FileTestHelper::createTempFile("first_file.txt", firstFileData);
-        QVERIFY(result.has_value());
+        if (!result.has_value()) QFAIL(qUtf8Printable(result.error()));
         firstFilePath = result.value();
 
         result = FileTestHelper::createTempFile("second_file.txt", secondFileData);
-        QVERIFY(result.has_value());
+        if (!result.has_value()) QFAIL(qUtf8Printable(result.error()));
         secondFilePath = result.value();
 
         result = FileTestHelper::getTempFilePath("non_existing_file.json");
-        QVERIFY(result.has_value());
+        if (!result.has_value()) QFAIL(qUtf8Printable(result.error()));
         nonExistingFile = result.value();
     }
 

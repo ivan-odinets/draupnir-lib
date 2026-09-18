@@ -1,10 +1,8 @@
 TEST_NAME = $$basename(PWD)
-include(../../../../common/TestConfig.pri)
-include(../../../../common/DummyFile.pri)
-include(../../../../common/FileTestHelpers.pri)
-
-QT += widgets
-
+include(../../../../pri/TestConfig.pri)
+include(../../../../pri/files/DummyFile.pri)
+include(../../../../pri/helpers/FileTestHelpers.pri)
+git
 include(../../../../../modules/DraupnirFiles.pri)
 
 SOURCES += \

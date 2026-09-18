@@ -133,8 +133,39 @@ struct get_template_instantiation<Template, Head>
  *           If none of the types in @p Ts... is an instantiation of @p Template, the underlying `static_assert` in @ref
  *           get_template_instantiation will trigger and produce a compilation error. */
 
-template<template<typename...> class Template, typename... Ts>
+template<template<typename...> typename Template, typename... Ts>
 using get_template_instantiation_t = typename get_template_instantiation<Template,Ts...>::type;
+
+template<template<auto, typename...> class Template, class... Ts>
+struct get_a1tp_instantiation;
+
+template<template<auto, typename...> class Template, auto Value, typename... Inner, typename... Tail>
+struct get_a1tp_instantiation<Template, Template<Value, Inner...>, Tail...>
+{
+    using type = Template<Value, Inner...>;
+};
+
+template<template<auto, typename...> class Template, typename Head, typename... Tail>
+struct get_a1tp_instantiation<Template, Head, Tail...>
+{
+    using type = get_a1tp_instantiation<Template, Tail...>::type;
+};
+
+template<template<auto, typename...> class Template, auto Value, typename... Inner>
+struct get_a1tp_instantiation<Template, Template<Value, Inner...>>
+{
+    using type = Template<Value, Inner...>;
+};
+
+template<template<auto, typename...> class Template, typename Head>
+struct get_a1tp_instantiation<Template, Head>
+{
+    static_assert(
+        is_a1tp_instantiation_of_v<Head, Template>,
+        "get_a1tp_instantiation: no type in the parameter pack is an instantiation of the given template");
+
+    using type = Head;
+};
 
 /*! @struct get_base_template_instantiation_or_void draupnir/utils/type_extraсtors.h
  *  @ingroup Utils
@@ -173,6 +204,99 @@ public:
 
 template<template<typename...> class TemplateBase, class Derived>
 using get_base_template_instantiation_or_void_t = typename get_base_template_instantiation_or_void<TemplateBase,Derived>::type;
+
+/*! @class get_by_index_or_void draupnir/utils/type_extraсtors.h
+ *  @ingroup Utils
+ *  @brief Extracts a type at the specified index from a parameter pack, or returns `void` if the index is out of range.
+ *  @tparam Index Zero-based index of the requested type.
+ *  @tparam Args Parameter pack from which the type is extracted.
+ *
+ *  @details The nested @ref type alias resolves to the type located at `Index` within `Args`. If `Index` is greater than or equal
+ *           to the number of types in `Args`, @ref type resolves to `void`.
+ *
+ *           @par Example:
+ *           @code
+ *           using First  = get_by_index_or_void<0, int, QString>::type;  // int
+ *           using Second = get_by_index_or_void<1, int, QString>::type;  // QString
+ *           using Missing = get_by_index_or_void<2, int, QString>::type; // void
+ *           @endcode
+ * @todo Tests: Add tests for the @ref get_by_index_or_void */
+
+template<std::size_t Index, typename... Args>
+class get_by_index_or_void
+{
+    template<std::size_t CurrentIndex, class... NestedArgs>
+    struct get_by_index_or_void_impl;
+
+    template<std::size_t CurrentIndex>
+    struct get_by_index_or_void_impl<CurrentIndex> {
+        using type = void;
+    };
+
+    template<class First, class... Rest>
+    struct get_by_index_or_void_impl<Index, First, Rest...> {
+        using type = First;
+    };
+
+    template<std::size_t CurrentIndex, class First, class... Rest>
+    struct get_by_index_or_void_impl<CurrentIndex, First, Rest...> {
+        using type = typename get_by_index_or_void_impl<CurrentIndex+1, Rest...>::type;
+    };
+public:
+    /*! @brief Type located at `Index` within `Args`, or `void` if the index is out of range. */
+    using type = typename get_by_index_or_void_impl<0,Args...>::type;
+};
+
+/*! @brief Convenience alias for @ref get_by_index_or_void::type.
+ *  @tparam Index Zero-based index of the requested type.
+ *  @tparam Args Parameter pack from which the type is extracted. */
+
+template<std::size_t Index, typename... Args>
+using get_by_index_or_void_t = typename get_by_index_or_void<Index, Args...>::type;
+
+/*! @class get_first_if_or_void draupnir/utils/type_extractors.h
+ *  @ingroup Utils
+ *  @brief Extracts the first type from a parameter pack satisfying the specified predicate, or `void` if none matches.
+ *  @tparam Predicate Unary type trait used to test candidate types. Must expose a static boolean `value` member.
+ *  @tparam Args Types searched in declaration order.
+ *
+ *  @details Types from `Args` are checked from left to right using `Predicate<T>::value`. The nested @ref type alias resolves to the
+ *           first matching type. If no type satisfies the predicate, @ref type resolves to `void`. */
+
+template<template<class> class Predicate, class... Args>
+class get_first_if_or_void
+{
+private:
+    template<class Unused, class... NestedArgs>
+    struct get_first_if_or_void_impl;
+
+    template<class Unused>
+    struct get_first_if_or_void_impl<Unused> {
+        using type = void;
+    };
+
+    template<class Unused, class First, class... Rest>
+        requires(Predicate<First>::value)
+    struct get_first_if_or_void_impl<Unused, First, Rest...> {
+        using type = First;
+    };
+
+    template<class Unused, class First, class... Rest>
+        requires(!Predicate<First>::value)
+    struct get_first_if_or_void_impl<Unused, First, Rest...> {
+        using type = typename get_first_if_or_void_impl<Unused, Rest...>::type;
+    };
+
+public:
+    /*! @brief First type in `Args` satisfying `Predicate`, or `void` if no matching type exists. */
+    using type = typename get_first_if_or_void_impl<void,Args...>::type;
+};
+
+/*! @brief Convenience alias for @ref get_first_if_or_void::type.
+ *  @tparam Predicate Unary type trait used to select a type.
+ *  @tparam Args Types searched in declaration order. */
+template<template<class> class Predicate, class... Args>
+using get_first_if_or_void_t = typename get_first_if_or_void<Predicate, Args...>::type;
 
 }; // namespace draupnir::utils
 
