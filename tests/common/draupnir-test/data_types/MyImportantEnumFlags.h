@@ -3,12 +3,12 @@
 
 #include <QMetaType>
 
-#include "draupnir/utils/flags.h"
+#include "draupnir/utils/flags/flags.h"
 
 class MyImportantEnumFlag
 {
 public:
-    enum Value {
+    enum Value : int {
         One   = 0b00000001,
         Two   = 0b00000010,
         Three = 0b00000100,
@@ -28,9 +28,9 @@ public:
 
 Q_DECLARE_METATYPE(MyImportantEnumFlag::Value);
 
-class MyImportantEnumFlags : public draupnir::utils::enum_flags<MyImportantEnumFlag::Value>
+class MyImportantEnumFlags : public draupnir::utils::flags<MyImportantEnumFlag::Value>
 {
-    using Base = draupnir::utils::enum_flags<MyImportantEnumFlag::Value>;
+    using Base = draupnir::utils::flags<MyImportantEnumFlag::Value>;
 public:
 ///@name Predefined masks
 ///@{

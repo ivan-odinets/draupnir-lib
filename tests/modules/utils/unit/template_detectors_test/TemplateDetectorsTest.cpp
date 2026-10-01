@@ -22,9 +22,14 @@
  *
  */
 
-#include <QtTest>
+#include "draupnir/utils/meta/detectors/collections/is_first_type_arg_pointee_default_constructible.h"
+#include "draupnir/utils/meta/detectors/collections/is_tuple_like_pointees_default_constructible.h"
+#include "draupnir/utils/meta/detectors/collections/pair/is_pair.h"
+#include "draupnir/utils/meta/detectors/collections/pair/is_pair_of_pointer.h"
+#include "draupnir/utils/meta/detectors/templates/is_tp_base_of.h"
+#include "draupnir/utils/meta/detectors/templates/is_tp_instantiation.h"
 
-#include "draupnir/utils/template_detectors.h"
+#include <QtTest>
 
 using namespace draupnir::utils;
 
@@ -77,50 +82,34 @@ public:
 private slots:
     void test_is_instantiation_of() {
         // Check if tuple is recognized as tuple
-        QCOMPARE((is_instantiation_of<TupleOne,std::tuple>::value), true);
-        QCOMPARE((is_instantiation_of_v<TupleOne,std::tuple>), true);
+        QCOMPARE((is_tp_instantiation<std::tuple, TupleOne>::value), true);
+        QCOMPARE((is_tp_instantiation_v<std::tuple, TupleOne>), true);
 
         // Check if vector is recognized as vector
-        QCOMPARE((is_instantiation_of<VectorOne,std::vector>::value), true);
-        QCOMPARE((is_instantiation_of_v<VectorOne,std::vector>), true);
+        QCOMPARE((is_tp_instantiation<std::vector, VectorOne>::value), true);
+        QCOMPARE((is_tp_instantiation_v<std::vector, VectorOne>), true);
 
         // Check that tuple is not vector
-        QCOMPARE((is_instantiation_of<TupleOne,std::vector>::value), false);
-        QCOMPARE((is_instantiation_of_v<TupleOne,std::vector>), false);
+        QCOMPARE((is_tp_instantiation<std::vector, TupleOne>::value), false);
+        QCOMPARE((is_tp_instantiation_v<std::vector, TupleOne>), false);
 
         // Check that vector is not tuple
-        QCOMPARE((is_instantiation_of<VectorOne,std::tuple>::value), false);
-        QCOMPARE((is_instantiation_of_v<VectorOne,std::tuple>), false);
+        QCOMPARE((is_tp_instantiation<std::tuple, VectorOne>::value), false);
+        QCOMPARE((is_tp_instantiation_v<std::tuple, VectorOne>), false);
     }
 
     void test_is_template_base_of() {
-        QCOMPARE((is_template_base_of<std::vector,CustomVector>::value),true);
-        QCOMPARE((is_template_base_of_v<std::vector,CustomVector>),true);
+        QCOMPARE((is_tp_base_of<std::vector,CustomVector>::value),true);
+        QCOMPARE((is_tp_base_of_v<std::vector,CustomVector>),true);
 
-        QCOMPARE((is_template_base_of<std::list,CustomVector>::value),false);
-        QCOMPARE((is_template_base_of_v<std::list,CustomVector>),false);
+        QCOMPARE((is_tp_base_of<std::list,CustomVector>::value),false);
+        QCOMPARE((is_tp_base_of_v<std::list,CustomVector>),false);
 
-        QCOMPARE((is_template_base_of<std::tuple,CustomTuple>::value),true);
-        QCOMPARE((is_template_base_of_v<std::tuple,CustomTuple>),true);
+        QCOMPARE((is_tp_base_of<std::tuple,CustomTuple>::value),true);
+        QCOMPARE((is_tp_base_of_v<std::tuple,CustomTuple>),true);
 
-        QCOMPARE((is_template_base_of<std::pair,CustomTuple>::value),false);
-        QCOMPARE((is_template_base_of_v<std::pair,CustomTuple>),false);
-    }
-
-    void test_is_tuple() {
-        // Check if tuples are recognized as tuples
-        QCOMPARE((is_tuple<TupleOne>::value),true);
-        QCOMPARE((is_tuple_v<TupleOne>),true);
-
-        QCOMPARE((is_tuple<TupleTwo>::value),true);
-        QCOMPARE((is_tuple_v<TupleTwo>),true);
-
-        // Check if non-tuples are recognized as non-tuples
-        QCOMPARE((is_tuple<VectorOne>::value),false);
-        QCOMPARE((is_tuple_v<VectorOne>),false);
-
-        QCOMPARE((is_tuple<VectorTwo>::value),false);
-        QCOMPARE((is_tuple_v<VectorTwo>),false);
+        QCOMPARE((is_tp_base_of<std::pair,CustomTuple>::value),false);
+        QCOMPARE((is_tp_base_of_v<std::pair,CustomTuple>),false);
     }
 
     void test_is_pair() {
@@ -136,24 +125,13 @@ private slots:
         QCOMPARE((is_pair_v<VectorOne>),false);
 
         QCOMPARE((is_pair<VectorTwo>::value),false);
-        QCOMPARE((is_tuple_v<VectorTwo>),false);
+        QCOMPARE((is_pair_v<VectorTwo>),false);
 
         QCOMPARE((is_pair<TupleOne>::value),false);
         QCOMPARE((is_pair_v<TupleOne>),false);
 
         QCOMPARE((is_pair<TupleTwo>::value),false);
         QCOMPARE((is_pair_v<TupleTwo>),false);
-    }
-
-    void test_is_tuple_ptr_only() {
-        QCOMPARE((is_tuple_ptr_only<TupleOne>::value), false);
-        QCOMPARE((is_tuple_ptr_only_v<TupleOne>), false);
-
-        QCOMPARE((is_tuple_ptr_only<AlmostPtrTuple>::value), false);
-        QCOMPARE((is_tuple_ptr_only_v<AlmostPtrTuple>), false);
-
-        QCOMPARE((is_tuple_ptr_only<PointerTuple>::value), true);
-        QCOMPARE((is_tuple_ptr_only_v<PointerTuple>), true);
     }
 
     void test_is_pair_of_ptr() {
@@ -203,48 +181,22 @@ private slots:
             std::pair<ArgumentedConstructor*,DefaultArgumentsConstructor*>>), false);
     }
 
-    void test_is_container_pointees_default_constructible() {
+    void test_is_first_type_arg_pointee_default_constructible() {
         // Checking std::vectors, of pointers which pointees can be default constructed.
-        QCOMPARE((is_container_pointees_default_constructible<
+        QCOMPARE((is_first_type_arg_pointee_default_constructible<
             std::vector<DefaultConstructor*>>::value), true);
-        QCOMPARE((is_container_pointees_default_constructible_v<
+        QCOMPARE((is_first_type_arg_pointee_default_constructible_v<
             std::vector<DefaultConstructor*>>), true);
-        QCOMPARE((is_container_pointees_default_constructible<
+        QCOMPARE((is_first_type_arg_pointee_default_constructible<
             std::vector<DefaultArgumentsConstructor*>>::value), true);
-        QCOMPARE((is_container_pointees_default_constructible_v<
+        QCOMPARE((is_first_type_arg_pointee_default_constructible_v<
             std::vector<DefaultArgumentsConstructor*>>), true);
 
         // Checking std::vectors, of pointers which pointees can not be default constructed.
-        QCOMPARE((is_container_pointees_default_constructible<
+        QCOMPARE((is_first_type_arg_pointee_default_constructible<
             std::vector<ArgumentedConstructor*>>::value), false);
-        QCOMPARE((is_container_pointees_default_constructible_v<
+        QCOMPARE((is_first_type_arg_pointee_default_constructible_v<
             std::vector<ArgumentedConstructor*>>), false);
-    }
-
-    void test_is_collection_pointees_default_constructible() {
-        // Checking std::vectors, of pointers which pointees can be default constructed.
-        QCOMPARE((is_collection_pointees_default_constructible<
-            std::vector<DefaultConstructor*>>::value), true);
-        QCOMPARE((is_collection_pointees_default_constructible_v<
-            std::vector<DefaultConstructor*>>), true);
-
-        // Checking std::vectors, of pointers which pointees can not be default constructed.
-        QCOMPARE((is_collection_pointees_default_constructible<
-            std::vector<ArgumentedConstructor*>>::value), false);
-        QCOMPARE((is_collection_pointees_default_constructible_v<
-            std::vector<ArgumentedConstructor*>>), false);
-
-        // Checking pairs of default-constructible pointers
-        QCOMPARE((is_collection_pointees_default_constructible<
-            std::pair<int*,DefaultArgumentsConstructor*>>::value), true);
-        QCOMPARE((is_collection_pointees_default_constructible_v<
-            std::pair<int*,DefaultArgumentsConstructor*>>), true);
-
-        // Checking pairs of pointers which pointees can not be default constructed.
-        QCOMPARE((is_collection_pointees_default_constructible<
-            std::pair<ArgumentedConstructor*,DefaultArgumentsConstructor*>>::value), false);
-        QCOMPARE((is_collection_pointees_default_constructible_v<
-            std::pair<ArgumentedConstructor*,DefaultArgumentsConstructor*>>), false);
     }
 };
 

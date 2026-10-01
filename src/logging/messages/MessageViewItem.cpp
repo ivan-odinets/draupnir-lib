@@ -49,7 +49,9 @@ MessageViewItem::MessageViewItem(MessagePtr message) :
 
 QString MessageViewItem::getViewString(const MessageViewItemFields& fields) const
 {
-    static constexpr MessageViewItemFields notIconFields{MessageViewItemField::Brief | MessageViewItemField::What | MessageViewItemField::DateTime};
+    static constexpr MessageViewItemFields notIconFields{
+        static_cast<uint8_t>(MessageViewItemField::Brief | MessageViewItemField::What | MessageViewItemField::DateTime)
+    };
     // This method shoud return QString, which is independent of icon display status.
     // To get rid of anything but not Brief, What, DateTime - we use this.
     if ((fields & notIconFields) != m_cachedFields) {

@@ -29,7 +29,7 @@
 
 #include <QEvent>
 
-#include "draupnir/utils/type_qualifiers_helpers.h"
+#include "draupnir/utils/meta/type_qualifiers_helpers.h"
 
 namespace Draupnir::Ui
 {

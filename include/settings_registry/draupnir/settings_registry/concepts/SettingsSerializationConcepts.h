@@ -28,8 +28,8 @@
 #include <QLatin1String>
 #include <QSize>
 
-#include "draupnir/utils/concepts/flags_concepts.h"
-#include "draupnir/utils/concepts/type_concepts.h"
+#include "draupnir/utils/flags/flags.h"
+#include "draupnir/utils/meta/detectors/type/is_integer.h"
 
 namespace Draupnir::Settings
 {
@@ -38,7 +38,7 @@ template<class Candidate>
 concept SerializableValueWrapperConcept = requires {
     requires(
         draupnir::utils::enum_or_integer_like_concept<decltype(Candidate::value())> ||
-        draupnir::utils::flags_like_concept<decltype(Candidate::value())>
+        draupnir::utils::flags_based_concept<decltype(Candidate::value())>
     );
     { Candidate::configString() } -> std::same_as<QLatin1String>;
 };

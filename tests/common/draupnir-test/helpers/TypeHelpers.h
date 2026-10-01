@@ -27,9 +27,7 @@
 
 #include <QtTest>
 
-#include <type_traits>
-
-#include "draupnir/utils/type_name_utils.h"
+#include "draupnir/utils/diagnostics/type_name.h"
 
 #define TYPE_COMPARE(actual, expected) \
     do {\
@@ -39,5 +37,48 @@
             __FILE__,__LINE__)) \
         return;\
     } while (false);
+
+#include "draupnir/utils/meta/macro/expression_detection_macros.h"
+
+#define VERIFY_STATIC_METHOD_CALLABLE(Class, MethodName, ReturnType, ...)      \
+    QVERIFY2(                                                                  \
+        (DRAUPNIR_STATIC_METHOD_CALLABLE( Class, MethodName, ReturnType        \
+            __VA_OPT__(,) __VA_ARGS__ )),                                      \
+        "Static method " #ReturnType " " #Class "::" #MethodName "("           \
+            __VA_OPT__(#__VA_ARGS__) ") is expected to be callable."           \
+    )
+
+#define VERIFY_STATIC_METHOD_ANY_RETURN_CALLABLE(Class, MethodName, ...)       \
+    QVERIFY2(                                                                  \
+        (DRAUPNIR_STATIC_METHOD_CALLABLE_ANY_RETURN( Class, MethodName         \
+            __VA_OPT__(,) __VA_ARGS__ )),                                      \
+        "Static method (regardless of return type)" #Class "::" #MethodName "("\
+            __VA_OPT__(#__VA_ARGS__) ") is expected to be absent, ."           \
+    )
+
+
+#define VERIFY_INSTANCE_METHOD_CALLABLE(Class, MethodName, ReturnType, ...)    \
+    QVERIFY2(                                                                  \
+        (DRAUPNIR_INSTANCE_METHOD_CALLABLE( Class, MethodName, ReturnType      \
+            __VA_OPT__(,) __VA_ARGS__ )),                                      \
+        "Instance method " #ReturnType " " #Class "::" #MethodName "("         \
+            __VA_OPT__(#__VA_ARGS__) ") is expected to be not callable."       \
+    )
+
+#define VERIFY_STATIC_METHOD_NOT_CALLABLE(Class, MethodName, ReturnType, ...)  \
+    QVERIFY2(                                                                  \
+        !(DRAUPNIR_STATIC_METHOD_CALLABLE( Class, MethodName, ReturnType       \
+            __VA_OPT__(,) __VA_ARGS__ )),                                      \
+        "Static method " #ReturnType " " #Class "::" #MethodName "("           \
+            __VA_OPT__(#__VA_ARGS__) ") is expected to be not callable."       \
+    )
+
+#define VERIFY_STATIC_METHOD_ANY_RETURN_NOT_CALLABLE(Class, MethodName, ...)   \
+    QVERIFY2(                                                                  \
+        !(DRAUPNIR_STATIC_METHOD_CALLABLE_ANY_RETURN( Class, MethodName        \
+            __VA_OPT__(,) __VA_ARGS__ )),                                      \
+        "Static method (regardless of return type)" #Class "::" #MethodName "("\
+            __VA_OPT__(#__VA_ARGS__) ") is expected to be absent, ."           \
+    )
 
 #endif // TYPE_HELPERS_H

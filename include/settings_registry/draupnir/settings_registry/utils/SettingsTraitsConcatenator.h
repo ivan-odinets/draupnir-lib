@@ -26,7 +26,8 @@
 #define SETTINGSTRAITSCONCATENATOR_H
 
 #include "draupnir/settings_registry/core/SettingsRegistryTemplate.h"
-#include "draupnir/utils/tuple_like_merge.h"
+#include "draupnir/utils/meta/detectors/templates/is_tp_instantiation.h"
+#include "draupnir/utils/meta/transformations/tuple_like_merge.h"
 
 namespace Draupnir::Settings
 {
@@ -73,7 +74,7 @@ private:
      *         directly as the resulting bundle type. */
     template<class T> requires(
         (HasNestedSettingsBundle<T>) &&
-        (!draupnir::utils::is_instantiation_of_v<T, SettingsBundleTemplate>) &&
+        (!draupnir::utils::is_tp_instantiation_v<SettingsBundleTemplate, T>) &&
         (!SettingTraitConcept<T>) &&
         (!HasNestedSettingTrait<T>)
     )
@@ -82,7 +83,7 @@ private:
     /*! @brief Specialization for a type exposing a nested `T::SettingTrait`. Wraps `T::SettingTrait` into `SettingsBundleTemplate<T::SettingTrait>`. */
     template<class T> requires(
         (!HasNestedSettingsBundle<T>) &&
-        (!draupnir::utils::is_instantiation_of_v<T, SettingsBundleTemplate>) &&
+        (!draupnir::utils::is_tp_instantiation_v<SettingsBundleTemplate, T>) &&
         (!SettingTraitConcept<T>) &&
         (HasNestedSettingTrait<T>)
     )
@@ -92,7 +93,7 @@ private:
      *         type. */
     template<class T> requires(
         (!HasNestedSettingsBundle<T>) &&
-        (draupnir::utils::is_instantiation_of_v<T, SettingsBundleTemplate>) &&
+        (draupnir::utils::is_tp_instantiation_v<SettingsBundleTemplate, T>) &&
         (!SettingTraitConcept<T>) &&
         (!HasNestedSettingTrait<T>)
     )
@@ -101,7 +102,7 @@ private:
     /*! @brief Specialization: `T` is a valid setting trait. Wraps the trait into a single-trait bundle @ref SettingsBundleTemplate. */
     template<class T> requires(
         (!HasNestedSettingsBundle<T>) &&
-        (!draupnir::utils::is_instantiation_of_v<T, SettingsBundleTemplate>) &&
+        (!draupnir::utils::is_tp_instantiation_v<SettingsBundleTemplate, T>) &&
         (SettingTraitConcept<T>) &&
         (!HasNestedSettingTrait<T>)
     )
@@ -110,7 +111,7 @@ private:
     /*! @brief Specialization: `T` is some random thing. */
     template<class T> requires(
         (!HasNestedSettingsBundle<T>) &&
-        (!draupnir::utils::is_instantiation_of_v<T, SettingsBundleTemplate>) &&
+        (!draupnir::utils::is_tp_instantiation_v<SettingsBundleTemplate, T>) &&
         (!SettingTraitConcept<T>) &&
         (!HasNestedSettingTrait<T>)
     )
@@ -120,7 +121,7 @@ private:
      *         of settings metadata and is therefore considered ambiguous. */
     template<class T> requires(
         (HasNestedSettingsBundle<T>) &&
-        (!draupnir::utils::is_instantiation_of_v<T, SettingsBundleTemplate>) &&
+        (!draupnir::utils::is_tp_instantiation_v<SettingsBundleTemplate, T>) &&
         (!SettingTraitConcept<T>) &&
         (HasNestedSettingTrait<T>)
     )

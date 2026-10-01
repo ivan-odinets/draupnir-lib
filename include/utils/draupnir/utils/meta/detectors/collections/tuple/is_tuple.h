@@ -1,0 +1,63 @@
+/*
+ **********************************************************************************************************************
+ *
+ * draupnir-lib
+ * Copyright (C) 2026 Ivan Odinets <i_odinets@protonmail.com>
+ *
+ * This file is part of draupnir-lib
+ *
+ * draupnir-lib is free software; you can redistribute it and/or
+ * modify it under the terms of the GNU Lesser General Public
+ * License as published by the Free Software Foundation; either
+ * version 3 of the License, or (at your option) any later version.
+ *
+ * draupnir-lib is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+ * Lesser General Public License for more details.
+ *
+ * You should have received a copy of the GNU Lesser General Public License
+ * along with draupnir-lib; if not, write to the Free Software Foundation,
+ * Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
+ *
+ */
+
+#ifndef DRAUPNIR_UTILS_META_DETECTORS_COLLECTIONS_TUPLE_IS_TUPLE_H
+#define DRAUPNIR_UTILS_META_DETECTORS_COLLECTIONS_TUPLE_IS_TUPLE_H
+
+#include <tuple>
+
+namespace draupnir::utils
+{
+
+/*! @struct is_tuple draupnir/utils/meta/detectors/collections/tuple/is_tuple.h
+ *  @ingroup Utils
+ *  @brief Type trait to detect whether a type is a `std::tuple`.
+ *  @tparam T The type to check.
+ *
+ *  @details This trait inherits from `std::true_type` if the given type `T` is a specialization of `std::tuple<Args...>`,
+ *           and from `std::false_type` otherwise. */
+
+template<typename T>
+struct is_tuple : std::false_type {};
+
+/*! @struct is_tuple draupnir/utils/meta/detectors/collections/tuple/is_tuple.h
+ *  @ingroup Utils
+ *  @brief Specialization for `std::tuple`.
+ *
+ *  @details Matches any `std::tuple<Args...>` and inherits from `std::true_type`. */
+
+template<typename... Args>
+struct is_tuple<std::tuple<Args...>> : std::true_type {};
+
+/*! @var is_tuple_v
+ *  @ingroup Utils
+ *  @brief Convenience constexpr variable for @ref draupnir::utils::is_tuple. Evaluates to `true` if `T` is a `std::tuple`,
+ *         `false` otherwise. */
+
+template<typename T>
+inline constexpr bool is_tuple_v = is_tuple<T>::value;
+
+} // namespace draupnir::utils
+
+#endif // DRAUPNIR_UTILS_META_DETECTORS_COLLECTIONS_TUPLE_IS_TUPLE_H

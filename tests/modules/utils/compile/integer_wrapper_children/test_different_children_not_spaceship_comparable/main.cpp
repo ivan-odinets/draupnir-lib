@@ -1,4 +1,4 @@
-#include "draupnir/utils/integer_wrapper.h"
+#include "draupnir/utils/type_wrappers/integer_wrapper.h"
 
 DEFINE_WRAPPED_INTEGER(FirstChild,int)
 DEFINE_WRAPPED_INTEGER(SecondChild,int)

@@ -34,7 +34,8 @@ class QCloseEvent;
 #include "draupnir/ui_bricks/concepts/WindowFeatureHookConcepts.h"
 #include "draupnir/ui_bricks/features/windows/MinimizableOnCloseTemplate.h"
 #include "draupnir/ui_bricks/features/windows/MinimizableToTrayBaseTemplate.h"
-#include "draupnir/utils/type_extractors.h"
+#include "draupnir/utils/meta/detectors/templates/is_tp_instantiation_present.h"
+#include "draupnir/utils/meta/extractors/templates/get_first_tp_instantiation.h"
 
 namespace Draupnir::Ui
 {
@@ -62,7 +63,7 @@ public:
 
     template<template<class...> class FeatureTemplate>
     static constexpr bool isFeaturePresent() {
-        return draupnir::utils::is_template_instantiation_present_v<FeatureTemplate, WindowFeatures...>;
+        return draupnir::utils::is_tp_instantiation_present_v<FeatureTemplate, WindowFeatures...>;
     }
 
     ~FeaturedWindowTemplate() override {
@@ -82,7 +83,7 @@ public:
     }
 
     template<template<class...> class FeatureTemplate>
-    using getFeatureTemplateInstantiation = draupnir::utils::get_template_instantiation_t<FeatureTemplate, WindowFeatures...>;
+    using getFeatureTemplateInstantiation = draupnir::utils::get_first_tp_instantiation_t<FeatureTemplate, WindowFeatures...>;
 
     template<template<class...> class FeatureTemplate>
     auto& getFeatureTemplate() {
@@ -95,25 +96,25 @@ public:
     }
 
     [[nodiscard]] bool minimizeOnClose() requires(
-        draupnir::utils::is_template_instantiation_present_v<Features::MinimizableOnCloseTemplate>
+        draupnir::utils::is_tp_instantiation_present_v<Features::MinimizableOnCloseTemplate>
     ) {
         return getFeatureTemplate<Features::MinimizableOnCloseTemplate>().minimizeOnClose();
     }
 
     void setMinimizeOnClose(bool state) requires(
-        draupnir::utils::is_template_instantiation_present_v<Features::MinimizableOnCloseTemplate>
+        draupnir::utils::is_tp_instantiation_present_v<Features::MinimizableOnCloseTemplate>
     ) {
         getFeatureTemplate<Features::MinimizableOnCloseTemplate>().setMinimizeOnClose(state);
     }
 
     [[nodiscard]] bool minimizeToTray() requires(
-        draupnir::utils::is_template_instantiation_present_v<Features::MinimizableToTrayBaseTemplate, WindowFeatures...>
+        draupnir::utils::is_tp_instantiation_present_v<Features::MinimizableToTrayBaseTemplate, WindowFeatures...>
     ) {
         return getFeatureTemplate<Features::MinimizableToTrayBaseTemplate>().minimizeToTray();
     }
 
     void setMinimizeToTray(bool state) requires(
-        draupnir::utils::is_template_instantiation_present_v<Features::MinimizableToTrayBaseTemplate, WindowFeatures...>
+        draupnir::utils::is_tp_instantiation_present_v<Features::MinimizableToTrayBaseTemplate, WindowFeatures...>
     ) {
         return getFeatureTemplate<Features::MinimizableToTrayBaseTemplate>().setMinimizeToTray(state);
     }

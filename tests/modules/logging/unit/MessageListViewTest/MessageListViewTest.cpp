@@ -103,9 +103,11 @@ private slots:
         QCOMPARE(widget->isMessageViewItemFieldDisplayed(MessageViewItemField::Icon), false);
 
         // Try setting more masks
-        widget->setDisplayedMessageViewItemFieldsMask(MessageViewItemField::What|MessageViewItemField::Icon);
+        widget->setDisplayedMessageViewItemFieldsMask(
+            static_cast<MessageViewItemFields::primitive_integer>(MessageViewItemField::What|MessageViewItemField::Icon));
         QTRY_COMPARE(messageViewItemFieldVisibilityChangedSpy.count(),0);
-        QCOMPARE(widget->displayedMessageViewItemFieldsMask(), MessageViewItemField::What | MessageViewItemField::Icon);
+        QCOMPARE(widget->displayedMessageViewItemFieldsMask(),
+                 static_cast<MessageViewItemFields::primitive_integer>(MessageViewItemField::What | MessageViewItemField::Icon));
         QCOMPARE(widget->isMessageViewItemFieldDisplayed(MessageViewItemField::Brief), false);
         QCOMPARE(widget->isMessageViewItemFieldDisplayed(MessageViewItemField::What), true);
         QCOMPARE(widget->isMessageViewItemFieldDisplayed(MessageViewItemField::Icon), true);

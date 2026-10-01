@@ -28,7 +28,7 @@
 #include "draupnir/settings_registry/concepts/SettingsAvailabilityConcepts.h"
 #include "draupnir/settings_registry/concepts/SettingsSourceConcepts.h"
 #include "draupnir/ui_bricks/concepts/UiEntryConcepts.h"
-#include "draupnir/utils/type_qualifiers_helpers.h"
+#include "draupnir/utils/meta/type_qualifiers_helpers.h"
 
 namespace Draupnir::Ui
 {

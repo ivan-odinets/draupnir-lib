@@ -27,8 +27,8 @@
 
 #include "draupnir/logging/concepts/NotificationChannelConcept.h"
 // #include "draupnir/logging/ui/factories/NotificationChannelSelectorMenuFactoryTemplate.h"
-#include "draupnir/utils/filter_if.h"
-#include "draupnir/utils/type_presence.h"
+#include "draupnir/utils/meta/transformations/filter_if.h"
+#include "draupnir/utils/meta/detectors/collections/tuple/is_type_in_tuple.h"
 
 namespace Draupnir::Logging
 {

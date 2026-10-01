@@ -32,8 +32,8 @@
 #include "draupnir/settings_registry/concepts/SettingsSourceConcepts.h"
 #include "draupnir/settings_registry/utils/SettingsTraitsConcatenator.h"
 #include "draupnir/ui_bricks/widgets/core/WidgetEntryContainerTemplate.h"
-#include "draupnir/utils/filter_if.h"
-#include "draupnir/utils/type_extractors.h"
+#include "draupnir/utils/meta/transformations/filter_if.h"
+#include "draupnir/utils/meta/extractors/get_type_by_index_or_void.h"
 
 namespace Draupnir::Ui
 {
@@ -65,7 +65,7 @@ class FixedTabWidgetTemplate final : public AbstractFixedTabWidget
         static_assert(sizeof...(SettingTraits) <= 1,
             "FixedTabWidgetTemplate accepts at most one setting trait for storing the current tab index.");
         using SettingsBundle = Draupnir::Settings::SettingsBundleTemplate<SettingTraits...>;
-        using MaybeIndexSettingTrait = draupnir::utils::get_by_index_or_void_t<0, SettingTraits...>;
+        using MaybeIndexSettingTrait = draupnir::utils::get_type_by_index_or_void_t<0, SettingTraits...>;
     };
 
     using SettingTraitsExtractor = draupnir::utils::filter_if<

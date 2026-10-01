@@ -43,7 +43,7 @@ namespace Draupnir::Logging
  *  @tparam Traits Trait types describing displayed MessagaCategories entries. */
 
 template<class... Traits>
-struct CategoriesTraitsWrapper { DRAUPNIR_DEFINE_COMPILE_TIME(CategoriesTraitsWrapper); };
+struct CategoriesTraitsWrapper { DRAUPNIR_DEFINE_COMPILE_TIME_CLASS(CategoriesTraitsWrapper); };
 
 template<MessageCategoryTraitConcept... MessageCategories>
 class MessageCategoryTraitContainer {};

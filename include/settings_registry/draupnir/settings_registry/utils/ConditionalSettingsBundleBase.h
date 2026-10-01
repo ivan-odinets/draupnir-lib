@@ -27,7 +27,7 @@
 
 #include "draupnir/settings_registry/concepts/SettingTraitConcept.h"
 #include "draupnir/settings_registry/concepts/SettingsBundleConcept.h"
-#include "draupnir/utils/type_qualifiers_helpers.h"
+#include "draupnir/utils/meta/type_qualifiers_helpers.h"
 
 namespace Draupnir::Settings
 {

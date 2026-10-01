@@ -22,13 +22,14 @@
  *
  */
 
-#include <QtTest>
+#include "draupnir/utils/meta/extractors/index_of.h"
 
-#include "draupnir/utils/index_of.h"
+#include <QtTest>
 
 using namespace draupnir::utils;
 
 /*! @class IndexOfTest tests/modules/utils/unit/index_of_test/IndexOfTest.cpp
+ *  @ingroup UtilsTests
  *  @brief Test class for testing entities present within @ref draupnir/utils/index_of.h. */
 
 class IndexOfTest final : public QObject
@@ -38,12 +39,14 @@ public:
 
 private slots:
     void test_index_of() {
-        // Present type
-        QCOMPARE((index_of<int,int,double,QString>::value), (unsigned long)0);
-        QCOMPARE((index_of_v<int,int,double,QString>), (unsigned long)0);
+        QCOMPARE((index_of<int, int, double, QString>::value), 0u);
+        QCOMPARE((index_of_v<int, int, double, QString>), 0u);
 
-        QCOMPARE((index_of<double,int,double,QString>::value), (unsigned long)1);
-        QCOMPARE((index_of_v<double,int,double,QString>), (unsigned long)1);
+        QCOMPARE((index_of<double, int,double, QString>::value), 1u);
+        QCOMPARE((index_of_v<double, int, double, QString>), 1u);
+
+        QCOMPARE((index_of<QString, int, double, QString>::value), 2u);
+        QCOMPARE((index_of_v<QString, int, double, QString>), 2u);
     }
 };
 

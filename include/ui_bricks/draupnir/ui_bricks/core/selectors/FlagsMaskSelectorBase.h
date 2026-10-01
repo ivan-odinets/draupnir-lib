@@ -30,14 +30,16 @@
 #include "draupnir/ui_bricks/concepts/ComponentConcepts.h"
 #include "draupnir/ui_bricks/concepts/UiEntryConcepts.h"
 #include "draupnir/ui_bricks/utils/CheckableUiElementHelper.h"
-#include "draupnir/utils/macro/class_macros.h"
-#include "draupnir/utils/template_detectors.h"
-#include "draupnir/utils/tuple_like_merge.h"
-#include "draupnir/utils/type_presence.h"
-#include "draupnir/utils/type_qualifiers_helpers.h"
-#include "draupnir/utils/variadic_template_from_array.h"
-#include "draupnir/utils/concepts/type_concepts.h"
-#include "draupnir/utils/concepts/flags_concepts.h"
+#include "draupnir/utils/flags/flags.h"
+#include "draupnir/utils/meta/macro/compile_time_class.h"
+#include "draupnir/utils/meta/transformations/tuple_like_merge.h"
+#include "draupnir/utils/meta/type_qualifiers_helpers.h"
+#include "draupnir/utils/meta/transformations/variadic_template_from_array.h"
+#include "draupnir/utils/meta/detectors/is_one_of.h"
+#include "draupnir/utils/meta/detectors/type/is_c_array_of.h"
+#include "draupnir/utils/meta/detectors/collections/tuple/is_tuple_containing_any.h"
+#include "draupnir/utils/meta/detectors/collections/tuple/is_type_in_tuple.h"
+#include "draupnir/utils/meta/detectors/templates/is_tp_instantiation.h"
 
 namespace Draupnir::Ui
 {
@@ -54,21 +56,21 @@ namespace TemplateArgs
  *  @tparam Traits Trait types describing displayed mask entries. */
 
 template<class... Traits>
-struct MaskTraitsWrapper { DRAUPNIR_DEFINE_COMPILE_TIME(MaskTraitsWrapper); };
+struct MaskTraitsWrapper { DRAUPNIR_DEFINE_COMPILE_TIME_CLASS(MaskTraitsWrapper); };
 
 /*! @brief Type-pack wrapper for explicit flag trait types.
  *  @ingroup UiBricks
  *  @tparam Traits Trait types describing displayed individual flag entries. */
 
 template<class... Traits>
-struct FlagTraitsWrapper { DRAUPNIR_DEFINE_COMPILE_TIME(FlagTraitsWrapper); };
+struct FlagTraitsWrapper { DRAUPNIR_DEFINE_COMPILE_TIME_CLASS(FlagTraitsWrapper); };
 
 /*! @brief Value-pack wrapper for explicit mask values.
  *  @ingroup UiBricks
  *  @tparam Values Compile-time mask values to be converted into mask traits. */
 
 template<auto... Values>
-struct MaskValuesWrapper { DRAUPNIR_DEFINE_COMPILE_TIME(MaskValuesWrapper); };
+struct MaskValuesWrapper { DRAUPNIR_DEFINE_COMPILE_TIME_CLASS(MaskValuesWrapper); };
 
 
 /*! @brief Value-pack wrapper for explicit individual flag values.
@@ -76,7 +78,7 @@ struct MaskValuesWrapper { DRAUPNIR_DEFINE_COMPILE_TIME(MaskValuesWrapper); };
  *  @tparam Values Compile-time flag values to be converted into flag traits. */
 
 template<auto... Values>
-struct FlagValuesWrapper { DRAUPNIR_DEFINE_COMPILE_TIME(FlagValuesWrapper); };
+struct FlagValuesWrapper { DRAUPNIR_DEFINE_COMPILE_TIME_CLASS(FlagValuesWrapper); };
 
 }; // namespace TemplateArgs
 
@@ -126,7 +128,7 @@ struct FlagValuesWrapper { DRAUPNIR_DEFINE_COMPILE_TIME(FlagValuesWrapper); };
 template<
     class _Implementation,
     class _UiElement,
-    draupnir::utils::flags_like_concept _Flags,
+    draupnir::utils::flags_based_concept _Flags,
     class _FlagTraitContainer = TemplateArgs::FlagTraitsWrapper<>,
     class _MaskTraitContainer = TemplateArgs::MaskTraitsWrapper<>
 >
@@ -366,7 +368,7 @@ private:
      *         contains at least one `_MaskTraitWrapper<...>` entry. Used to enable mask-specific API, lookup, and synchronization
      *         code only when preset masks are present. */
     static inline constexpr bool _hasAnyDisplayedMasks =
-        draupnir::utils::tuple_contains_if_v<_IsMaskEntry, _ElementsTuple>;
+        draupnir::utils::is_tuple_containing_any_v<_IsMaskEntry, _ElementsTuple>;
 
 public:
     /*! @brief Public alias for the current _Flags type. */
@@ -510,13 +512,13 @@ protected:
      *
      * @note Programmatic initialization does not emit derived-class user interaction signals. Only user-triggered UI element
      *       activation is expected to do that. */
-    FlagsMaskSelectorBase(_Flags initialState = 0) :
+    FlagsMaskSelectorBase(_Flags initialState = Flags{}) :
         m_displayedFlags{initialState}
     {
         // We can not validate _Implementation within a class scope, as at that moment it will be incomplete type, thus we can not
         // properly access its internals.
-        static_assert(draupnir::utils::is_template_base_of_v<FlagsMaskSelectorBase, _Implementation>,
-                      "_Implementation must be derived from FlagsMaskSelectorBase");
+        static_assert(draupnir::utils::is_tp_base_of_v<FlagsMaskSelectorBase, _Implementation>,
+            "_Implementation must be derived from FlagsMaskSelectorBase");
 
         std::apply([this](auto&... element){
             ((
@@ -557,7 +559,7 @@ private:
         using _TupleElement = std::tuple_element_t<Index, _ElementsTuple>;
 
         // If we have _FlagTraitWrapper - than it makes sense to compare.
-        if constexpr (draupnir::utils::is_instantiation_of_v<_TupleElement, _FlagTraitWrapper>) {
+        if constexpr (draupnir::utils::is_tp_instantiation_v<_FlagTraitWrapper, _TupleElement>) {
             if (_TupleElement::Type::value() == flag) {
                 return true;
             };
@@ -580,7 +582,7 @@ private:
         using _TupleElement = std::tuple_element_t<Index, _ElementsTuple>;
 
         // If we have _MaskTraitWrapper - than it makes sense to compare.
-        if constexpr (draupnir::utils::is_instantiation_of_v<_TupleElement, _MaskTraitWrapper>) {
+        if constexpr (draupnir::utils::is_tp_instantiation_v<_MaskTraitWrapper, _TupleElement>) {
             if (_TupleElement::Type::value() == flag)
                 return true;
         }
@@ -676,7 +678,7 @@ private:
      *           Finally, the derived implementation method `_Implementation::flagSelectionChanged(value, checked)`
      *           is invoked. This method should be a Qt signal.
      * @note This handler is intended for user-triggered changes only. */
-    template<class Wrapper> requires(draupnir::utils::is_instantiation_of_v<Wrapper, _FlagTraitWrapper>)
+    template<class Wrapper> requires(draupnir::utils::is_tp_instantiation_v<_FlagTraitWrapper, Wrapper>)
     void _onUserInteraction(bool checked) {
         const _FlagType value = Wrapper::Type::value();
         m_displayedFlags.set_flag(value, checked);
@@ -686,6 +688,7 @@ private:
 
         if constexpr (_hasFlagSelectionChanged_v<_Implementation>)
             static_cast<_Implementation*>(this)->flagSelectionChanged(value, checked);
+
         if constexpr (_hasMaskChanged_v<_Implementation>)
             static_cast<_Implementation*>(this)->maskChanged(m_displayedFlags);
     }
@@ -703,7 +706,7 @@ private:
      *
      * @note Preset mask UI elements behave as group toggles: checking one adds its bits, unchecking one removes its bits.
      * @note This method is available only when the selector contains at least one displayed preset mask. */
-    template<class Wrapper> requires(draupnir::utils::is_instantiation_of_v<Wrapper, _MaskTraitWrapper>)
+    template<class Wrapper> requires(draupnir::utils::is_tp_instantiation_v<_MaskTraitWrapper, Wrapper>)
     void _onUserInteraction(bool checked) {
         const _Flags value = Wrapper::Type::value();
         m_displayedFlags = checked ?
@@ -728,7 +731,7 @@ private:
      *           ignored by this overload, because this synchronization pass updates only individual flag UI elements.
      * @note This overload is available only when the selector contains at least one displayed preset mask. */
     template<class TupleElement> requires (
-        _hasAnyDisplayedMasks && draupnir::utils::is_instantiation_of_v<TupleElement, _MaskTraitWrapper>
+        _hasAnyDisplayedMasks && draupnir::utils::is_tp_instantiation_v<_MaskTraitWrapper, TupleElement>
     )
     void _updateFlagUiElement() {}
 
@@ -737,7 +740,7 @@ private:
      *  @details The UI element is checked when the current displayed flags mask contains the individual enum flag represented
      *           by the entry. */
     template<class TupleElement> requires (
-        draupnir::utils::is_instantiation_of_v<TupleElement, _FlagTraitWrapper>
+        draupnir::utils::is_tp_instantiation_v<_FlagTraitWrapper, TupleElement>
     )
     void _updateFlagUiElement() {
         std::get<TupleElement>(m_uiElementsTuple).element->setChecked(m_displayedFlags.test_flag(TupleElement::Type::value()));
@@ -771,7 +774,7 @@ private:
      * @note This overload is available only when the selector contains at least one displayed preset mask.
      * @todo Bug: Seems that NotificationMenus are not working with this base properly. */
     template<class TupleElement> requires (
-        _hasAnyDisplayedMasks && draupnir::utils::is_instantiation_of_v<TupleElement, _MaskTraitWrapper>
+        _hasAnyDisplayedMasks && draupnir::utils::is_tp_instantiation_v<_MaskTraitWrapper, TupleElement>
     )
     void _updateMaskUiElement() {
         std::get<TupleElement>(m_uiElementsTuple).element->setChecked(m_displayedFlags.is_superset(TupleElement::Type::value()));
@@ -783,7 +786,7 @@ private:
      *           by this overload, because this synchronization pass updates only preset mask UI elements.
      * @note This overload is available only when the selector contains at least one displayed preset mask. */
     template<class TupleElement> requires (
-        _hasAnyDisplayedMasks && draupnir::utils::is_instantiation_of_v<TupleElement, _FlagTraitWrapper>
+        _hasAnyDisplayedMasks && draupnir::utils::is_tp_instantiation_v<_FlagTraitWrapper, TupleElement>
     )
     void _updateMaskUiElement() {}
 
@@ -813,7 +816,7 @@ private:
      *       represent individual flags.
      * @note This overload is available only when the selector contains at least one displayed preset mask. */
     template<class TupleElement> requires (
-        _hasAnyDisplayedMasks && draupnir::utils::is_instantiation_of_v<TupleElement, _MaskTraitWrapper>
+        _hasAnyDisplayedMasks && draupnir::utils::is_tp_instantiation_v<_MaskTraitWrapper, TupleElement>
     )
     void _updateUiElementsOnMaskChange() {
         std::get<TupleElement>(m_uiElementsTuple).element->setChecked(m_displayedFlags.is_superset(TupleElement::Type::value()));
@@ -828,7 +831,7 @@ private:
      *           `_Implementation::flagSelectionChanged(flag, newState)`. This is used when a preset mask UI element is toggled,
      *           because one preset mask interaction may change multiple individual flags. */
     template<class TupleElement> requires (
-        draupnir::utils::is_instantiation_of_v<TupleElement, _FlagTraitWrapper>
+        draupnir::utils::is_tp_instantiation_v<_FlagTraitWrapper, TupleElement>
     )
     void _updateUiElementsOnMaskChange() {
         const bool newState = m_displayedFlags.test_flag(TupleElement::Type::value());
@@ -850,7 +853,7 @@ private:
      *           current displayed flags mask.
      * @note This overload is available only when the selector contains at least one displayed preset mask. */
     template<class TupleElement> requires (
-        _hasAnyDisplayedMasks && draupnir::utils::is_instantiation_of_v<TupleElement, _MaskTraitWrapper>
+        _hasAnyDisplayedMasks && draupnir::utils::is_tp_instantiation_v<_MaskTraitWrapper, TupleElement>
     )
     void _updateUiElement() { _updateMaskUiElement<TupleElement>(); }
 
@@ -859,7 +862,7 @@ private:
      *  @details Delegates to `_updateFlagUiElement()` so that individual flag entries are synchronized according to the
      *           current displayed flags mask. */
     template<class TupleElement> requires (
-        draupnir::utils::is_instantiation_of_v<TupleElement, _FlagTraitWrapper>
+        draupnir::utils::is_tp_instantiation_v<_FlagTraitWrapper, TupleElement>
     )
     void _updateUiElement() { _updateFlagUiElement<TupleElement>(); }
 

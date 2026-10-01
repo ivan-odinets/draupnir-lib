@@ -27,7 +27,7 @@
 
 #include <atomic>
 
-#include "draupnir/utils/integer_wrapper.h"
+#include "draupnir/utils/type_wrappers/integer_wrapper.h"
 
 namespace Draupnir::Logging
 {

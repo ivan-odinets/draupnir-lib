@@ -27,7 +27,7 @@
 
 #include "draupnir/ui_bricks/concepts/ComponentConcepts.h"
 #include "draupnir/ui_bricks/concepts/UiEntryConcepts.h"
-#include "draupnir/utils/macro/adapter_macro.h"
+#include "draupnir/utils/meta/macro/concept_adapter.h"
 
 class QWidget;
 
@@ -78,7 +78,7 @@ concept NamedWidgetEntryConcept =
         { Candidate::displayName() } -> std::convertible_to<QString>;
     };
 
-DRAUPNIR_CONCEPT_ADAPTER(NamedWidgetEntryConcept, Adapter);
+DRAUPNIR_DEFINE_CONCEPT_ADAPTER(NamedWidgetEntryConcept, Adapter);
 
 /*! @concept NamedWidgetWithTooltipTraitConcept draupnir/ui_bricks/concepts/WidgetTraitConcepts.h
  *  @ingroup UiBricks
@@ -98,7 +98,7 @@ concept NamedWidgetWithTooltipEntryConcept =
         { Candidate::tooltip() } -> std::convertible_to<QString>;
     };
 
-DRAUPNIR_CONCEPT_ADAPTER(NamedWidgetWithTooltipEntryConcept, Adapter);
+DRAUPNIR_DEFINE_CONCEPT_ADAPTER(NamedWidgetWithTooltipEntryConcept, Adapter);
 
 }; // namespace Draupnir::Ui
 

@@ -22,11 +22,9 @@
  *
  */
 
-#include "draupnir/ui_bricks/menus/components/MenuTemplate.h"
-
 #include <QCoreApplication>
-#include <QtTest>
 
+#include "draupnir/ui_bricks/menus/components/MenuTemplate.h"
 #include "draupnir/ui_bricks/menus/entries/common/ExitApplicationEntry.h"
 #include "draupnir/ui_bricks/menus/entries/file/FileNewEntry.h"
 #include "draupnir/ui_bricks/menus/entries/file/FileOpenEntry.h"
@@ -35,13 +33,14 @@
 #include "draupnir/ui_bricks/menus/entries/decoration/SeparatorEntry.h"
 #include "draupnir/ui_bricks/menus/entries/MenuTemplateEntry.h"
 
+#include <QtTest>
+
 #include "draupnir-test/helpers/TypeHelpers.h"
 
 namespace Draupnir::Ui {
 
 /*! @class MenuTemplateTest tests/modules/ui_bricks/unit/MenuTemplateTest/MenuTemplate.cpp
  *  @ingroup UiBricks
- *  @ingroup Tests
  *  @brief Unit test for @ref Draupnir::Ui::MenuTemplate class. */
 
 class MenuTemplateTest final : public QObject
@@ -70,10 +69,10 @@ private slots:
     }
 
     void test_count() {
-        QCOMPARE(menu->entriesCount(), 5);
+        QCOMPARE(menu->entriesCount(), 5u);
 
-        QCOMPARE(menu->recursiveCountOf<FileNewEntry>(), 2);
-        QCOMPARE(menu->recursiveCountOf<ExitApplicationEntry>(), 0);
+        QCOMPARE(menu->recursiveCountOf<FileNewEntry>(), 2u);
+        QCOMPARE(menu->recursiveCountOf<ExitApplicationEntry>(), 0u);
     }
 
     void test_if_all_entries_properly_initialized() {

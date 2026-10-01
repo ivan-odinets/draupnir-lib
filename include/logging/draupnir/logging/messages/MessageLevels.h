@@ -28,8 +28,8 @@
 #include <QObject>
 
 #include "draupnir/settings_registry/serialization/values/flags/FlagsMaskConfigSerializerTemplate.h"
-#include "draupnir/utils/advance_enum.h"
-#include "draupnir/utils/flags.h"
+#include "draupnir/utils/enum/advance_enum.h"
+#include "draupnir/utils/flags/flags.h"
 
 namespace Draupnir::Logging
 {
@@ -153,13 +153,20 @@ inline MessageLevel::Value operator++(MessageLevel::Value& level,int)
  *
  * @todo Tests: Add unit tests for mask serialization, presets, and display name conversion. */
 
-class MessageLevels final : public draupnir::utils::enum_flags<MessageLevel::Value>
+class MessageLevels final :
+    public draupnir::utils::flags<
+        MessageLevel::Value,
+        MessageLevel::Value::Debug, MessageLevel::Value::Info, MessageLevel::Value::Warning, MessageLevel::Value::Error
+    >
 {
     /*! @brief Underlying enum-flags implementation. */
-    using _Base = draupnir::utils::enum_flags<MessageLevel::Value>;
+    using _Base = draupnir::utils::flags<
+        MessageLevel::Value,
+        MessageLevel::Value::Debug, MessageLevel::Value::Info, MessageLevel::Value::Warning, MessageLevel::Value::Error
+    >;
 
 public:
-    using _Base::enum_flags;
+    using _Base::flags;
     using _Base::operator=;
 
     /*! @brief Type used to represent an individual flag. */
@@ -216,7 +223,7 @@ public:
      *           settings UI components. */
     struct UiSelectorMetadata {
         /*! @brief Individual message levels displayed by UI selectors. */
-        static constexpr _Base::enum_type displayedFlags[] = {
+        static constexpr _Base::flag_type displayedFlags[] = {
             MessageLevel::Debug, MessageLevel::Info, MessageLevel::Warning, MessageLevel::Error };
 
         /*! @brief Predefined message-level masks displayed by UI selectors. */

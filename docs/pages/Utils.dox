@@ -1,61 +1,267 @@
 /*! @defgroup Utils
- *  @brief This module contains various utilities used in the draupnir-lib
+ *  @brief General-purpose compile-time, type-system, flags, construction, diagnostics, and RAII utilities used by draupnir-lib.
  *
- *  @details Classes within this module are located in the namespace draupnir::utils. These classes are using pure C++
- *           and can be reused in the projects without Qt.
- *           ### Overview
- *           The following things are available:
- *           - @ref draupnir::utils::create_tuple_new<typename Tuple> - for a tuple type `Tuple` where each element is a
- *             pointer type, this function returns a tuple, where each pointer points to a new default-constructed instance
- *             of the pointed-to type. Memory is allocated using `new`, and it is the caller's responsibility to delete the
- *             objects afterwards. Defined in header @ref draupnir/utils/template_constructors.h.
- *           - @ref draupnir::utils::enum_values<typename E, E first, E... values> - provides static method advance which is
- *             accepring enum key of type `E` and increments it through the pack of specified `E... values`. If the key is
- *             the last - the first is returened. Can be used for example while implementing operator++ for the enum types.
- *             Defined in header @ref draupnir/utils/advance_enum.h.
- *           - @ref draupnir::utils::make_zero_value<typename T> - This utility returns a compile‑time–generated default/zero
- *             value appropriate for type `T`. The returned value depends on the type category: Pointer types -> `nullptr`,
- *             Arithmetic types -> `T{0}`, std::pair -> both `.first` and `.second` are initialized with `make_zero_value<>()`,
- *             std::tuple -> all elements initialized recursively with `make_zero_value<>()`, Other types → default‑constructed
- *             via `T{}`. Defined in header @ref draupnir/utils/template_constructors.h.
- *           - @ref draupnir::utils::index_of<typename T, typename... Ts> - if the `T` is present within the variadic pack
- *             `Ts...` provides the member constant `value` with index of type T within the pack. **Note:** if the `T` is
- *             not present within the pack `Ts...` - compilation will fail (may be improved). Helper variable template @ref
- *             draupnir::utils::index_of_v<typename T, typename... Ts> is available as well. Both are defined in header @ref
- *             draupnir/utils/index_of.h.
- *           - @ref draupnir::utils::is_one_of<typename T, typename... Args> - if the `T` is present within the variadic
- *             pack `Args...` provides the member constant `value` equals to `true`. Otherwise `value` is `false`. Helper
- *             variable template is available as well - @ref draupnir::utils::is_one_of_v<typename T, typename... Args>.
- *             Both are defined in header @ref draupnir/utils/type_presense.h.
- *           - @ref draupnir::utils::is_pair<typename Pair> - if the `Pair` is `std::pair` provides the member constant
- *             `value` equals to `true`. Otherwise `value` is `false`. Helper variable template is available as well - @ref
- *             draupnir::utils::is_pair_v. Both are defined in header @ref draupnir/utils/template_detectors.h.
- *           - @ref draupnir::utils::is_tuple<typename Tuple> - if the `Tuple` is `std::tuple` provides the member constant
- *             `value` equals to `true`. Otherwise `value` is `false`. Helper variable template is available as well - @ref
- *             draupnir::utils::is_tuple_v. Both are defined in header @ref draupnir/utils/template_detectors.h.
- *           - @ref draupnir::utils::is_type_in_tuple<typename T, typename Tuple> - if the `Tuple` is `std::tuple` and `T`
- *             is present within its arguments - provides the member constant `value` equals to `true`. Otherwise `value`
- *             is `false`. Helper variable template is available as well - @ref draupnir::utils::is_type_in_tuple_v. Both
- *             are defined in header @ref draupnir/utils/type_presense.h.
+ *  @details Utilities from this module are located primarily in the @ref draupnir::utils namespace.
  *
- *           ### Dependencies & Requirements
- *           `DraupnirVersion.pri` file is included to enable define DRAUPNIR_LIB_VERSION with current version of the
- *           draupnir-lib.
+ *           The module is intentionally organized by semantic purpose rather than by implementation mechanism. In particular,
+ *           parameter packs are treated as a metaprogramming mechanism and do not form a separate filesystem category.
  *
- *           ### Usage
- *           In your *.pro file add the following:
- *           @code{.pri}
- *           # This includes Utils module from the draupnir-lib.
- *           include(draupnir-lib/modules/Utils.pri)
+ *           ## Stable public entry point
+ *
+ *           As of the current version, the only stable include entry point of the Utils module is:
+ *
+ *           @code{.cpp}
+ *           #include "draupnir/DUtils.h"
  *           @endcode
- *           It is safe to include the Utils.pri file more than one time to *.pro.
  *
- * @note Snake-case is used for naming of classes and namespaces within this module to emphasise that these classes are
- *       pure-C++ and can be used without Qt. */
+ *           Headers below `draupnir/utils/...` represent the current internal filesystem organization of the module. Their paths,
+ *           grouping, and names may change as the module evolves and therefore must not be treated as stable public include paths.
+ *
+ *           Internal draupnir-lib code may still include leaf headers directly where dependency hygiene requires it, but external
+ *           users should prefer @c draupnir/DUtils.h.
+ *
+ * @note Not every leaf header currently present in the source tree is necessarily re-exported by @c DUtils.h. Presence in the
+ *       filesystem alone does not establish a stable public entry point.
+ *
+ *           ## Filesystem overview
+ *
+ *           ### `concepts/`
+ *
+ *           Generic C++20 concepts used throughout the library:
+ *           - enum and integer classification:
+ *             @ref draupnir::utils::enum_concept,
+ *             @ref draupnir::utils::integer_concept,
+ *             @ref draupnir::utils::enum_or_integer_concept;
+ *           - integer-like abstractions:
+ *             @ref draupnir::utils::integer_like_concept,
+ *             @ref draupnir::utils::enum_or_integer_like_concept;
+ *           - constructibility checks such as @ref draupnir::utils::brace_constructible_from;
+ *           - operator-related concepts for comparison, arithmetic, shifts, and bitwise operations.
+ *
+ *           ### `construction/`
+ *
+ *           Generic object-construction helpers:
+ *           - @ref draupnir::utils::create_tuple_new - creates dynamically allocated objects for pointer elements of a tuple;
+ *           - @c create_zero_value - recursively produces an appropriate zero/value-initialized representation for a type.
+ *
+ *           ### `diagnostics/`
+ *
+ *           Diagnostic and type-introspection helpers:
+ *           - human-readable type names;
+ *           - helpers and macros for extending pretty type-name support;
+ *           - optional Qt-aware type-name handling when Qt Core is available.
+ *
+ *           ### `enum/`
+ *
+ *           Enum-specific helpers:
+ *           - @ref draupnir::utils::enum_values - compile-time description of an ordered enum value set with cyclic advancement
+ *             support.
+ *
+ *           ### `flags/`
+ *
+ *           Strongly typed bitmask support:
+ *           - @ref draupnir::utils::flags - constrained flags container for enum and integer-like types;
+ *           - @ref draupnir::utils::flags_concept - detects direct @ref draupnir::utils::flags instantiations;
+ *           - @ref draupnir::utils::flags_based_concept - detects types publicly based on a @ref draupnir::utils::flags
+ *             instantiation.
+ *
+ *           A flags type stores a primitive integer mask internally while exposing the declared flag type as its public flag
+ *           representation. Optional compile-time supported flag values may be provided as metadata without restricting which
+ *           bit patterns can be stored.
+ *
+ *           ### `meta/`
+ *
+ *           Compile-time type manipulation and inspection utilities.
+ *
+ *           #### `meta/conditional/`
+ *
+ *           Conditional type selection:
+ *           - @ref draupnir::utils::type_if - lazy `if / then / else`-style selection between types or template instantiations;
+ *           - @ref draupnir::utils::type_or_void - selects a type or `void` from a compile-time condition.
+ *
+ *           #### `meta/detectors/`
+ *
+ *           Boolean compile-time queries:
+ *           - @ref draupnir::utils::is_one_of - type membership in a pack;
+ *           - @ref draupnir::utils::is_any_satisfying - whether any type satisfies a unary predicate.
+ *
+ *           `meta/detectors/type/` contains detectors for properties of individual types, including integers, enum-or-integer
+ *           types, C arrays, and pointer negation.
+ *
+ *           `meta/detectors/templates/` contains detectors for template instantiations and inheritance from template
+ *           instantiations, including:
+ *           - @ref draupnir::utils::is_tp_instantiation;
+ *           - @ref draupnir::utils::is_ap_instantiation;
+ *           - @ref draupnir::utils::is_a1tp_instantiation;
+ *           - @ref draupnir::utils::is_t1ap_instantiation;
+ *           - corresponding pack-presence and template-base detectors where applicable.
+ *
+ *           `meta/detectors/collections/` contains collection-oriented queries. More specific domains are nested further:
+ *           - `pair/` - @c std::pair-specific detectors;
+ *           - `tuple/` - tuple detection, membership, predicate checks, pointer-only checks, and template-instantiation presence.
+ *
+ *           #### `meta/extractors/`
+ *
+ *           Compile-time selection of a type or index:
+ *           - @ref draupnir::utils::get_first_if and @ref draupnir::utils::get_first_if_or_void;
+ *           - @ref draupnir::utils::get_type_by_index_or_void;
+ *           - @ref draupnir::utils::index_of.
+ *
+ *           `meta/extractors/templates/` contains template-shape-specific extraction:
+ *           - @ref draupnir::utils::get_first_tp_instantiation;
+ *           - @ref draupnir::utils::get_first_a1tp_instantiation;
+ *           - @ref draupnir::utils::get_base_tp_instantiation_or_void.
+ *
+ *           #### `meta/predicates/`
+ *
+ *           Predicate adapters intended for composition with higher-order meta utilities:
+ *           - @ref draupnir::utils::is_tp;
+ *           - @ref draupnir::utils::is_ap;
+ *           - @ref draupnir::utils::is_a1tp;
+ *           - @ref draupnir::utils::the_same.
+ *
+ *           These adapters turn a fixed template or type into a unary predicate that can be passed to utilities such as
+ *           @ref draupnir::utils::is_any_satisfying or @ref draupnir::utils::is_tuple_containing_any.
+ *
+ *           #### `meta/transformations/`
+ *
+ *           Compile-time construction and transformation of type collections:
+ *           - @ref draupnir::utils::filter_if;
+ *           - @ref draupnir::utils::tuple_like_merge and @ref draupnir::utils::tuple_like_concat;
+ *           - @c variadic_template_from_static_array for producing template instantiations from compile-time arrays.
+ *
+ *           #### `meta/macro/`
+ *
+ *           Macros supporting compile-time APIs:
+ *           - disabling runtime construction for compile-time-only classes;
+ *           - adapting concepts into trait-style predicates;
+ *           - expression, method, operator, and nested-type detection;
+ *           - generation of small SFINAE-based detectors and extractors.
+ *
+ *           All public macros use the @c DRAUPNIR_ prefix.
+ *
+ *           #### Other `meta/` utilities
+ *
+ *           - @ref draupnir::utils::type_list - an ordered compile-time type container with querying and transformation helpers;
+ *           - type qualifier helpers such as @ref draupnir::utils::copy_const_from.
+ *
+ *           ### `raii/`
+ *
+ *           Small ownership and lifetime helpers:
+ *           - @ref draupnir::utils::tuple_pointer_guard - scope guard for deleting owning pointers stored inside a tuple.
+ *
+ *           ### `type_wrappers/`
+ *
+ *           Strong type wrappers around primitive values:
+ *           - @ref draupnir::utils::integer_wrapper - CRTP-based strongly typed integer wrapper;
+ *           - @ref draupnir::utils::integer_wrapper_concept - detects compatible integer-wrapper types.
+ *
+ *           ## Naming conventions
+ *
+ *           Utils follows snake_case and STL-like naming for types, functions, aliases, traits, and concepts.
+ *
+ *           Common conventions are:
+ *           - `is_*` - boolean type traits;
+ *           - `is_*_v` - convenience variable templates exposing a trait's `value`;
+ *           - `*_concept` - concepts;
+ *           - `get_*` - type extractors;
+ *           - `*_t` - convenience aliases exposing a resulting type;
+ *           - `*_or_void` - tolerant extraction APIs whose explicit fallback is `void`;
+ *           - `*_instantiation` - checks or operates on one template instantiation;
+ *           - `*_instantiation_present` - searches a pack for a matching instantiation;
+ *           - `*_base_of` - checks inheritance from a matching template instantiation;
+ *           - `is_tuple_containing_*` - tuple-specific content queries;
+ *           - `DRAUPNIR_*` - public preprocessor macros.
+ *
+ *           Strict and fallback APIs are intentionally distinguished by name. A strict extractor may produce a compile-time
+ *           error when its requested result does not exist, while an explicitly named `_or_void` variant returns `void`.
+ *
+ *           For example:
+ *           @code{.cpp}
+ *           using T1 = get_first_if_t<Predicate, A, B, C>;         // strict
+ *           using T2 = get_first_if_or_void_t<Predicate, A, B>;    // fallback to void
+ *           @endcode
+ *
+ *           ## Template-shape abbreviations
+ *
+ *           Template-oriented meta utilities use compact suffixes describing the template parameter shape:
+ *
+ *           | Abbreviation | Template shape |
+ *           | ------------ | -------------- |
+ *           | `tp`         | `template<class...>` |
+ *           | `ap`         | `template<auto...>` |
+ *           | `a1tp`       | `template<auto, class...>` |
+ *           | `t1ap`       | `template<class, auto...>` |
+ *           | `t1a1`       | `template<class, auto>` |
+ *
+ *           These abbreviations describe structure only; they are not filesystem categories.
+ *
+ *           Examples:
+ *           @code{.cpp}
+ *           is_tp_instantiation_v<std::tuple, T>
+ *           is_ap_instantiation_v<MyValues, T>
+ *           is_a1tp_instantiation_v<MyTemplate, T>
+ *           is_t1ap_instantiation_v<MyTemplate, T>
+ *           @endcode
+ *
+ *           ## Template argument ordering
+ *
+ *           Meta APIs generally follow the rule:
+ *
+ *           **WHAT / criterion / searched entity first, WHERE / searched domain second.**
+ *
+ *           Examples:
+ *           @code{.cpp}
+ *           is_one_of_v<T, Ts...>
+ *           is_type_in_tuple_v<T, Tuple>
+ *
+ *           is_tp_instantiation_v<Template, T>
+ *           is_tp_base_of_v<TemplateBase, Derived>
+ *
+ *           is_any_satisfying_v<Predicate, Ts...>
+ *           is_tuple_containing_any_v<Predicate, Tuple>
+ *
+ *           get_first_if_t<Predicate, Ts...>
+ *           get_type_by_index_or_void_t<Index, Ts...>
+ *           index_of_v<T, Ts...>
+ *           @endcode
+ *
+ *           Template arguments should not be reordered merely to mirror an implementation detail. Related APIs should preserve
+ *           the same semantic ordering.
+ *
+ *           ## Organization and implementation rules
+ *
+ *           The following rules define the intended direction of the module:
+ *           - filesystem placement follows semantics: detectors answer questions, extractors select values or types, predicates
+ *             adapt criteria, transformations build new type structures, and conditional utilities select between alternatives;
+ *           - generic mechanisms should be composed instead of duplicated; specialized helpers should preferably delegate to
+ *             lower-level generic traits or predicates;
+ *           - a parameter pack is an implementation mechanism, not a semantic category;
+ *           - collection-specific utilities belong under their collection domain when that distinction is meaningful;
+ *           - template-shape-specific detectors and extractors belong under their corresponding `templates/` subtree;
+ *           - leaf headers should be self-contained and include the standard-library or project headers they use directly rather
+ *             than relying on transitive includes;
+ *           - compile-time contracts should be explicit: invalid use may intentionally fail compilation, while tolerant behavior
+ *             should be visible from the API name;
+ *           - compile-time utilities should remain `constexpr` / type-system based where possible and avoid unnecessary runtime
+ *             state or overhead.
+ *
+ *           ## Usage
+ *
+ *           External code should include the umbrella header:
+ *
+ *           @code{.cpp}
+ *           #include "draupnir/DUtils.h"
+ *           @endcode
+ *
+ *           Individual `draupnir/utils/...` include paths should currently be considered implementation details. */
 
 /*! @namespace draupnir::utils
  *  @ingroup Utils
- *  @brief Namespace containing classes from the Utils module.
+ *  @brief Namespace containing the primary APIs of the Utils module.
  *
- * @note Snake-case is used for naming of classes within this namespace to emphasise that these classes are pure-C++ and can
- *       be used without Qt. */
+ *  @details The namespace uses snake_case and STL-like naming for compile-time traits, concepts, type transformations, strongly
+ *           typed wrappers, and general-purpose utilities.
+ *
+ *           Most facilities are based on standard C++ facilities. Individual utilities may provide optional integration with
+ *           other draupnir-lib dependencies, such as Qt-aware diagnostic helpers when Qt is available. */

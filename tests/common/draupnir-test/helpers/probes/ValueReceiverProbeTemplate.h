@@ -83,7 +83,7 @@ public:
     /*! @brief Returns the most recently received value.
      *  @return Copy of the currently stored value.
      *  @details Access to the stored value is synchronized and may safely occur concurrently with @ref set(). */
-    [[deprecated]] Value get()              { QMutexLocker locker{&m_mutex}; return m_value; }
+    [[deprecated]] Value get() { QMutexLocker locker{&m_mutex}; return m_value; }
 
     /*! @brief Returns the most recently received value.
      *  @return Copy of the currently stored value.

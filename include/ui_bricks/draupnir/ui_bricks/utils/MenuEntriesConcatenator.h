@@ -29,7 +29,8 @@
 #include "draupnir/ui_bricks/menus/entries/decoration/SeparatorEntry.h"
 #include "draupnir/ui_bricks/menus/components/MenuTemplate.h"
 #include "draupnir/ui_bricks/menus/components/MenuBarTemplate.h"
-#include "draupnir/utils/type_list.h"
+#include "draupnir/utils/meta/type_list.h"
+#include "draupnir/utils/meta/predicates/is_ap_instantiated_as.h"
 
 namespace Draupnir::Ui
 {
@@ -176,7 +177,7 @@ public:
     /*! @brief Entries list with decoration-only entries removed. Removes `SeparatorEntryTrait` and all instantiations of `SectionEntry` */
     using RemovedDecorationEntries = typename AllEntries
         ::template remove_all_t<SeparatorEntry>
-        ::template remove_if_t<draupnir::utils::is_auto_instantiation<SectionEntry>::of>;
+        ::template remove_if_t<draupnir::utils::is_ap<SectionEntry>::template instantiated_as>;
 };
 
 }; // namespace Draupnir::Ui

@@ -57,7 +57,8 @@ private slots:
             MessageViewItemFields(MessageViewItemFields::All) <<
             QString(MessageViewItemFields::allConfigToken());
         QTest::newRow("5") <<
-            MessageViewItemFields(MessageViewItemField::Brief | MessageViewItemField::What) <<
+            MessageViewItemFields(static_cast<MessageViewItemFields::primitive_integer>(
+                MessageViewItemField::Brief | MessageViewItemField::What)) <<
             QString("brief,what");
     }
 
@@ -87,10 +88,12 @@ private slots:
             MessageViewItemFields(MessageViewItemField::DateTime);
         QTest::newRow("4") <<
             QString("brief,what") <<
-            MessageViewItemFields(MessageViewItemField::Brief | MessageViewItemField::What);
+            MessageViewItemFields(static_cast<MessageViewItemFields::primitive_integer>(
+                MessageViewItemField::Brief | MessageViewItemField::What));
         QTest::newRow("5") <<
             QString("what,brief") <<
-            MessageViewItemFields(MessageViewItemField::Brief | MessageViewItemField::What);
+            MessageViewItemFields(static_cast<MessageViewItemFields::primitive_integer>(
+                MessageViewItemField::Brief | MessageViewItemField::What));
         QTest::newRow("6") <<
             QString("brief,what,icon,date-time") <<
             MessageViewItemFields(MessageViewItemFields::All);

@@ -76,7 +76,7 @@ public:
 template<class Flags>
 struct NoneFlagsMaskTemplate
 {
-    static inline constexpr Flags value() { return Flags{0}; }
+    static inline constexpr Flags value() { return Flags{}; }
     static QLatin1String configString() { return QLatin1String{"none"}; }
 };
 
@@ -125,8 +125,8 @@ class FlagsMaskConfigSerializerTemplate
         "All types within PresetMaskWrapperEntries... pack must satisfy SerializableValueWrapperConcept");
 
     // Same applies here.
-    static_assert(draupnir::utils::flags_like_concept<Flags>,
-        "Flags parameter must satisfy draupnir::utils::flags_like_concept");
+    static_assert(draupnir::utils::flags_based_concept<Flags>,
+        "Flags parameter must satisfy draupnir::utils::flags_based_concept");
 
     // And here...
     static_assert(ValueSerializableBy<SingleFlagSerializer, typename Flags::flag_type>,
@@ -161,7 +161,7 @@ public:
             return _fromSingleToken<PresetMaskWrapperEntries...>(string);
 
         // If we have many tokens, lets go through them
-        Flags result{0};
+        Flags result{uint8_t(0)};
 
         for (const QString& part : parts) {
             const auto maybeFlag = SingleFlagSerializer::fromConfigString(part);

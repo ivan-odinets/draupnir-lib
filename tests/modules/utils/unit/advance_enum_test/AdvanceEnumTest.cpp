@@ -22,9 +22,9 @@
  *
  */
 
-#include <QtTest>
+#include "draupnir/utils/enum/advance_enum.h"
 
-#include "draupnir/utils/advance_enum.h"
+#include <QtTest>
 
 using namespace draupnir::utils;
 

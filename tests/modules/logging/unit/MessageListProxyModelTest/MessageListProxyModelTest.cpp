@@ -41,8 +41,8 @@ class MessageListProxyModelTest : public QObject
 {
     Q_OBJECT
 private:
-    static inline constexpr MessageCategory dummyCategory       = 0b1000'0000'0000'0000;
-    static inline constexpr MessageCategory nonExistingCategory = 0b0001'0000'0000'0000;
+    static inline constexpr MessageCategory dummyCategory       = 0b1000'0000'0000'0000ul;
+    static inline constexpr MessageCategory nonExistingCategory = 0b0001'0000'0000'0000ul;
 
     MessageListModel* sourceModel = nullptr;
     MessagePtr debugOne = nullptr;

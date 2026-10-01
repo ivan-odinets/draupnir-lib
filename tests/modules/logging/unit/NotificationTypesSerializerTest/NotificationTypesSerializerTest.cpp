@@ -34,7 +34,7 @@
 using namespace Draupnir::Logging;
 
 /*! @class NotificationTypesSerializerTest tests/modules/message_system/unit/NotificationTypesSerializerTest.cpp
- *  @ingroup NotificationsTests */
+ *  @ingroup LoggingTests */
 
 class NotificationTypesSerializerTest final : public QObject
 {
@@ -47,7 +47,7 @@ private:
     NotificationTypesSerializer* serializer = nullptr;
 
     static inline constexpr NotificationTypes trayAndDialogValue =
-        NotificationType::TrayNotification | NotificationType::DialogNotification;
+        static_cast<NotificationType::underlying_type>(NotificationType::TrayNotification | NotificationType::DialogNotification);
 
 private slots:
     void initTestCase() { serializer = new NotificationTypesSerializer; }

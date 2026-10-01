@@ -29,7 +29,6 @@
 
 #include "draupnir-test/helpers/ConcurrencyTestHelpers.h"
 #include "draupnir-test/helpers/TypeHelpers.h"
-// #include "draupnir-test/helpers/probes/ValueReceiverProbeTemplate.h"
 #include "draupnir-test/mocks/SettingsSourceMockTemplate.h"
 #include "draupnir-test/traits/settings/BoolSettingTraits.h"
 #include "draupnir-test/traits/settings/DoubleSettingTraits.h"

@@ -113,7 +113,7 @@ private slots:
             ) <<
             QVariant("default,network");
         QTest::addRow("4") <<
-            MessageCategories(0) <<
+            MessageCategories(0ul) <<
             QVariant("none");
     }
 

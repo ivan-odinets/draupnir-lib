@@ -26,7 +26,7 @@
 #define SETTINGSSOURCECONCEPTS_H
 
 #include "draupnir/settings_registry/concepts/SettingTraitConcept.h"
-#include "draupnir/utils/template_detectors.h"
+#include "draupnir/utils/meta/detectors/templates/is_tp_base_of.h"
 
 namespace Draupnir::Settings
 {
@@ -51,7 +51,7 @@ class SettingsSourceTemplate;
 
 template<class Candidate>
 concept SettingsSourceConcept =
-    draupnir::utils::is_template_base_of_v<SettingsSourceTemplate, Candidate>;
+    draupnir::utils::is_tp_base_of_v<SettingsSourceTemplate, Candidate>;
 
 } // namespace Draupnir::Settings
 

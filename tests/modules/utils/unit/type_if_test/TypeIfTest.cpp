@@ -22,14 +22,15 @@
  *
  */
 
+#include "draupnir/utils/meta/conditional/type_if.h"
+
 #include <QtTest>
 
 #include "draupnir-test/helpers/TypeHelpers.h"
 
-#include "draupnir/utils/type_if.h"
-
 /*! @class TypeIfTest tests/modules/utils/unit/type_presense_test/TypeIfTest.cpp
- *  @brief Test class for testing entities present within @ref draupnir/utils/type_if.h. */
+ *  @ingroup UtilsTests
+ *  @brief Unit test for the @ref draupnir::utils::type_if. */
 
 using namespace draupnir::utils;
 
@@ -59,13 +60,13 @@ private slots:
             ::then_template<AngryTemplate,double,int,float>
             ::else_type<
                 type_if<false>
-                ::then_template<BadAlias,int>
+                ::then_template<BadAlias, int>
                 ::else_type<int>
             ::result
         >::result;
         ShouldBeInt value{42};
         Q_UNUSED(value);
-        TYPE_COMPARE(ShouldBeInt,int);
+        TYPE_COMPARE(ShouldBeInt, int);
     }
 
     void test_if_then_else_types_behaviour() {
@@ -73,7 +74,7 @@ private slots:
             ::then_type<int>
             ::else_type<void>
         ::result;
-        TYPE_COMPARE(first_result,int);
+        TYPE_COMPARE(first_result, int);
 
         using second_result = type_if<false>
             ::then_type<int>
@@ -93,16 +94,16 @@ private slots:
 
     void test_templates_behavior() {
         using should_be_vector = type_if<false>
-            ::then_t1_a1<std::array,int,10>
-            ::else_template<std::vector,int>
+            ::then_t1_a1<std::array, int, 10>
+            ::else_template<std::vector, int>
         ::result;
         TYPE_COMPARE(should_be_vector, std::vector<int>);
 
         using should_be_array = type_if<false>
-            ::then_template<std::vector,int>
-            ::else_t1_a1<std::array,int,10>
+            ::then_template<std::vector, int>
+            ::else_t1_a1<std::array, int, 10>
         ::result;
-        using array = std::array<int,10>;
+        using array = std::array<int, 10>;
         TYPE_COMPARE(should_be_array, array);
     }
 };

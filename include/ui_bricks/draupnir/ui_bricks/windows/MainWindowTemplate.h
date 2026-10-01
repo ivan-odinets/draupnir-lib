@@ -54,12 +54,12 @@ public:
 
     ~MainWindowTemplate() override {};
 
-    auto* customMenuBar() requires(draupnir::utils::is_template_instantiation_present_v<Draupnir::Ui::Features::UseMenuBar, Features...>) {
+    auto* customMenuBar() requires(draupnir::utils::is_tp_instantiation_present_v<Draupnir::Ui::Features::UseMenuBar, Features...>) {
         using _MenuBarFeature = typename _Base::template getFeatureTemplateInstantiation<Draupnir::Ui::Features::UseMenuBar>;
         return static_cast<_MenuBarFeature::MenuBar*>(static_cast<QMainWindow*>(this)->menuBar());
     }
 
-    auto* customCentralWidget() requires(draupnir::utils::is_template_instantiation_present_v<Draupnir::Ui::Features::UseCentralWidget, Features...>) {
+    auto* customCentralWidget() requires(draupnir::utils::is_tp_instantiation_present_v<Draupnir::Ui::Features::UseCentralWidget, Features...>) {
         using _CentralWidgetFeature = typename _Base::template getFeatureTemplateInstantiation<Draupnir::Ui::Features::UseCentralWidget>;
         return static_cast<_CentralWidgetFeature::Widget*>(static_cast<QMainWindow*>(this)->centralWidget());
     }

@@ -10,7 +10,7 @@ class QMenuBar;
 class QSystemTrayIcon;
 class QWidget;
 
-#include "draupnir/utils/macro/adapter_macro.h"
+#include "draupnir/utils/meta/macro/concept_adapter.h"
 
 namespace Draupnir::Ui
 {
@@ -33,7 +33,7 @@ template<class Candidate>
 concept MainWindowConcept =
     std::is_base_of_v<QMainWindow, Candidate>;
 
-DRAUPNIR_CONCEPT_ADAPTER(MainWindowConcept, Adapter);
+DRAUPNIR_DEFINE_CONCEPT_ADAPTER(MainWindowConcept, Adapter);
 
 /*! @concept QMenuBarBased draupnir/ui_bricks/concepts/ComponentConcepts.h
  *  @ingroup UiBricks
@@ -46,19 +46,19 @@ template<class Candidate>
 concept MenuBarConcept =
     std::is_base_of_v<QMenuBar, Candidate>;
 
-DRAUPNIR_CONCEPT_ADAPTER(MenuBarConcept, Adapter);
+DRAUPNIR_DEFINE_CONCEPT_ADAPTER(MenuBarConcept, Adapter);
 
 template<class Candidate>
 concept MenuConcept =
     std::is_base_of_v<QMenu, Candidate>;
 
-DRAUPNIR_CONCEPT_ADAPTER(MenuConcept, Adapter);
+DRAUPNIR_DEFINE_CONCEPT_ADAPTER(MenuConcept, Adapter);
 
 template<class Candidate>
 concept ActionConcept =
     std::is_base_of_v<QAction, Candidate>;
 
-DRAUPNIR_CONCEPT_ADAPTER(ActionConcept, Adapter);
+DRAUPNIR_DEFINE_CONCEPT_ADAPTER(ActionConcept, Adapter);
 
 /*! @concept TrayIconConcept draupnir/ui_bricks/concepts/ComponentConcepts.h
  *  @ingroup UiBricks
@@ -71,7 +71,7 @@ template<class Candidate>
 concept SystemTrayIconConcept =
     std::is_base_of_v<QSystemTrayIcon, Candidate>;
 
-DRAUPNIR_CONCEPT_ADAPTER(SystemTrayIconConcept, Adapter);
+DRAUPNIR_DEFINE_CONCEPT_ADAPTER(SystemTrayIconConcept, Adapter);
 
 /*! @concept QWidgetBased draupnir/ui_bricks/concepts/ComponentConcepts.h
  *  @ingroup UiBricks
@@ -84,7 +84,7 @@ template<class Candidate>
 concept WidgetConcept =
     std::is_base_of_v<QWidget,Candidate>;
 
-DRAUPNIR_CONCEPT_ADAPTER(WidgetConcept, Adapter);
+DRAUPNIR_DEFINE_CONCEPT_ADAPTER(WidgetConcept, Adapter);
 
 /*! @concept ShowableConcept draupnir/ui_bricks/concepts/ComponentConcepts.h
  *  @ingroup UiBricks

@@ -28,8 +28,8 @@
 #include <QObject>
 
 #include "draupnir/settings_registry/serialization/values/flags/FlagsMaskConfigSerializerTemplate.h"
-#include "draupnir/utils/advance_enum.h"
-#include "draupnir/utils/flags.h"
+#include "draupnir/utils/enum/advance_enum.h"
+#include "draupnir/utils/flags/flags.h"
 
 namespace Draupnir::Logging
 {
@@ -168,18 +168,15 @@ inline MessageViewItemField::Value operator++(MessageViewItemField::Value& type,
  *
  *           Otherwise, masks are serialized as comma-separated field tokens produced by @ref MessageViewItemField::toConfigString. */
 
-class MessageViewItemFields final : public draupnir::utils::enum_flags<MessageViewItemField::Value>
+class MessageViewItemFields final : public draupnir::utils::flags<MessageViewItemField::Value>
 {
-    using _Base = draupnir::utils::enum_flags<MessageViewItemField::Value>;
+    using _Base = draupnir::utils::flags<MessageViewItemField::Value>;
 
 public:
     /*! @brief Integer storage type used by the underlying flag mask. */
     using primitive_integer = _Base::primitive_integer;
 
-    /*! @brief Enum type used as individual message view item flags. */
-    using enum_type = _Base::enum_type;
-
-    using _Base::enum_flags;
+    using _Base::flags;
     using _Base::operator=;
 
     /*! @brief Constructs an empty field mask. */
@@ -255,7 +252,7 @@ public:
      *  @brief Metadata used by UI selectors that expose message view item fields. */
     struct UiSelectorMetadata {
         /*! @brief Flags displayed by UI selectors. */
-        static constexpr enum_type displayedFlags[] = {
+        static constexpr flag_type displayedFlags[] = {
             MessageViewItemField::Value::Brief, MessageViewItemField::Value::What,
             MessageViewItemField::Value::DateTime, MessageViewItemField::Value::Icon
         };

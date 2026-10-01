@@ -26,7 +26,7 @@
 #define SETTINGSBUNDLECONCEPT_H
 
 #include "draupnir/settings_registry/concepts/SettingTraitConcept.h"
-#include "draupnir/utils/template_detectors.h"
+#include "draupnir/utils/meta/detectors/templates/is_tp_instantiation.h"
 
 namespace Draupnir::Settings
 {
@@ -45,9 +45,9 @@ class SettingsBundleTemplate;
 template<class Candidate>
 concept HasNestedSettingsBundle =
     requires { typename Candidate::SettingsBundle; } &&
-    draupnir::utils::is_instantiation_of_v<
-        typename Candidate::SettingsBundle,
-        Draupnir::Settings::SettingsBundleTemplate
+    draupnir::utils::is_tp_instantiation_v<
+        Draupnir::Settings::SettingsBundleTemplate,
+        typename Candidate::SettingsBundle
     >;
 
 /*! @concept SettingsBundleConcept draupnir/settings_registry/SettingsBundleConcept.h
@@ -58,9 +58,9 @@ concept HasNestedSettingsBundle =
 
 template<class Candidate>
 concept SettingsBundleConcept =
-    draupnir::utils::is_instantiation_of_v<
-        Candidate,
-        Draupnir::Settings::SettingsBundleTemplate
+    draupnir::utils::is_tp_instantiation_v<
+        Draupnir::Settings::SettingsBundleTemplate,
+        Candidate
     >;
 
 }; // namespace Draupnir::Settings

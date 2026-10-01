@@ -117,14 +117,14 @@ private slots:
         // Pre
         registry->set<DoubleSettingTrait>(0);
         ValueReceiverProbeTemplate<double> listener;
-        QVERIFY(listener.get() == 0);
+        QVERIFY(listener.lastValue() == 0);
         auto result = registry->template onChanged<DoubleSettingTrait>([&listener](double arg){ listener.set(arg); });
         TYPE_COMPARE(decltype(result), QMetaObject::Connection);
 
         // When
         registry->set<DoubleSettingTrait>(42);
         // Than
-        QTRY_COMPARE(listener.get(), 42);
+        QTRY_COMPARE(listener.lastValue(), 42);
         QTRY_COMPARE(listener.callCount(), 1u);
         listener.resetCallCount();
 
@@ -137,7 +137,7 @@ private slots:
         // When
         registry->set<DoubleSettingTrait>(84);
         // Than
-        QTRY_COMPARE(listener.get(), 84);
+        QTRY_COMPARE(listener.lastValue(), 84);
         QTRY_COMPARE(listener.callCount(), 1u);
 
         QObject::disconnect(result);
@@ -147,14 +147,14 @@ private slots:
         // Pre
         registry->set<DoubleSettingTrait>(0);
         ValueReceiverProbeTemplate<double> listener;
-        QVERIFY(listener.get() == 0u);
+        QVERIFY(listener.lastValue() == 0u);
         auto result = registry->template onChanged<DoubleSettingTrait>(&listener, &ValueReceiverProbeTemplate<double>::set);
         TYPE_COMPARE(decltype(result), QMetaObject::Connection);
 
         // When
         registry->set<DoubleSettingTrait>(42);
         // Than
-        QTRY_COMPARE(listener.get(), 42);
+        QTRY_COMPARE(listener.lastValue(), 42);
         QTRY_COMPARE(listener.callCount(), 1u);
         listener.resetCallCount();
 
@@ -167,7 +167,7 @@ private slots:
         // When
         registry->set<DoubleSettingTrait>(84);
         // Than
-        QTRY_COMPARE(listener.get(), 84);
+        QTRY_COMPARE(listener.lastValue(), 84);
         QTRY_COMPARE(listener.callCount(), 1u);
     }
 

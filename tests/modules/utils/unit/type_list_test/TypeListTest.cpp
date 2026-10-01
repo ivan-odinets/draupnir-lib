@@ -22,14 +22,15 @@
  *
  */
 
+#include "draupnir/utils/meta/type_list.h"
+
 #include <QtTest>
 
 #include "draupnir-test/helpers/TypeHelpers.h"
 
-#include "draupnir/utils/type_list.h"
-
-/*! @class TypeListTest tests/modules/utils/unit/type_presense_test/TypeListTest.cpp
- *  @brief Test class for testing entities present within @ref draupnir/utils/type_list.h. */
+/*! @class TypeListTest tests/modules/utils/unit/type_list_test/TypeListTest.cpp
+ *  @ingroup UtilsTests
+ *  @brief Unit test for the @ref draupnir::utils::type_list. */
 
 class TypeListTest final : public QObject
 {
@@ -37,8 +38,8 @@ class TypeListTest final : public QObject
 public:
     using EmptyList          = draupnir::utils::type_list<>;
     using OneElementList     = draupnir::utils::type_list<double>;
-    using FirstList          = draupnir::utils::type_list<double,int,char>;
-    using ReversedFirstList  = draupnir::utils::type_list<char,int,double>;
+    using FirstList          = draupnir::utils::type_list<double, int, char>;
+    using ReversedFirstList  = draupnir::utils::type_list<char, int, double>;
     using ListWithTwoPointers= draupnir::utils::type_list<
         void*, int, double, char*, float
     >;
@@ -60,8 +61,8 @@ public:
 
 private slots:
     void test_size() {
-        QCOMPARE(EmptyList::size_v, std::size_t{0});
-        QCOMPARE(FirstList::size_v, std::size_t{3});
+        QCOMPARE(EmptyList::size_v, 0u);
+        QCOMPARE(FirstList::size_v, 3u);
 
         QCOMPARE(EmptyList::is_empty_v, true);
         QCOMPARE(FirstList::is_empty_v, false);
@@ -70,17 +71,17 @@ private slots:
     void test_contains() {
         // Empty List contains nothing
         QCOMPARE(EmptyList::contains_v<int>, false);
-        QCOMPARE(EmptyList::contains_template_instantiation_v<std::vector>, false);
+        QCOMPARE(EmptyList::contains_tp_instantiation_v<std::vector>, false);
 
         // List with templates
         QCOMPARE(FirstList::contains_v<double>, true);
         QCOMPARE(FirstList::contains_v<QString>, false);
-        QCOMPARE(FirstList::contains_template_instantiation_v<std::tuple>, false);
+        QCOMPARE(FirstList::contains_tp_instantiation_v<std::tuple>, false);
 
         // List with templates
         QCOMPARE(ListWithTemplates::contains_v<int>, true);
         QCOMPARE(ListWithTemplates::contains_v<QString>, false);
-        QCOMPARE(ListWithTemplates::contains_template_instantiation_v<std::tuple>, true);
+        QCOMPARE(ListWithTemplates::contains_tp_instantiation_v<std::tuple>, true);
 
         // Checking any_of
         QCOMPARE(FirstList::any_of_v<std::is_floating_point>, true);
@@ -97,41 +98,41 @@ private slots:
 
     void test_index_of() {
         // Getting indexes of types
-        QCOMPARE(FirstList::index_of_v<double>, std::size_t{0});
-        QCOMPARE(FirstList::index_of_v<int>, std::size_t{1});
-        QCOMPARE(FirstList::index_of_v<char>, std::size_t{2});
+        QCOMPARE(FirstList::index_of_v<double>, 0u);
+        QCOMPARE(FirstList::index_of_v<int>, 1u);
+        QCOMPARE(FirstList::index_of_v<char>, 2u);
 
         // And specific template instantiations
-        QCOMPARE(ListWithTemplates::index_of_v<std::vector<int>>,std::size_t{0});
+        QCOMPARE(ListWithTemplates::index_of_v<std::vector<int>>, 0u);
 
         // When uncommented - will static_assert during compile time
         // FirstList::index_of_v<QString>;
     }
 
     void test_index_of_first_if() {
-        QCOMPARE(FirstList::index_of_first_if_v<std::is_floating_point>, std::size_t{0});
-        QCOMPARE(ReversedFirstList::index_of_first_if_v<std::is_floating_point>, std::size_t{2});
+        QCOMPARE(FirstList::index_of_first_if_v<std::is_floating_point>, 0u);
+        QCOMPARE(ReversedFirstList::index_of_first_if_v<std::is_floating_point>, 2u);
 
         // When uncommented - will static_assert during compile time
         // FirstList::index_of_first_if_v<std::is_array>;
     }
 
     void test_counting() {
-        QCOMPARE(EmptyList::count_v<double>,0);
-        QCOMPARE(FirstList::count_v<QString>,0);
-        QCOMPARE(FirstList::count_v<double>,1);
-        QCOMPARE(ListOfDoubles::count_v<double>,3);
+        QCOMPARE(EmptyList::count_v<double>, 0);
+        QCOMPARE(FirstList::count_v<QString>, 0);
+        QCOMPARE(FirstList::count_v<double>, 1);
+        QCOMPARE(ListOfDoubles::count_v<double>, 3);
     }
 
     void test_get() {
         // Test FirstList
-        TYPE_COMPARE(FirstList::get_t<0>,double);
-        TYPE_COMPARE(FirstList::get_t<1>,int);
-        TYPE_COMPARE(FirstList::get_t<2>,char);
+        TYPE_COMPARE(FirstList::get_t<0>, double);
+        TYPE_COMPARE(FirstList::get_t<1>, int);
+        TYPE_COMPARE(FirstList::get_t<2>, char);
 
         // Test ListOfDoubles
-        TYPE_COMPARE(ListOfDoubles::get_t<0>,double);
-        TYPE_COMPARE(ListOfDoubles::get_t<0>,double);
+        TYPE_COMPARE(ListOfDoubles::get_t<0>, double);
+        TYPE_COMPARE(ListOfDoubles::get_t<0>, double);
 
         // When uncommented - will static_assert duritg compile time
         // EmptyList::get_t<10>;
@@ -140,10 +141,10 @@ private slots:
 
     void test_get_template_instantiation_or_void() {
         using ExpectedTuple = std::tuple<int,char,long>;
-        TYPE_COMPARE(ListWithTemplates::get_template_instantiation_or_void_t<std::tuple>,ExpectedTuple);
-        TYPE_COMPARE(ListWithTemplates::get_template_instantiation_or_void_t<std::vector>,std::vector<int>);
-        TYPE_COMPARE(ListWithTemplates::get_template_instantiation_or_void_t<std::list>,void);
-        TYPE_COMPARE(ListWithTemplates::get_template_instantiation_or_void_t<std::map>,void);
+        TYPE_COMPARE(ListWithTemplates::get_tp_instantiation_or_void_t<std::tuple>, ExpectedTuple);
+        TYPE_COMPARE(ListWithTemplates::get_tp_instantiation_or_void_t<std::vector>, std::vector<int>);
+        TYPE_COMPARE(ListWithTemplates::get_tp_instantiation_or_void_t<std::list>, void);
+        TYPE_COMPARE(ListWithTemplates::get_tp_instantiation_or_void_t<std::map>, void);
     }
 
     void test_appending_types() {
@@ -154,7 +155,7 @@ private slots:
 
         using listWithAppendedList = ListOfDoubles::append_t<FirstList>;
         QCOMPARE(listWithAppendedList::size_v, ListOfDoubles::size_v + FirstList::size_v);
-        QCOMPARE(listWithAppendedList::contains_template_instantiation_v<draupnir::utils::type_list>,false);
+        QCOMPARE(listWithAppendedList::contains_tp_instantiation_v<draupnir::utils::type_list>,false);
 
         using listWithAppendedEmptyList = ListOfDoubles::append_t<draupnir::utils::type_list<>>;
         TYPE_COMPARE(listWithAppendedEmptyList,ListOfDoubles);
@@ -173,7 +174,7 @@ private slots:
         // When we push_back_t type_list - we will get +1 element, but not concatenation result
         using listWithPushedTypeList = ListOfDoubles::push_back_t<listWithAppendedList>;
         TYPE_COMPARE(listWithPushedTypeList::get_t<3>,listWithAppendedList);
-        QCOMPARE(listWithPushedTypeList::contains_template_instantiation_v<draupnir::utils::type_list>,true);
+        QCOMPARE(listWithPushedTypeList::contains_tp_instantiation_v<draupnir::utils::type_list>,true);
     }
 
     void test_prepending_types() {
@@ -184,7 +185,7 @@ private slots:
 
         using listWithPrependedList = ListOfDoubles::prepend_t<FirstList>;
         QCOMPARE(listWithPrependedList::size_v, ListOfDoubles::size_v + FirstList::size_v);
-        QCOMPARE(listWithPrependedList::contains_template_instantiation_v<draupnir::utils::type_list>,false);
+        QCOMPARE(listWithPrependedList::contains_tp_instantiation_v<draupnir::utils::type_list>,false);
 
         using listWithPrependedEmptyList = ListOfDoubles::append_t<draupnir::utils::type_list<>>;
         TYPE_COMPARE(listWithPrependedEmptyList,ListOfDoubles);
@@ -196,7 +197,7 @@ private slots:
         // When we push_front_t type_list - we will get +1 element, but not concatenation result
         using listWithPushedTypeList = ListOfDoubles::push_front_t<listWithPrependedList>;
         TYPE_COMPARE(listWithPushedTypeList::get_t<0>,listWithPrependedList);
-        QCOMPARE(listWithPushedTypeList::contains_template_instantiation_v<draupnir::utils::type_list>,true);
+        QCOMPARE(listWithPushedTypeList::contains_tp_instantiation_v<draupnir::utils::type_list>,true);
     }
 
     void test_insert_before() {
@@ -277,8 +278,8 @@ private slots:
         using ListOfVectors = ListOfDoubles::transform_t<std::vector>;
         QCOMPARE(ListOfVectors::size_v, ListOfDoubles::size_v);
         TYPE_COMPARE(ListOfVectors::get_t<0>,std::vector<double>);
-        QCOMPARE(ListOfVectors::contains_template_instantiation_v<std::vector>,true);
-        QCOMPARE(ListOfDoubles::contains_template_instantiation_v<std::vector>,false);
+        QCOMPARE(ListOfVectors::contains_tp_instantiation_v<std::vector>,true);
+        QCOMPARE(ListOfDoubles::contains_tp_instantiation_v<std::vector>,false);
     }
 
     void test_slice() {

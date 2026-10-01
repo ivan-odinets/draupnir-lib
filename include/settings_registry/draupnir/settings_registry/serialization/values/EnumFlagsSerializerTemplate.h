@@ -28,7 +28,7 @@
 #include "draupnir/settings_registry/serialization/ValueSerializerTemplate.h"
 
 #include "draupnir/settings_registry/concepts/SettingsSerializationConcepts.h"
-#include "draupnir/utils/concepts/flags_concepts.h"
+#include "draupnir/utils/flags/flags.h"
 
 namespace Draupnir::Settings
 {
@@ -53,7 +53,8 @@ namespace Draupnir::Settings
  * @todo Cleanup: Move interval _Helper class to some external util. Maybe in Utils module?
  * @todo Tests: Write tests for this class. */
 
-template<draupnir::utils::enum_flags_like_concept EnumFlags>
+template<draupnir::utils::flags_based_concept EnumFlags>
+    requires(std::is_enum_v<typename EnumFlags::flag_type> && !HasCustomEnumFlagsConfigSerialization<EnumFlags>)
 class ValueSerializerTemplate<EnumFlags>
 {
     template<typename Integer, class Unused = void>
@@ -149,13 +150,13 @@ public:
  *
  * @note The exact string format and validation rules are defined by `EnumFlags`. */
 
-template<draupnir::utils::enum_flags_like_concept EnumFlags>
-    requires HasCustomEnumFlagsConfigSerialization<EnumFlags>
+template<draupnir::utils::flags_based_concept EnumFlags>
+    requires (std::is_enum_v<typename EnumFlags::flag_type> && HasCustomEnumFlagsConfigSerialization<EnumFlags>)
 class ValueSerializerTemplate<EnumFlags>
 {
 public:
     /*! @brief Enum type represented by the serialized flags value. */
-    using Enum = typename EnumFlags::enum_type;
+    using Enum = typename EnumFlags::flag_type;
 
     /*! @brief Deserializes an enum-flags value using its custom configuration format.
      *  @param value Variant containing the configuration string.

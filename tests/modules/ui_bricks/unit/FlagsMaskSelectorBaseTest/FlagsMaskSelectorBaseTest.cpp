@@ -26,11 +26,11 @@
 #include <QMenu>
 
 #include "draupnir/ui_bricks/core/selectors/EnumFlagsMaskSelectorBase.h"
-#include "draupnir/utils/flags.h"
+#include "draupnir/utils/flags/flags.h"
 
 #include "draupnir-test/helpers/TypeHelpers.h"
 
-enum MyEnum
+enum MyEnum : int
 {
     UNUSED = 0b0000,
     One   = 0b0001,
@@ -41,15 +41,15 @@ enum MyEnum
 
 Q_DECLARE_METATYPE(MyEnum);
 
-class MyEnumFlags : public draupnir::utils::enum_flags<MyEnum>
+class MyEnumFlags : public draupnir::utils::flags<MyEnum>
 {
 public:
-    using draupnir::utils::enum_flags<MyEnum>::enum_flags;
-    using draupnir::utils::enum_flags<MyEnum>::operator=;
+    using draupnir::utils::flags<MyEnum>::flags;
+    using draupnir::utils::flags<MyEnum>::operator=;
 
-    using enum_type = draupnir::utils::enum_flags<MyEnum>::enum_type;
-    using primitive_integer = draupnir::utils::enum_flags<MyEnum>::primitive_integer;
-    using flag_type = enum_type;
+    // using enum_type = draupnir::utils::flags<MyEnum>::enum_type;
+    using primitive_integer = draupnir::utils::flags<MyEnum>::primitive_integer;
+    using flag_type = draupnir::utils::flags<MyEnum>::flag_type;
 
     static constexpr primitive_integer All         = MyEnum::One | MyEnum::Two | MyEnum::Three | MyEnum::Four;
     static constexpr primitive_integer OneThree    = MyEnum::One |               MyEnum::Three;
@@ -117,6 +117,8 @@ public:
 signals:
     void flagSelectionChanged(MyEnum flag, bool state);
 };
+
+static_assert(std::same_as<typename MyEnumFlags::flag_type, MyEnum>);
 
 namespace Draupnir::Ui
 {

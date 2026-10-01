@@ -27,8 +27,8 @@
 
 #include <QMetaType>
 
-#include "draupnir/utils/integer_wrapper.h"
-#include "draupnir/utils/flags.h"
+#include "draupnir/utils/type_wrappers/integer_wrapper.h"
+#include "draupnir/utils/flags/flags.h"
 
 namespace Draupnir::Logging
 {
@@ -101,7 +101,7 @@ public:
  *  @return Hash value of the underlying notification type identifier. */
 
 [[nodiscard]] inline uint qHash(NotificationTypes key, uint seed = 0) noexcept {
-    return ::qHash(key.value().value(), seed);
+    return ::qHash(key.value(), seed);
 }
 
 /*! @brief Calculates a Qt hash value for a notification type mask.
@@ -137,7 +137,7 @@ template<>
 struct hash<Draupnir::Logging::NotificationTypes>
 {
     [[nodiscard]] std::size_t operator()(Draupnir::Logging::NotificationTypes types) const noexcept {
-        return std::hash<Draupnir::Logging::NotificationType::underlying_type>{}(types.value().value());
+        return std::hash<Draupnir::Logging::NotificationTypes::primitive_integer>{}(types.value());
     }
 };
 

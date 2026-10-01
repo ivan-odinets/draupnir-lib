@@ -27,8 +27,8 @@
 
 #include <QMetaType>
 
-#include "draupnir/utils/integer_wrapper.h"
-#include "draupnir/utils/flags.h"
+#include "draupnir/utils/type_wrappers/integer_wrapper.h"
+#include "draupnir/utils/flags/flags.h"
 
 namespace Draupnir::Logging
 {
@@ -124,7 +124,7 @@ public:
 
 [[nodiscard]] inline std::size_t qHash(const Draupnir::Logging::MessageCategories& key, std::size_t seed = 0) noexcept
 {
-    return ::qHash(key.value().value(), seed);
+    return ::qHash(key.value(), seed);
 }
 
 } // Draupnir::Logging
@@ -150,7 +150,7 @@ template<>
 struct hash<Draupnir::Logging::MessageCategories>
 {
     [[nodiscard]] std::size_t operator()(const Draupnir::Logging::MessageCategories& categories) const noexcept {
-        return std::hash<Draupnir::Logging::MessageCategories::flag_type::underlying_type>{}(categories.value().value());
+        return std::hash<Draupnir::Logging::MessageCategories::primitive_integer>{}(categories.value());
     }
 };
 

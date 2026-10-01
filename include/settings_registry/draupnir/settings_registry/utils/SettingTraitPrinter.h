@@ -29,7 +29,7 @@
 
 #include "draupnir/settings_registry/concepts/SettingTraitConcept.h"
 #include "draupnir/settings_registry/serialization/ValueSerializerTemplate.h"
-#include "draupnir/utils/concepts/flags_concepts.h"
+#include "draupnir/utils/flags/flags.h"
 
 namespace Draupnir::Settings
 {
@@ -70,7 +70,7 @@ public:
 };
 
 template<PrimitiveSettingTraitConcept Trait>
-    requires(draupnir::utils::enum_flags_concept<typename Trait::Value>)
+    requires(draupnir::utils::flags_concept<typename Trait::Value>)
 class SettingTraitPrinter<Trait>
 {
 public:

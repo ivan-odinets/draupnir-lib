@@ -24,8 +24,9 @@
 
 #include <QtTest>
 
-#include "draupnir/utils/concepts/type_concepts.h"
-#include "draupnir/utils/type_detectors.h"
+#include "draupnir/utils/meta/detectors/type/is_c_array_of.h"
+#include "draupnir/utils/meta/detectors/type/is_enum_or_integer.h"
+#include "draupnir/utils/meta/detectors/type/is_integer.h"
 
 using namespace draupnir::utils;
 

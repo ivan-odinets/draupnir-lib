@@ -32,7 +32,7 @@
 #include "draupnir/logging/notifications/NotificationDispatcherTemplate.h"
 #include "draupnir/logging/traits/settings/MessageNotificationSettingTraitTemplate.h"
 #include "draupnir/settings_registry/core/SettingsBundleTemplate.h"
-#include "draupnir/utils/macro/class_macros.h"
+#include "draupnir/utils/meta/macro/compile_time_class.h"
 
 namespace Draupnir::Logging
 {
@@ -41,10 +41,10 @@ namespace TemplateArgs
 {
 
 template<MessageTypeTraitConcept...>
-struct MessageTypeTraitsWrapper { DRAUPNIR_DEFINE_COMPILE_TIME(MessageTypeTraitsWrapper); };
+struct MessageTypeTraitsWrapper { DRAUPNIR_DEFINE_COMPILE_TIME_CLASS(MessageTypeTraitsWrapper); };
 
 template<NotificationChannelConcept...>
-struct NotificationChannelsWrapper { DRAUPNIR_DEFINE_COMPILE_TIME(NotificationChannelsWrapper); };
+struct NotificationChannelsWrapper { DRAUPNIR_DEFINE_COMPILE_TIME_CLASS(NotificationChannelsWrapper); };
 
 }; // namespace TemplateArgs
 

@@ -27,7 +27,7 @@
 
 #include <QString>
 
-#include "draupnir/utils/macro/adapter_macro.h"
+#include "draupnir/utils/meta/macro/concept_adapter.h"
 
 namespace Draupnir::Settings
 {
@@ -136,7 +136,7 @@ concept PrimitiveSettingTraitConcept =
     SettingTrait::HasKeyMethod<Candidate> &&
     SettingTrait::HasDefaultValueMethod<Candidate>;
 
-DRAUPNIR_CONCEPT_ADAPTER(PrimitiveSettingTraitConcept, Adapter);
+DRAUPNIR_DEFINE_CONCEPT_ADAPTER(PrimitiveSettingTraitConcept, Adapter);
 
 } // namespace Draupnir::Settings
 

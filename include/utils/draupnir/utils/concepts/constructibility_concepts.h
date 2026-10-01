@@ -22,8 +22,8 @@
  *
  */
 
-#ifndef CONSTRUCTIBILITY_CONCEPTS_H
-#define CONSTRUCTIBILITY_CONCEPTS_H
+#ifndef DRAUPNIR_UTILS_CONCEPTS_CONSTRUCTIBILITY_CONCEPTS_H
+#define DRAUPNIR_UTILS_CONCEPTS_CONSTRUCTIBILITY_CONCEPTS_H
 
 /*! @file draupnir/utils/concepts/constructibility_concepts.h
  *  @ingroup Utils
@@ -32,7 +32,8 @@
 namespace draupnir::utils
 {
 
-/*! @ingroup Utils
+/*! @concept brace_constructible_from draupnir/utils/concepts/constructibility_concepts.h
+ *  @ingroup Utils
  *  @brief Checks whether `To` can be brace-initialized from `From`.
  *  @tparam To Target type to construct.
  *  @tparam From Source type used for construction.
@@ -47,4 +48,4 @@ concept brace_constructible_from =
 
 }; // namespace draupnir::utils
 
-#endif // CONSTRUCTIBILITY_CONCEPTS_H
+#endif // DRAUPNIR_UTILS_CONCEPTS_CONSTRUCTIBILITY_CONCEPTS_H

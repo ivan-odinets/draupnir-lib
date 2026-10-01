@@ -26,11 +26,9 @@
 #define SETTINGSSOURCEMOCKTEMPLATE_H
 
 #include "draupnir/settings_registry/concepts/SettingTraitConcept.h"
-#include "draupnir/settings_registry/concepts/SettingsBundleConcept.h"
 #include "draupnir/settings_registry/core/SettingsSourceTemplate.h"
 #include "draupnir/settings_registry/core/SettingStorageTemplate.h"
 #include "draupnir/settings_registry/serialization/SettingTraitSerializerTemplate.h"
-#include "draupnir/utils/type_presence.h"
 
 #include "draupnir-test/mocks/SettingsBackendMockTemplate.h"
 

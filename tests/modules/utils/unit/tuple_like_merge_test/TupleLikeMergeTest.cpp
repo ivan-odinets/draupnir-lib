@@ -22,11 +22,11 @@
  *
  */
 
+#include "draupnir/utils/meta/transformations/tuple_like_merge.h"
+
 #include <QtTest>
 
-#include "draupnir/utils/type_presence.h"
-
-#include "draupnir/utils/tuple_like_merge.h"
+#include "draupnir-test/helpers/TypeHelpers.h"
 
 using namespace draupnir::utils;
 
@@ -37,82 +37,57 @@ using namespace draupnir::utils;
 class TupleLikeMergeTest final : public QObject
 {
     Q_OBJECT
-public:
-    TupleLikeMergeTest() = default;
-    ~TupleLikeMergeTest() final = default;
-
+private:
     template<class... Things>
-    struct SomeTupleLikeThing {
-        template<class Thing>
-        static bool contains() { return is_one_of_v<Thing,Things...>; }
-
-        static size_t size() { return sizeof...(Things); }
-    };
+    struct SomeTupleLikeThing {};
 
 private slots:
     void test_simple_type_merging_into_tuple() {
         // Simple case, merging unique types into tuple
-        using Result = tuple_like_merge_t<std::tuple, std::tuple, int, char, double, QString, std::vector<int>>;
-        QCOMPARE(std::tuple_size_v<Result>, std::size_t{5});
-        QCOMPARE((is_type_in_tuple_v<int,Result>),              true);
-        QCOMPARE((is_type_in_tuple_v<char,Result>),             true);
-        QCOMPARE((is_type_in_tuple_v<double,Result>),           true);
-        QCOMPARE((is_type_in_tuple_v<QString,Result>),          true);
-        QCOMPARE((is_type_in_tuple_v<std::vector<int>,Result>), true);
+        using actual_t = tuple_like_merge_t<std::tuple, std::tuple, int, char, double, QString, std::vector<int>>;
+        using expected_t = std::tuple<int, char, double, QString, std::vector<int>>;
+        TYPE_COMPARE(actual_t, expected_t);
     }
 
     void test_simple_type_merging_with_duplicates_into_tuple() {
         // Simple case, merging typelist with duplicates into tuple
-        using Result = tuple_like_merge_t<std::tuple, std::tuple, int, char, double, double, QString, int, QString>;
-        QCOMPARE(std::tuple_size_v<Result>, std::size_t{4});
-        QCOMPARE((is_type_in_tuple_v<int,Result>),         true);
-        QCOMPARE((is_type_in_tuple_v<char,Result>),        true);
-        QCOMPARE((is_type_in_tuple_v<double,Result>),      true);
-        QCOMPARE((is_type_in_tuple_v<QString,Result>),     true);
+        using actual_t = tuple_like_merge_t<std::tuple, std::tuple, int, char, double, double, QString, int, QString>;
+        using expected_t = std::tuple<int, char, double, QString>;
+        TYPE_COMPARE(actual_t, expected_t);
     }
 
     void test_types_and_tuples_merge_into_tuple() {
         // Merging nested std::tuples when having one of them empty
-        using Result = tuple_like_merge_t<
+        using actual_t = tuple_like_merge_t<
             std::tuple, std::tuple,
-            std::tuple<int,double>, std::tuple<double,QString,QString>, int, QString, std::tuple<>
+            std::tuple<int,double>, std::tuple<double, QString, QString>, int, QString, std::tuple<>
         >;
-        QCOMPARE(std::tuple_size_v<Result>, std::size_t{3});
-        QCOMPARE((is_type_in_tuple_v<int,Result>),         true);
-        QCOMPARE((is_type_in_tuple_v<double,Result>),      true);
-        QCOMPARE((is_type_in_tuple_v<QString,Result>),     true);
+        using expected_t = std::tuple<int, double, QString>;
+        TYPE_COMPARE(actual_t, expected_t);
     }
 
     void test_types_and_tuples_nested_merge_into_tuple() {
         // Merging nested std::tuples with multiple levels of nesting
-        using Result = tuple_like_merge_t<
+        using actual_t = tuple_like_merge_t<
             std::tuple, std::tuple,
             std::tuple<int,double>, int,
-            std::tuple<std::tuple<char,std::tuple<long,std::tuple<QString>>>,QString,QString>,
+            std::tuple<std::tuple<char, std::tuple<long, std::tuple<QString>>>, QString, QString>,
             QString, std::tuple<>
         >;
-        QCOMPARE(std::tuple_size_v<Result>, std::size_t{5});
-        QCOMPARE((is_type_in_tuple_v<int,Result>),         true);
-        QCOMPARE((is_type_in_tuple_v<double,Result>),      true);
-        QCOMPARE((is_type_in_tuple_v<QString,Result>),     true);
-        QCOMPARE((is_type_in_tuple_v<char,Result>),        true);
-        QCOMPARE((is_type_in_tuple_v<long,Result>),        true);
+        using expected_t = std::tuple<int, double, char, long, QString>;
+        TYPE_COMPARE(actual_t, expected_t);
     }
 
     void test_tuple_like_merge() {
         // Merging nested std::tuples with multiple levels of nesting into custom structure
-        using Result = tuple_like_merge_t<
+        using actual_t = tuple_like_merge_t<
             std::tuple, SomeTupleLikeThing,
-            std::tuple<int,double>, int,
-            std::tuple<std::tuple<char,std::tuple<long,std::tuple<QString>>>,QString,QString>,
+            std::tuple<int, double>, int,
+            std::tuple<std::tuple<char, std::tuple<long, std::tuple<QString>>>, QString, QString>,
             QString, std::tuple<>
         >;
-        QCOMPARE(Result::size(), 5);
-        QCOMPARE(Result::contains<int>(),        true);
-        QCOMPARE(Result::contains<double>(),     true);
-        QCOMPARE(Result::contains<QString>(),    true);
-        QCOMPARE(Result::contains<char>(),       true);
-        QCOMPARE(Result::contains<long>(),       true);
+        using expected_t = SomeTupleLikeThing<int, double, char, long, QString>;
+        TYPE_COMPARE(actual_t, expected_t);
     }
 };
 

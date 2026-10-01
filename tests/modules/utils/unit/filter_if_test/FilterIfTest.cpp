@@ -22,49 +22,56 @@
  *
  */
 
+#include "draupnir/utils/meta/transformations/filter_if.h"
+
 #include <QtTest>
 
-#include "draupnir/utils/filter_if.h"
-#include "draupnir/utils/type_presence.h"
+#include "draupnir-test/helpers/TypeHelpers.h"
 
 using namespace draupnir::utils;
 
 /*! @class FilterIfTest tests/modules/utils/unit/filter_if_test/FilterIfTest.cpp
  *  @ingroup UtilsTests
- *  @brief This is a unit test for the @ref draupnir::utils::filter_if / @ref draupnir::utils::filter_if_t (@ref draupnir/utils/filter_if.h. */
+ *  @brief Unit test the @ref draupnir::utils::filter_if / @ref draupnir::utils::filter_if_t (@ref draupnir/utils/filter_if.h). */
 
 class FilterIfTest final : public QObject
 {
     Q_OBJECT
-public:
-    FilterIfTest() = default;
-    ~FilterIfTest() final = default;
-
 private slots:
     void test_filter_if() {
-        using Result = filter_if<std::is_floating_point,double,int,char,float>::to_container<std::tuple>;
+        {
+            using actual_t = filter_if<std::is_floating_point, double, int, char, float>::to_container<std::tuple>;
+            using expected_t = std::tuple<double, float>;
+            TYPE_COMPARE(actual_t, expected_t); }
 
-        QCOMPARE(std::tuple_size_v<Result>,std::size_t{2});
-        QCOMPARE((is_type_in_tuple_v<int,Result>), false);
-        QCOMPARE((is_type_in_tuple_v<char,Result>), false);
-        QCOMPARE((is_type_in_tuple_v<double,Result>), true);
-        QCOMPARE((is_type_in_tuple_v<float,Result>), true);
-    }
+        {
+            using actual_t = filter_if<std::is_floating_point, double, double, int, QString>::to_container<std::tuple>;
+            using expected_t = std::tuple<double, double>;
+            TYPE_COMPARE(actual_t, expected_t); }
 
-    void test_filter_if_nothing_matches() {
-        using Result = filter_if<std::is_floating_point,int,char,short,QString>::to_container<std::tuple>;
+        {
+            using actual_t = filter_if<std::is_floating_point, double>::to_container<std::tuple>;
+            using expected_t = std::tuple<double>;
+            TYPE_COMPARE(actual_t, expected_t);
+        }
 
-        QCOMPARE(std::tuple_size_v<Result>,std::size_t{0});
-        QCOMPARE((is_type_in_tuple_v<int,Result>), false);
-        QCOMPARE((is_type_in_tuple_v<char,Result>), false);
-        QCOMPARE((is_type_in_tuple_v<short,Result>), false);
-        QCOMPARE((is_type_in_tuple_v<QString,Result>), false);
-    }
+        {
+            using actual_t = filter_if<std::is_floating_point, int>::to_container<std::tuple>;
+            using expected_t = std::tuple<>;
+            TYPE_COMPARE(actual_t, expected_t);
+        }
 
-    void test_filter_if_nothing_given() {
-        using Result = filter_if<std::is_floating_point>::to_container<std::tuple>;
+        {
+            using actual_t = filter_if<std::is_floating_point, int, char, short, QString>::to_container<std::tuple>;
+            using expected_t = std::tuple<>;
+            TYPE_COMPARE(actual_t, expected_t);
+        }
 
-        QCOMPARE(std::tuple_size_v<Result>,std::size_t{0});
+        {
+            using actual_t = filter_if<std::is_floating_point>::to_container<std::tuple>;
+            using expected_t = std::tuple<>;
+            TYPE_COMPARE(actual_t, expected_t);
+        }
     }
 };
 

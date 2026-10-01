@@ -26,17 +26,16 @@
 #include <QCoreApplication>
 #include <QDebug>
 
-#include "draupnir/messages/core/Message.h"
-#include "draupnir/messages/core/MessageTypeIconProvider.h"
-#include "draupnir/messages/core/MessageViewItem.h"
-#include "draupnir/notifications/channels/DialogNotificationChannel.h"
-#include "draupnir/notifications/channels/TrayNotificationChannel.h"
-#include "draupnir/notifications/core/NotificationDispatcherTemplate.h"
+#include "draupnir/logging/messages/Message.h"
+#include "draupnir/logging/messages/MessageTypeIconProvider.h"
+#include "draupnir/logging/messages/MessageViewItem.h"
+#include "draupnir/logging/notifications/channels/DialogNotificationChannel.h"
+#include "draupnir/logging/notifications/channels/TrayNotificationChannel.h"
+#include "draupnir/logging/notifications/NotificationDispatcherTemplate.h"
 
 #include "draupnir-test/helpers/ui/scenarios/MessageDisplayDialogScenario.h"
 
-using namespace Draupnir::Messages;
-using namespace Draupnir::Notifications;
+using namespace Draupnir::Logging;
 
 /*! @class NotificationDispatcherTemplateIT tests/modules/notifications/integration/NotificationDispatcherTemplateIT.cpp
  *  @ingroup NotificationsTests
@@ -112,7 +111,7 @@ private slots:
         UiScenarioResult result;
         // When
         result = MessageDisplayDialogScenario::start()
-            .verifyMessagesDisplayed({dummyMessage})
+            .verifyMessagesDisplayed(dummyMessageList)
             .accept()
             .verifyDialogDeletion()
         .schedule();
@@ -123,7 +122,7 @@ private slots:
 
         // When
         result = MessageDisplayDialogScenario::start()
-            .verifyMessagesDisplayed({dummyMessage})
+            .verifyMessagesDisplayed(dummyMessageList)
             .accept()
             .verifyDialogDeletion()
         .schedule();

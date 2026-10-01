@@ -22,15 +22,15 @@
  *
  */
 
-#include <QtTest>
 
-#include <QObject>
+#include "draupnir/utils/meta/type_qualifiers_helpers.h"
+
+#include <QtTest>
 
 #include "draupnir-test/helpers/TypeHelpers.h"
 
-#include "draupnir/utils/type_qualifiers_helpers.h"
-
 /*! @class TypeQualifiersHelpersTest tests/modules/utils/unit/type_qualifiers_helpers_test/TypeQualifiersHelpersTest.cpp
+ *  @ingroup UtilsTests
  *  @brief Unit test for entities present within @ref draupnir/utils/type_qualifiers_helpers.h. */
 
 class TypeQualifiersHelpersTest : public QObject

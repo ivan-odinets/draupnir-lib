@@ -34,8 +34,7 @@
 #include "draupnir/ui_bricks/concepts/ComponentConcepts.h"
 #include "draupnir/ui_bricks/traits/settings/view_manager/StartWithTrayOnlySettingTrait.h"
 #include "draupnir/ui_bricks/utils/WindowUtils.h"
-#include "draupnir/utils/type_list.h"
-#include "draupnir/utils/type_extractors.h"
+#include "draupnir/utils/meta/type_list.h"
 
 namespace Draupnir::Ui
 {

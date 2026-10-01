@@ -22,9 +22,9 @@
  *
  */
 
-#include <QtTest>
-
 #include "draupnir/settings_registry/utils/SettingsTraitsConcatenator.h"
+
+#include <QtTest>
 
 #include "draupnir-test/helpers/TypeHelpers.h"
 #include "draupnir-test/traits/settings/BoolSettingTraits.h"

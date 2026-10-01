@@ -29,8 +29,8 @@
 
 #include "draupnir/settings_registry/concepts/SettingsAvailabilityConcepts.h"
 #include "draupnir/ui_bricks/concepts/UiEntryConcepts.h"
-#include "draupnir/utils/template_detectors.h"
-#include "draupnir/utils/macro/adapter_macro.h"
+#include "draupnir/utils/meta/macro/concept_adapter.h"
+#include "draupnir/utils/meta/detectors/templates/is_tp_instantiation.h"
 
 namespace Draupnir::Ui
 {
@@ -60,25 +60,25 @@ template<class Candidate>
 concept IsActionEntry =
     std::is_same_v<typename Candidate::ElementType, QAction>;
 
-DRAUPNIR_CONCEPT_ADAPTER(IsActionEntry, Adapter);
+DRAUPNIR_DEFINE_CONCEPT_ADAPTER(IsActionEntry, Adapter);
 
 template<class Candidate>
 concept IsSubmenuEntry =
     std::is_base_of_v<QMenu,typename Candidate::ElementType>;
 
-DRAUPNIR_CONCEPT_ADAPTER(IsSubmenuEntry, Adapter);
+DRAUPNIR_DEFINE_CONCEPT_ADAPTER(IsSubmenuEntry, Adapter);
 
 template<class Candidate>
 concept IsMenuTemplateEntry =
-    draupnir::utils::is_instantiation_of_v<typename Candidate::ElementType, Draupnir::Ui::MenuTemplate>;
+    draupnir::utils::is_tp_instantiation_v<Draupnir::Ui::MenuTemplate, typename Candidate::ElementType>;
 
-DRAUPNIR_CONCEPT_ADAPTER(IsMenuTemplateEntry, Adapter);
+DRAUPNIR_DEFINE_CONCEPT_ADAPTER(IsMenuTemplateEntry, Adapter);
 
 template<class Candidate>
 concept IsFinalEntry =
     IsActionEntry<Candidate> || (IsSubmenuEntry<Candidate> && !IsMenuTemplateEntry<Candidate>);
 
-DRAUPNIR_CONCEPT_ADAPTER(IsFinalEntry, Adapter);
+DRAUPNIR_DEFINE_CONCEPT_ADAPTER(IsFinalEntry, Adapter);
 
 template<class Candidate>
 concept HasOnTriggeredMethod = requires(Candidate& obj) {

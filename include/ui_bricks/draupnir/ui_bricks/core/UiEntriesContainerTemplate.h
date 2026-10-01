@@ -29,8 +29,10 @@
 #include "draupnir/settings_registry/concepts/SettingsSourceConcepts.h"
 #include "draupnir/settings_registry/utils/SettingsTraitsConcatenator.h"
 #include "draupnir/ui_bricks/concepts/UiEntryConcepts.h"
-#include "draupnir/utils/index_of.h"
-#include "draupnir/utils/template_adapters.h" // IWYU pragma: keep
+#include "draupnir/utils/meta/extractors/index_of.h"
+#include "draupnir/utils/meta/detectors/templates/is_tp_instantiation_present.h"
+#include "draupnir/utils/meta/detectors/templates/is_tp_base_of.h"
+#include "draupnir/utils/meta/detectors/templates/is_a1tp_instantiation.h"
 
 namespace Draupnir::Ui
 {
@@ -106,7 +108,7 @@ public:
      * @note This is a shallow check. */
     template<template<class...> class EntryTemplate>
     [[nodiscard]] static constexpr bool containsInstantiationOf() {
-        return draupnir::utils::is_template_instantiation_present_v<EntryTemplate, Entries...>;
+        return draupnir::utils::is_tp_instantiation_present_v<EntryTemplate, Entries...>;
     }
 
     /*! @brief Checks whether the specified entry type occurs anywhere in the entry tree.
@@ -279,7 +281,7 @@ private:
     [[nodiscard]] static constexpr std::size_t _recursiveEntriesCount() {
         std::size_t count = 1; // We count entry itself
 
-        if constexpr (draupnir::utils::is_template_base_of_v<UiEntriesContainerTemplate, typename First::ElementType>)
+        if constexpr (draupnir::utils::is_tp_base_of_v<UiEntriesContainerTemplate, typename First::ElementType>)
             count += First::ElementType::recursiveEntriesCount();
         if constexpr (sizeof...(Rest) > 0)
             count += _recursiveEntriesCount<Rest...>();
@@ -303,7 +305,7 @@ private:
     [[nodiscard]] static constexpr std::size_t _recursiveCountOfImpl() {
         std::size_t count = std::is_same_v<Entry, First> ? 1 : 0;;
 
-        if constexpr (draupnir::utils::is_template_base_of_v<UiEntriesContainerTemplate, typename First::ElementType>)
+        if constexpr (draupnir::utils::is_tp_base_of_v<UiEntriesContainerTemplate, typename First::ElementType>)
             count += First::ElementType::template recursiveCountOf<Entry>();
         if constexpr (sizeof...(Rest) > 0)
             count += _recursiveCountOfImpl<Entry, Rest...>();
@@ -313,7 +315,7 @@ private:
 
     template<UiEntryConcept Entry, UiEntryConcept First, UiEntryConcept... Rest>
     [[nodiscard]] static constexpr bool _containsRecursiveImpl() {
-        if constexpr (draupnir::utils::is_template_base_of_v<UiEntriesContainerTemplate, typename First::ElementType>)
+        if constexpr (draupnir::utils::is_tp_base_of_v<UiEntriesContainerTemplate, typename First::ElementType>)
             if constexpr (First::ElementType::template recursiveContains<Entry>()) return true;
         if constexpr (std::is_same_v<Entry,First>)
             return true;
@@ -339,7 +341,7 @@ private:
 
     template<template<class...> class EntryTemplate, std::size_t Index, class First, class... Rest>
     decltype(auto) _getUiElementImpl(this auto&& self) {
-        if constexpr (draupnir::utils::is_instantiation_of_v<First,EntryTemplate>) {
+        if constexpr (draupnir::utils::is_tp_instantiation_v<EntryTemplate, First>) {
             return self.template getUiElement<Index>();
         } else if constexpr (sizeof...(Rest) > 0) {
             return self.template _getUiElementImpl<EntryTemplate,Index+1,Rest...>();
@@ -349,9 +351,9 @@ private:
         }
     }
 
-    template<template<auto,class...> class EntryTemplate, std::size_t Index, class First, class... Rest>
+    template<template<auto, class...> class EntryTemplate, std::size_t Index, class First, class... Rest>
     auto _getUiElementImpl(this auto&& self) {
-        if constexpr (draupnir::utils::is_a1tp_instantiation_of_v<First, EntryTemplate>) {
+        if constexpr (draupnir::utils::is_a1tp_instantiation_v<EntryTemplate, First>) {
             return self.template getUiElement<Index>();
         } else if constexpr (sizeof...(Rest) > 0) {
             return self.template _getUiElementImpl<EntryTemplate,Index+1,Rest...>();
@@ -365,7 +367,7 @@ private:
     decltype(auto) _getUiElementRecursive(this auto&& self) {
         if constexpr (std::is_same_v<First, Entry>) {
             return self.template getUiElement<Entry>();
-        } else if constexpr (draupnir::utils::is_template_base_of_v<UiEntriesContainerTemplate, typename First::ElementType>) {
+        } else if constexpr (draupnir::utils::is_tp_base_of_v<UiEntriesContainerTemplate, typename First::ElementType>) {
             if constexpr (First::ElementType::template recursiveContains<Entry>()) {
                 return self.template getUiElement<First>()->template getUiElementRecursive<Entry>();
             } else if constexpr (sizeof...(Rest) > 0) {
@@ -391,7 +393,7 @@ private:
 
     template<template<class> class Condition, UiEntryConcept Entry>
     decltype(auto) _recursiveGetTupleOfMatched(this auto&& self) {
-        if constexpr (draupnir::utils::is_template_base_of_v<UiEntriesContainerTemplate, typename Entry::ElementType>) {
+        if constexpr (draupnir::utils::is_tp_base_of_v<UiEntriesContainerTemplate, typename Entry::ElementType>) {
             return self.template getUiElement<Entry>()->template recursiveGetAllUiElementsIf<Condition>();
         } else if constexpr (Condition<Entry>::value) {
             return std::tuple{ self.template getUiElement<Entry>() };
@@ -402,7 +404,7 @@ private:
 
     template<class F, UiEntryConcept First, UiEntryConcept... Rest>
     inline void _recursiveForEachUiElement(F& callable) {
-        if constexpr (draupnir::utils::is_template_base_of_v<UiEntriesContainerTemplate, typename First::ElementType>)
+        if constexpr (draupnir::utils::is_tp_base_of_v<UiEntriesContainerTemplate, typename First::ElementType>)
             getUiElement<First>()->recursiveForEachUiElement(callable);
         else
             callable.template operator()<First>(getUiElement<First>());

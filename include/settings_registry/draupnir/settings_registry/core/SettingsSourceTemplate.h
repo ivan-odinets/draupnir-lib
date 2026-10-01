@@ -29,9 +29,8 @@
 #include "draupnir/settings_registry/core/SettingStorageTemplate.h"
 #include "draupnir/settings_registry/serialization/SettingTraitSerializerTemplate.h"
 #include "draupnir/settings_registry/utils/SettingTraitPrinter.h"
-#include "draupnir/utils/type_presence.h"
-#include "draupnir/utils/type_qualifiers_helpers.h"
-#include "draupnir/utils/type_presence.h"
+#include "draupnir/utils/meta/detectors/is_one_of.h"
+#include "draupnir/utils/meta/type_qualifiers_helpers.h"
 
 #if defined(DRAUPNIR_SETTINGS_REGISTRY_APPSETTINGS_BACKEND)
     #include "draupnir/settings_registry/core/AppSettings.h"

@@ -7,7 +7,7 @@ DEFINES += DRAUPNIR_SETTINGS_REGISTRY_CUSTOM_BACKEND
 DEFINES += DRAUPNIR_SETTINGS_REGISTRY_SINGLETHREAD
 DEFINES += DRAUPNIR_LOGGING_SINGLETHREAD
 
-include(../../../../../modules/Notifications.pri)
+include(../../../../../modules/Logging.pri)
 include(../../../../pri/helpers/UiTestHelpers.pri)
 
 SOURCES += \
