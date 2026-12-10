@@ -3,7 +3,7 @@
 
     include(Containers.pri)
     include(DraupnirGlobal.pri)
-    include(SettingsRegistry.pri)
+    include(QtSettingsRegistry.pri)
     include(DraupnirResources.pri)
 
     INCLUDEPATH += $$PWD/../include/ui_bricks

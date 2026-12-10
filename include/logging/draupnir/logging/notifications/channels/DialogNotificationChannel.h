@@ -56,7 +56,7 @@ public:
 
         /*! @brief Returns the configuration token for this channel.
          *  @return Token used to serialize the dialog notification type. */
-        static QLatin1String configString() { return QLatin1String{"dialog"}; }
+        static constexpr std::string_view configString() { return std::string_view("dialog"); }
 
         /*! @brief Returns the translated user-visible channel name.
          *  @return Translated name suitable for notification selectors. */

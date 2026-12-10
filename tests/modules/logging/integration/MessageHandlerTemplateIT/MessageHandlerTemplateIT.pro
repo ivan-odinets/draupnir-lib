@@ -3,12 +3,12 @@ include(../../../../pri/TestConfig.pri)
 
 QT += widgets
 
-DEFINES += DRAUPNIR_SETTINGS_REGISTRY_CUSTOM_BACKEND
-DEFINES += DRAUPNIR_SETTINGS_REGISTRY_SINGLETHREAD
 DEFINES += DRAUPNIR_LOGGING_SINGLETHREAD
+DEFINES += DRAUPNIR_QT_SETTINGS_REGISTRY_CUSTOM_BACKEND
+DEFINES += DRAUPNIR_QT_SETTINGS_REGISTRY_SINGLETHREAD
 
 include(../../../../../modules/Logging.pri)
-include(../../../../pri/SettingsSourceMockTemplate.pri)
+include(../../../../pri/mocks/SettingsSourceMockTemplate.pri)
 include(../../../../pri/helpers/UiTestHelpers.pri)
 
 SOURCES += \

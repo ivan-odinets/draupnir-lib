@@ -27,7 +27,7 @@
 
 #include <QObject>
 
-#include "draupnir/settings_registry/serialization/values/flags/FlagsMaskConfigSerializerTemplate.h"
+#include "draupnir/qt_settings_registry/utils/FlagsConfigStringSerializerTemplate.h"
 #include "draupnir/utils/enum/advance_enum.h"
 #include "draupnir/utils/flags/flags.h"
 
@@ -62,44 +62,13 @@ public:
         Error   = 0b0000'1000, /*!< @brief Error message. */
     };
 
-    /*! @brief Returns the configuration token for @ref Debug.
-     *  @return Latin-1 string containing `"debug"`. */
-    static QLatin1String debugToken() { return QLatin1String{"debug"}; }
-
-    /*! @brief Returns the configuration token for @ref Info.
-     *  @return Latin-1 string containing `"info"`. */
-    static QLatin1String infoToken() { return QLatin1String{"info"}; }
-
-    /*! @brief Returns the configuration token for @ref Warning.
-     *  @return Latin-1 string containing `"warning"`. */
-    static QLatin1String warningToken() { return QLatin1String{"warning"}; }
-
-    /*! @brief Returns the configuration token for @ref Error.
-     *  @return Latin-1 string containing `"error"`. */
-    static QLatin1String errorToken() { return QLatin1String{"error"}; }
-
     /*! @brief Serializer used to convert individual message levels to and from configuration tokens. */
-    using Serializer = Draupnir::Settings::FlagConfigSerializerTemplate<
-        Value,
-        Draupnir::Settings::FlagWrapperTemplate<Value::Debug,   []() { return debugToken();   }>,
-        Draupnir::Settings::FlagWrapperTemplate<Value::Info,    []() { return infoToken();    }>,
-        Draupnir::Settings::FlagWrapperTemplate<Value::Warning, []() { return warningToken(); }>,
-        Draupnir::Settings::FlagWrapperTemplate<Value::Error,   []() { return errorToken();   }>
+    using ConfigSerializer = Draupnir::Settings::ValueTokenMappingTemplate<
+        Draupnir::Settings::ValueTokenEntryTemplate<Value::Debug, "debug">,
+        Draupnir::Settings::ValueTokenEntryTemplate<Value::Info, "info">,
+        Draupnir::Settings::ValueTokenEntryTemplate<Value::Warning, "warning">,
+        Draupnir::Settings::ValueTokenEntryTemplate<Value::Error, "error">
     >;
-
-    /*! @brief Converts a message level to its configuration token.
-     *  @param level Message level to serialize.
-     *  @return Configuration string representing the supplied level. */
-    [[nodiscard]] static QString toConfigString(MessageLevel::Value level) {
-        return Serializer::toConfigString(level);
-    }
-
-    /*! @brief Parses a message level from a configuration string.
-     *  @param string Configuration string to parse.
-     *  @return Parsed message level, or `std::nullopt` when the string does not contain a recognized level token. */
-    [[nodiscard]] static std::optional<MessageLevel::Value> fromConfigString(const QString& string) {
-        return Serializer::fromConfigString(string);
-    }
 
     /*! @brief Returns the translated display name for @ref Debug.
      *  @return Translated debug-level name. */
@@ -179,31 +148,16 @@ public:
     static constexpr _Base::primitive_integer All =
         MessageLevel::Debug | MessageLevel::Info | MessageLevel::Warning | MessageLevel::Error;
 
-    /*! @brief Returns the configuration token for the @ref All mask.
-     *  @return Latin-1 string containing `"all"`. */
-    static QLatin1String allToken() { return QLatin1String{"all"}; }
-
     /*! @brief Serializer used to convert message-level masks to and from configuration strings. */
-    using Serializer = Draupnir::Settings::FlagsMaskConfigSerializerTemplate<
+    using ConfigSerializer = Draupnir::Settings::FlagsConfigStringSerializerTemplate<
         MessageLevels,
-        MessageLevel::Serializer,
-        Draupnir::Settings::NoneFlagsMaskTemplate<MessageLevels>,
-        Draupnir::Settings::FlagsMaskWrapperTemplate<[]() { return All; }, []() { return allToken(); }>
+        Draupnir::Settings::ValueTokenEntryTemplate<MessageLevel::Value::Debug, "debug">,
+        Draupnir::Settings::ValueTokenEntryTemplate<MessageLevel::Value::Info, "info">,
+        Draupnir::Settings::ValueTokenEntryTemplate<MessageLevel::Value::Warning, "warning">,
+        Draupnir::Settings::ValueTokenEntryTemplate<MessageLevel::Value::Error, "error">,
+        Draupnir::Settings::FlagsMaskTokenEntryTemplate<None, "none">,
+        Draupnir::Settings::FlagsMaskTokenEntryTemplate<All, "all">
     >;
-
-    /*! @brief Parses a message-level mask from a configuration string.
-     *  @param string Configuration string to parse.
-     *  @return Parsed message-level mask, or `std::nullopt` when the string cannot be parsed. */
-    [[nodiscard]] static std::optional<MessageLevels> fromConfigString(const QString& string) {
-        return Serializer::fromConfigString(string);
-    }
-
-    /*! @brief Converts a message-level mask to a configuration string.
-     *  @param mask Message-level mask to serialize.
-     *  @return Configuration string representing the supplied mask. */
-    [[nodiscard]] static QString toConfigString(MessageLevels mask) {
-        return Serializer::toConfigString(mask);
-    }
 
     /*! @brief Returns a translated display string for a message-level value or the complete mask.
      *  @param levels A mask containing exactly one message level, or @ref All.

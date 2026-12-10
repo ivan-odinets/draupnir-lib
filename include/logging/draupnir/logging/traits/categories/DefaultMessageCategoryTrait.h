@@ -47,7 +47,7 @@ public:
     static constexpr MessageCategory value() { return MessageCategory::Default; }
 
     /*! @brief Returns the stable configuration key for this category. */
-    static QLatin1String configString() { return QLatin1String{"default"}; }
+    static constexpr std::string_view configString() { return std::string_view("default"); }
 
     /*! @brief Returns the user-facing translated display name. */
     static QString displayName() { return QObject::tr("Default"); }

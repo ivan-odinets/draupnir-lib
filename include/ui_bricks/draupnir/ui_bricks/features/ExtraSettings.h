@@ -27,7 +27,7 @@
 
 #include "draupnir/ui_bricks/features/FeatureWithSettingsBaseTemplate.h"
 
-#include "draupnir/settings_registry/utils/SettingsTraitsConcatenator.h"
+#include "draupnir/qt_settings_registry/utils/SettingsTraitsConcatenator.h"
 
 namespace Draupnir::Ui::Features
 {

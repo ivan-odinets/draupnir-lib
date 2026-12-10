@@ -1,0 +1,48 @@
+/*! @page setting_trait_serializer_customization Customizing setting trait serialization
+ *  @ingroup SettingsRegistry
+ *  @brief Describes when and how @ref Draupnir::Settings::SettingTraitSerializerTemplate should be specialized.
+ *
+ *  @details The default @ref Draupnir::Settings::SettingTraitSerializerTemplate implementation handles primitive settings
+ *           represented by a single persistent key and a single serialized value: `setting key -> QVariant`.
+ *
+ *           For such settings, custom value representation should normally be implemented by specializing
+ *           @ref Draupnir::Settings::ValueSerializerTemplate rather than @ref Draupnir::Settings::SettingTraitSerializerTemplate.
+ *
+ *           Specialize @ref Draupnir::Settings::SettingTraitSerializerTemplate when persistence of a setting cannot be expressed
+ *           as a simple one-key / one-value operation. Typical examples include:
+ *           - storing one logical setting using several backend keys;
+ *           - reading a setting from several backend values and combining them into one `Value`;
+ *           - writing one `Value` into several backend entries;
+ *           - using setting-specific backend interaction that does not follow the default `contains()` / `value()` / `setValue()`
+ *             flow.
+ *
+ *           A specialization is expected to expose the setting value type and provide `get()` and `set()` operations compatible with
+ *           the regular serializer interface:
+ *
+ *           @code{.cpp}
+ *           template<>
+ *           class SettingTraitSerializerTemplate<MyBackend, MySettingTrait>
+ *           {
+ *           public:
+ *               using Value = typename MySettingTrait::Value;
+ *
+ *                [[nodiscard]] static Value get(const MyBackend* settings);
+ *                static void set(MyBackend* settings, const Value& value);
+ *            };
+ *            @endcode
+ *
+ *            For example, a logical window geometry setting may be represented by several independent backend entries:
+ *
+ *            @code
+ *            window/x
+ *            window/y
+ *            window/width
+ *            window/height
+ *            @endcode
+ *
+ *            In that case @ref Draupnir::Settings::SettingTraitSerializerTemplate is responsible for assembling those values when
+ *            reading and decomposing the logical setting when writing.
+ *
+ * @note Specializing @ref Draupnir::Settings::SettingTraitSerializerTemplate changes how a setting interacts with the backend.
+ *       Specializing @ref Draupnir::Settings::ValueSerializerTemplate changes how one setting value is represented inside a
+ *       single `QVariant`. */

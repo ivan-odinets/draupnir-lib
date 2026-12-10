@@ -26,7 +26,7 @@
 #define DISPLAYEDMESSAGEVIEWITEMFIELDSSETTINGTRAIT_H
 
 #include "draupnir/logging/messages/MessageViewItemFields.h"
-#include "draupnir/settings_registry/concepts/SettingTraitConcept.h"
+#include "draupnir/qt_settings_registry/concepts/SettingTraitConcept.h"
 
 namespace Draupnir::Logging::Settings
 {
@@ -52,7 +52,9 @@ struct DisplayedMessageViewItemFieldsSettingTrait
     using Value = Draupnir::Logging::MessageViewItemFields;
 
     /*! @brief Return the persistent key as a `QString`. */
-    [[nodiscard]] static QString key() { return QString{"log_widget/message_fields_shown"}; }
+    [[nodiscard]] static constexpr std::string_view settingKeyView() {
+        return std::string_view("log_widget/message_fields_shown");
+    }
 
     /*! @brief Return the default value. */
     [[nodiscard]] static Draupnir::Logging::MessageViewItemFields defaultValue() {
@@ -66,6 +68,6 @@ static_assert(Draupnir::Settings::SettingTraitConcept<DisplayedMessageViewItemFi
 
 } // namespace Draupnir::Logging::Settings
 
-#include "draupnir/settings_registry/serialization/values/EnumFlagsSerializerTemplate.h" // IWYU pragma: keep
+#include "draupnir/qt_settings_registry/serialization/values/FlagsValueSerializerTemplate.h" // IWYU pragma: keep
 
 #endif // DISPLAYEDMESSAGEVIEWITEMFIELDSSETTINGTRAIT_H

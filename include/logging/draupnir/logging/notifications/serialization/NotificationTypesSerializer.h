@@ -25,7 +25,8 @@
 #ifndef NOTIFICATIONTYPESSERIALIZER_H
 #define NOTIFICATIONTYPESSERIALIZER_H
 
-#include "draupnir/settings_registry/serialization/ValueSerializerTemplate.h"
+#include "draupnir/qt_settings_registry/serialization/ValueSerializerBase.h"
+#include "draupnir/qt_settings_registry/serialization/ValueSerializerTemplate.h"
 
 #include "draupnir/logging/notifications/serialization/NotificationTypesSerializerInterface.h"
 
@@ -41,7 +42,7 @@ namespace Draupnir::Settings
  *           to their configuration string representation. */
 
 template<>
-class ValueSerializerTemplate<Draupnir::Logging::NotificationTypes>
+class ValueSerializerTemplate<Draupnir::Logging::NotificationTypes> : public ValueSerializerBase
 {
 public:
     /*! @brief Owning pointer to the registered serializer implementation. */
@@ -75,7 +76,7 @@ public:
     /*! @brief Converts a notification type mask to QVariant.
      *  @param value Notification type mask to serialize.
      *  @return QVariant containing its configuration string representation. */
-    [[nodiscard]] static QVariant toQVariant(const Value& value) {
+    [[nodiscard]] static QVariant toVariant(const Value& value) {
         Q_ASSERT(p_serializer);
         return QVariant::fromValue(p_serializer->toConfigString(value));
     }
@@ -83,10 +84,11 @@ public:
     /*! @brief Converts a QVariant to a notification type mask.
      *  @param value QVariant containing a configuration string.
      *  @return Deserialized notification type mask, or std::nullopt if the value cannot be converted or parsed. */
-    [[nodiscard]] static std::optional<Value> fromQVariant(const QVariant& value) {
+    [[nodiscard]] static std::expected<Value, QString> fromQVariant(const QVariant& value) {
         Q_ASSERT(p_serializer);
-        if (!value.canConvert<QString>())
-            return std::nullopt;
+        const auto maybeString = ValueSerializerBase::extractString(value, "");
+        if (!maybeString.has_value())
+            return std::unexpected<QString>(maybeString.error());
 
         return p_serializer->fromConfigString(value.toString());
     }

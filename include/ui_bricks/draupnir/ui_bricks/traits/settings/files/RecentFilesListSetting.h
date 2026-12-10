@@ -31,7 +31,7 @@ namespace Draupnir::Ui
 {
 
 /*! @struct RecentFileList draupnir/ui_bricks/traits/settings/files/RecentFileList.h
- *  @ingroup SettingsRegistry
+ *  @ingroup QtSettingsRegistry
  *  @brief Setting trait for tracking the list of the recently used files
  *
  * @todo Feature: Allow changing of the defaultValue behaviour using preprocessor and test this behaviour. */

@@ -40,14 +40,13 @@ namespace Draupnir::Logging
  *
  *           A conforming type must provide the following static functions:
  *           - `type()`, returning a @ref Draupnir::Logging::MessageType;
- *           - `configString()`, returning the corresponding `QLatin1String`
- *             configuration token.
- * @todo Cleanup: Extract concept and standartise contract for the configString() / value() methods. */
+ *           - `settingKeyView()`, returning the corresponding `std::string_view` configuration token.
+ * @todo Cleanup: Extract concept and standartise contract for the settingKeyView() / type() methods. */
 
 template<class Candidate>
 concept MessageTypeTraitConcept = requires {
     { Candidate::type() } -> std::same_as<Draupnir::Logging::MessageType>;
-    { Candidate::configString() } -> std::same_as<QLatin1String>;
+    { Candidate::settingKeyView() } -> std::same_as<std::string_view>;
 };
 
 } // namespace Draupnir::Logging

@@ -27,7 +27,7 @@
 
 #include <QMenu>
 
-#include "draupnir/settings_registry/concepts/SettingsAvailabilityConcepts.h"
+#include "draupnir/qt_settings_registry/concepts/SettingsAvailabilityConcepts.h"
 #include "draupnir/ui_bricks/concepts/UiEntryConcepts.h"
 #include "draupnir/utils/meta/macro/concept_adapter.h"
 #include "draupnir/utils/meta/detectors/templates/is_tp_instantiation.h"

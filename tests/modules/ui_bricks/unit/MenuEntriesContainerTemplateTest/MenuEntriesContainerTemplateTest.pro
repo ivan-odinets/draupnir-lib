@@ -3,7 +3,7 @@ include(../../../../pri/TestConfig.pri)
 
 QT += widgets
 
-DEFINES += DRAUPNIR_SETTINGS_REGISTRY_CUSTOM_BACKEND
+DEFINES += DRAUPNIR_QT_SETTINGS_REGISTRY_CUSTOM_BACKEND
 
 include(../../../../pri/helpers/TypeHelpers.pri)
 

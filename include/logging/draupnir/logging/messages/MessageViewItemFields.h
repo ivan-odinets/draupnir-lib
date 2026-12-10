@@ -27,7 +27,7 @@
 
 #include <QObject>
 
-#include "draupnir/settings_registry/serialization/values/flags/FlagsMaskConfigSerializerTemplate.h"
+#include "draupnir/qt_settings_registry/utils/FlagsConfigStringSerializerTemplate.h"
 #include "draupnir/utils/enum/advance_enum.h"
 #include "draupnir/utils/flags/flags.h"
 
@@ -52,41 +52,12 @@ public:
         Icon       = 0b00001000,  /*!< @brief Icon of `Message` (@ref Draupnir::Logging::Message::icon). */
     };
 
-    /*! @brief Returns config token for @ref Brief field. */
-    [[nodiscard]] static QLatin1String briefConfigToken()      { return QLatin1String{"brief"}; }
-
-    /*! @brief Returns config token for @ref What field. */
-    [[nodiscard]] static QLatin1String whatConfigToken()       { return QLatin1String{"what"}; }
-
-    /*! @brief Returns config token for @ref DateTime field. */
-    [[nodiscard]] static QLatin1String datetimeConfigToken()   { return QLatin1String{"date-time"}; }
-
-    /*! @brief Returns config token for @ref Icon field. */
-    [[nodiscard]] static QLatin1String iconConfigToken()       { return QLatin1String{"icon"}; }
-
-    using Serializer = Draupnir::Settings::FlagConfigSerializerTemplate<
-        Value,
-        Draupnir::Settings::FlagWrapperTemplate<Value::Brief,    [](){ return briefConfigToken(); }>,
-        Draupnir::Settings::FlagWrapperTemplate<Value::What,     [](){ return whatConfigToken(); }>,
-        Draupnir::Settings::FlagWrapperTemplate<Value::DateTime, [](){ return datetimeConfigToken(); }>,
-        Draupnir::Settings::FlagWrapperTemplate<Value::Icon,     [](){ return iconConfigToken(); }>
+    using ConfigSerializer = Draupnir::Settings::ValueTokenMappingTemplate<
+        Draupnir::Settings::ValueTokenEntryTemplate<Value::Brief, "brief">,
+        Draupnir::Settings::ValueTokenEntryTemplate<Value::What, "what">,
+        Draupnir::Settings::ValueTokenEntryTemplate<Value::DateTime, "date-time">,
+        Draupnir::Settings::ValueTokenEntryTemplate<Value::Icon, "icon">
     >;
-
-    /*! @brief Parses a message view field from its config string representation.
-     *  @param string Config token to parse.
-     *  @return Parsed field value, or `std::nullopt` if the token is unknown.
-     *  @details Recognized tokens are returned by `briefConfigToken()`, `whatConfigToken()`, `datetimeConfigToken()`, and
-     *           `iconConfigToken()`. */
-    [[nodiscard]] static std::optional<MessageViewItemField::Value> fromConfigString(const QString& string) {
-        return Serializer::fromConfigString(string);
-    }
-
-    /*! @brief Converts a message view field to its config string representation.
-     *  @param value Field value to serialize.
-     *  @return Config token corresponding to @p value. */
-    [[nodiscard]] static QString toConfigString(MessageViewItemField::Value value) {
-        return Serializer::toConfigString(value);
-    }
 
     /*! @brief Returns user-facing display string for @ref Brief field. */
     [[nodiscard]] static QString briefDisplayName();
@@ -195,34 +166,15 @@ public:
     /*! @brief Returns config token representing all supported fields. */
     [[nodiscard]] static QLatin1String allConfigToken()        { return QLatin1String{"all"}; }
 
-    using Serializer = Draupnir::Settings::FlagsMaskConfigSerializerTemplate<
+    using ConfigSerializer = Draupnir::Settings::FlagsConfigStringSerializerTemplate<
         MessageViewItemFields,
-        MessageViewItemField::Serializer,
-        Draupnir::Settings::NoneFlagsMaskTemplate<MessageViewItemFields>,
-        Draupnir::Settings::FlagsMaskWrapperTemplate<[]() { return All; }, [](){ return allConfigToken();}>
+        Draupnir::Settings::ValueTokenEntryTemplate<MessageViewItemField::Value::Brief,     "brief">,
+        Draupnir::Settings::ValueTokenEntryTemplate<MessageViewItemField::Value::What,      "what">,
+        Draupnir::Settings::ValueTokenEntryTemplate<MessageViewItemField::Value::DateTime,  "date-time">,
+        Draupnir::Settings::ValueTokenEntryTemplate<MessageViewItemField::Value::Icon,      "icon">,
+        Draupnir::Settings::FlagsMaskTokenEntryTemplate<None, "none">,
+        Draupnir::Settings::FlagsMaskTokenEntryTemplate<All, "all">
     >;
-
-    /*! @brief Parses message view item fields from config string representation.
-     *  @param string Config value to parse.
-     *  @return Parsed field mask, or `std::nullopt` if the string is invalid.
-     *  @details Recognized formats are:
-     *           - `noneConfigToken()` for an empty mask;
-     *           - `allConfigToken()` for all supported fields;
-     *           - comma-separated field tokens recognized by @ref MessageViewItemField::fromConfigString.
-     *
-     *           The special tokens `"none"` and `"all"` must appear alone.*/
-    [[nodiscard]] static std::optional<MessageViewItemFields> fromConfigString(const QString& string) {
-        return Serializer::fromConfigString(string);
-    }
-
-    /*! @brief Converts a field mask to its config string representation.
-     *  @param mask Field mask to serialize.
-     *  @return Config string representing `mask`.
-     *  @details Empty mask is serialized as `noneConfigToken()`. Full mask is serialized as `allConfigToken()`.
-     *           Other masks are serialized as comma-separated field tokens. */
-    [[nodiscard]] static QString toConfigString(const MessageViewItemFields& mask) {
-        return Serializer::toConfigString(mask);
-    }
 
     /*! @brief Converts a field mask to a user-facing display name.
      *  @tparam fields Field mask to convert.

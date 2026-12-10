@@ -28,7 +28,7 @@
 #include <QDebug>
 #include <QMainWindow>
 
-#include "draupnir/settings_registry/core/SettingsBundleTemplate.h"
+#include "draupnir/qt_settings_registry/core/SettingsBundleTemplate.h"
 
 #include "draupnir-test/ui/DummyTrayIcon.h"
 #include "draupnir-test/traits/settings/DoubleSettingTraits.h"

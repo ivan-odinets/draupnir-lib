@@ -28,7 +28,7 @@
 #include <QSize>
 
 #include "draupnir/logging/messages/MessageLevels.h"
-#include "draupnir/settings_registry/concepts/SettingTraitConcept.h"
+#include "draupnir/qt_settings_registry/concepts/SettingTraitConcept.h"
 
 namespace Draupnir::Logging::Settings
 {
@@ -53,7 +53,9 @@ struct DisplayedMessageLevelsSettingTrait
     using Value = Draupnir::Logging::MessageLevels;
 
     /*! @brief Return the persistent key as a `QString`. */
-    [[nodiscard]] static QString key() { return QString{"log_widget/message_levels_shown"}; }
+    [[nodiscard]] static constexpr std::string_view settingKeyView() {
+        return std::string_view("log_widget/message_levels_shown");
+    }
 
     /*! @brief Return the default value. */
     [[nodiscard]] static Draupnir::Logging::MessageLevels defaultValue() {

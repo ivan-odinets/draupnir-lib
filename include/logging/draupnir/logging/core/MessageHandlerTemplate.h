@@ -31,7 +31,7 @@
 #include "draupnir/logging/concepts/NotificationChannelConcept.h"
 #include "draupnir/logging/notifications/NotificationDispatcherTemplate.h"
 #include "draupnir/logging/traits/settings/MessageNotificationSettingTraitTemplate.h"
-#include "draupnir/settings_registry/core/SettingsBundleTemplate.h"
+#include "draupnir/qt_settings_registry/core/SettingsBundleTemplate.h"
 #include "draupnir/utils/meta/macro/compile_time_class.h"
 
 namespace Draupnir::Logging

@@ -27,7 +27,7 @@
 
 #include <QObject>
 
-#include "draupnir/settings_registry/concepts/SettingTraitConcept.h"
+#include "draupnir/qt_settings_registry/concepts/SettingTraitConcept.h"
 
 /*! @class QStringSettingTrait draupnir-test/traits/settings/StringSettingsTraits.h
  *  @ingroup TestHelpers
@@ -37,7 +37,7 @@ class QStringSettingTrait
 {
 public:
     using Value = QString;
-    static QString key() { return "randomQString"; }
+    static constexpr std::string_view settingKeyView() { return "randomQString"; }
     static QString defaultValue() { return "QString"; }
     static QString menuDisplayName() { return QObject::tr("Non Checkable Entry"); }
 };
@@ -53,7 +53,7 @@ class QStringListSettingTrait
 {
 public:
     using Value = QStringList;
-    static QString key() { return "randomQStringList"; }
+    static constexpr std::string_view settingKeyView() { return "randomQStringList"; }
     static QStringList defaultValue() { return QStringList{"QStringList","Random"}; }
 };
 
@@ -67,12 +67,13 @@ class StdStringSettingTrait
 {
 public:
     using Value = std::string;
-    static QString key() { return "randomStdString"; }
+    static constexpr std::string_view settingKeyView() { return "randomStdString"; }
     static std::string defaultValue() { return "StdString"; }
 };
 
 static_assert(Draupnir::Settings::SettingTraitConcept<StdStringSettingTrait>);
 
-#include "draupnir/settings_registry/serialization/values/SimpleSerializerTemplate.h" // IWYU pragma: keep
+#include "draupnir/qt_settings_registry/serialization/values/QStringSerializer.h" // IWYU pragma: keep
+#include "draupnir/qt_settings_registry/serialization/values/QStringListSerializer.h" // IWYU pragma: keep
 
 #endif // STRINGSETTINGTRAITS_H

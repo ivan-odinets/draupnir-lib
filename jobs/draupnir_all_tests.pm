@@ -7,7 +7,7 @@
         File::Spec->catdir("logging","integration"),
         File::Spec->catdir("logging","unit"),
         File::Spec->catdir("proxy_helper","unit"),
-        File::Spec->catdir("settings_registry","unit"),
+        File::Spec->catdir("qt_settings_registry","unit"),
         File::Spec->catdir("ui_bricks","integration"),
         File::Spec->catdir("ui_bricks","unit"),
         File::Spec->catdir("utils","unit")

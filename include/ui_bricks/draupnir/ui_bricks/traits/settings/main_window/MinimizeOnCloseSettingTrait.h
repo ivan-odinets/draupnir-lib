@@ -27,7 +27,7 @@
 
 #include <QObject>
 
-#include "draupnir/settings_registry/concepts/SettingTraitConcept.h"
+#include "draupnir/qt_settings_registry/concepts/SettingTraitConcept.h"
 
 namespace Draupnir::Ui::Settings::MainWindow
 {
@@ -52,7 +52,7 @@ struct MinimizeOnCloseSettingTrait
     using Value = bool;
 
     /*! @brief Returns the persistent storage key (`"main_window/minimize_on_close"`). */
-    static QString key() { return "main_window/minimize_on_close"; }
+    static constexpr std::string_view settingKeyView() { return "main_window/minimize_on_close"; }
 
     /*! @brief Returns the default value (`false`). */
     static bool defaultValue() { return false; }
@@ -65,6 +65,6 @@ static_assert(Draupnir::Settings::SettingTrait::HasMenuDisplayName<MinimizeOnClo
 
 } // namespace Draupnir::Ui::Settings::MainWindow
 
-#include "draupnir/settings_registry/serialization/values/SimpleSerializerTemplate.h" // IWYU pragma: keep
+#include "draupnir/qt_settings_registry/serialization/values/BoolSerializer.h" // IWYU pragma: keep
 
 #endif // MINIMIZEONCLOSESETTINGTRAIT_H

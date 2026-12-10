@@ -62,7 +62,9 @@
         $$PWD/../include/logging/draupnir/logging/ui/widgets/MessageListView.h \
         $$PWD/../include/logging/draupnir/logging/ui/windows/MessageDisplayDialog.h \
         $$PWD/../include/logging/draupnir/logging/utils/MessageCategoriesRuntimeConfiguratorTemplate.h \
-        $$PWD/../include/logging/draupnir/logging/utils/NotificationChannelsRuntimeConfiguratorTemplate.h
+        $$PWD/../include/logging/draupnir/logging/utils/NotificationChannelsRuntimeConfiguratorTemplate.h \
+        $$PWD/../include/logging/draupnir/logging/traits/MessageTypeTraitTemplate.h \
+        $$PWD/../include/logging/draupnir/logging/traits/settings/MessageNotificationSettingTraitTemplate.h
 
     SOURCES += \
         $$PWD/../src/logging/core/Logger.cpp \

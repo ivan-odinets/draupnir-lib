@@ -1,0 +1,100 @@
+/*! @page value_serializer_customization Customizing value serialization
+ *  @ingroup SettingsRegistry
+ *  @brief Describes when and how @ref Draupnir::Settings::ValueSerializerTemplate should be specialized.
+ *
+ *  @details @ref Draupnir::Settings::ValueSerializerTemplate defines conversion between a C++ setting value and its persistent
+ *           `QVariant` representation: `Value <-> QVariant`
+ *
+ *           The serializer is responsible only for representation of a single value. It does not select backend keys and does not
+ *           interact with a settings backend directly.
+ *
+ *           ## When a specialization is not required
+ *
+ *           Values satisfying @ref Draupnir::Settings::SimplySerializableValue are handled by the default specialization provided
+ *           by `SimpleSerializerTemplate.h`.
+ *
+ *           Such values are stored directly using `QVariant::fromValue()` and deserialized only when the supplied `QVariant` contains
+ *           exactly the expected Qt metatype.
+ *
+ *           ## When to provide a specialization
+ *
+ *           Specialize @ref Draupnir::Settings::ValueSerializerTemplate when a value requires a custom `QVariant` representation or
+ *           custom deserialization logic. Typical examples include:
+ *           - storing a value using another Qt type, such as representing a structured value as `QString`;
+ *           - parsing a compact or human-readable persistent representation;
+ *           - validating serialized data before constructing the resulting value;
+ *           - supporting a type that cannot use the default simply-serializable specialization.
+ *
+ *           For example, the `QSize` specialization stores a size as a string in `<width>x<height>` form rather than storing `QSize`
+ *           directly in `QVariant`.
+ *
+ *           ## Required interface
+ *
+ *           A serializer specialization must provide the following static interface:
+ *
+ *           @code{.cpp}
+ *           template<>
+ *           class ValueSerializerTemplate<MyValue>
+ *           {
+ *               public:
+ *                   [[nodiscard]] static std::expected<MyValue, QString> fromQVariant(const QVariant& value);
+ *                   [[nodiscard]] static QVariant toQVariant(const MyValue& value);
+ *           };
+ *           @endcode
+ *
+ *           `fromQVariant()` returns the deserialized value on success and a human-readable diagnostic string on failure.
+ *
+ *           `toQVariant()` converts the supplied value to the persistent `QVariant` representation used by the serializer.
+ *
+ *           ## Using ValueSerializerBase
+ *
+ *           Custom serializers may inherit from @ref Draupnir::Settings::ValueSerializerBase when deserialization first requires
+ *           extracting an exact Qt metatype from the supplied `QVariant`.
+ *
+ *           @code{.cpp}
+ *           template<>
+ *           class ValueSerializerTemplate<MyValue> : protected ValueSerializerBase
+ *           {
+ *           public:
+ *               [[nodiscard]] static std::expected<MyValue, QString> fromQVariant(const QVariant& value) {
+ *                   const auto maybeString = ValueSerializerBase::fromQVariant<QString>(value);
+ *                   if (!maybeString)
+ *                       return std::unexpected<QString>(maybeString.error());
+ *
+ *                   // Parse and validate maybeString.value().
+ *                   // Return MyValue on success or a diagnostic QString on failure.
+ *               }
+ *
+ *               [[nodiscard]] static QVariant toQVariant(const MyValue& value) {
+ *                   // Convert MyValue to its persistent QVariant representation.
+ *               }
+ *           };
+ *           @endcode
+ *
+ *           @ref Draupnir::Settings::ValueSerializerBase performs exact Qt metatype matching and provides a common diagnostic for
+ *           type mismatches. Qt-provided implicit conversions are intentionally not used by that helper.
+ *
+ *           A custom serializer may perform additional parsing and validation after extracting its underlying serialized representation.
+ *
+ *           ## Full and generic specializations
+ *
+ *           A full specialization is appropriate for a particular value type:
+ *           @code{.cpp}
+ *           template<>
+ *           class ValueSerializerTemplate<MyValue> { ... };
+ *           @endcode
+ *
+ *           A constrained partial specialization may be used when the same serialization strategy applies to a family of types:
+ *
+ *           @code{.cpp}
+ *           template<MySerializationConcept Value>
+ *           class ValueSerializerTemplate<Value> { ... };
+ *           @endcode
+ *
+ *           Constraints of generic specializations should be mutually compatible so that a value type selects an unambiguous serializer.
+ *
+ * @note Changing the persistent representation of an already used serializer may make values written by previous versions
+ *       impossible to deserialize unless backward compatibility or migration is handled separately.
+ *
+ *  @see Draupnir::Settings::ValueSerializerTemplate
+ *  @see Draupnir::Settings::ValueSerializerBase */

@@ -25,7 +25,8 @@
 #ifndef MESSAGECATEGORIESSERIALIZER_H
 #define MESSAGECATEGORIESSERIALIZER_H
 
-#include "draupnir/settings_registry/serialization/ValueSerializerTemplate.h"
+#include "draupnir/qt_settings_registry/serialization/ValueSerializerBase.h"
+#include "draupnir/qt_settings_registry/serialization/ValueSerializerTemplate.h"
 
 #include "draupnir/logging/messages/categories/serialization/MessageCategoriesSerializerInterface.h"
 
@@ -45,7 +46,7 @@ namespace Draupnir::Settings
  * @todo Question: Determine how to handle "all" token and corresponding mask. */
 
 template<>
-class ValueSerializerTemplate<Draupnir::Logging::MessageCategories>
+class ValueSerializerTemplate<Draupnir::Logging::MessageCategories> : public ValueSerializerBase
 {
 public:
     /*! @brief Owning pointer to the registered serializer implementation. */
@@ -78,7 +79,7 @@ public:
      *  @param value Message category mask to serialize.
      *  @return `QVariant` containing its textual configuration representation.
      * @pre A serializer implementation has been registered. */
-    [[nodiscard]] static QVariant toQVariant(const Draupnir::Logging::MessageCategories& value) {
+    [[nodiscard]] static QVariant toVariant(const Draupnir::Logging::MessageCategories& value) {
         Q_ASSERT(p_implementation);
         return p_implementation->toConfigString(value);
     }
@@ -89,13 +90,13 @@ public:
      *  @return Deserialized message category mask, or `std::nullopt` if `value` cannot be converted to `QString` or its contents cannot
      *          be deserialized by the registered implementation.
      * @pre A serializer implementation has been registered. */
-    [[nodiscard]] static std::optional<Draupnir::Logging::MessageCategories> fromQVariant(const QVariant& value) {
+    [[nodiscard]] static std::expected<Draupnir::Logging::MessageCategories, QString> fromQVariant(const QVariant& value) {
         Q_ASSERT(p_implementation);
-        if (!value.canConvert<QString>())
-            return std::nullopt;
+        const auto maybeString = ValueSerializerBase::extractString(value, QString());
+        if (!maybeString.has_value())
+            return std::unexpected<QString>(maybeString.error());
 
-        const QString valueString = value.toString();
-        return p_implementation->fromConfigString(valueString);
+        return p_implementation->fromConfigString(maybeString.value());
     }
 private:
     static inline ImplementationPtr p_implementation = nullptr;

@@ -26,7 +26,7 @@
 #define DISPLAYEDMESSAGECATEGORIESSETTINGTRAIT_H
 
 #include "draupnir/logging/messages/categories/MessageCategories.h"
-#include "draupnir/settings_registry/concepts/SettingTraitConcept.h"
+#include "draupnir/qt_settings_registry/concepts/SettingTraitConcept.h"
 
 namespace Draupnir::Logging::Settings
 {
@@ -51,7 +51,9 @@ struct DisplayedMessageCategoriesSettingTrait
 
     /*! @brief Returns the persistent configuration key.
      *  @return Configuration key used to store the displayed category mask. */
-    [[nodiscard]] static QString key() { return QString{"log_widget/message_categories_shown"}; }
+    [[nodiscard]] static constexpr std::string_view settingKeyView() {
+        return std::string_view("log_widget/message_categories_shown");
+    }
 
     /*! @brief Returns the default displayed category mask.
      *  @return Mask representing all message categories. */

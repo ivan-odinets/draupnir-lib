@@ -25,7 +25,7 @@
 #ifndef REMEMBERWINDOWSIZETEMPLATE_H
 #define REMEMBERWINDOWSIZETEMPLATE_H
 
-#include "draupnir/settings_registry/core/SettingsBundleTemplate.h"
+#include "draupnir/qt_settings_registry/core/SettingsBundleTemplate.h"
 #include "draupnir/ui_bricks/features/FeatureWithSettingsBaseTemplate.h"
 
 namespace Draupnir::Ui::Features

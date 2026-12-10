@@ -48,7 +48,7 @@ public:
 
     /*! @brief Returns the configuration key for this setting.
      *  @return Configuration token provided by `MessageTypeTrait`. */
-    [[nodiscard]] static QString key() { return MessageTypeTrait::configString(); }
+    [[nodiscard]] static constexpr std::string_view settingKeyView() { return MessageTypeTrait::settingKeyView(); }
 
     /*! @brief Returns the default notification type mask.
      *  @return Empty notification mask representing disabled notifications.

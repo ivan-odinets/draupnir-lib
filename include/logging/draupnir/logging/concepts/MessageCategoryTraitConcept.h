@@ -41,7 +41,7 @@ namespace Draupnir::Logging
  *           A valid trait must provide:
  *           - `static MessageCategory value()` - should return id of the message caregory represented by this trait.
  *           - `static QString displayName()` - human-readable name for UI.
- *           - `static QString configString()` - stable string key used in config files.
+ *           - `static std::string_view configString()` - stable string key used in config files.
  * @todo Cleanup: Extract concept and standartise contract for the configString() / value() methods. */
 
 template<class Candidate>
@@ -51,7 +51,7 @@ concept MessageCategoryTraitConcept = requires {
     requires Draupnir::Ui::UiEntry::HasDisplayNameMethod<Candidate>;
     { Candidate::displayName() } -> std::same_as<QString>;
 
-    { Candidate::configString() } -> std::same_as<QLatin1String>;
+    { Candidate::configString() } -> std::same_as<std::string_view>;
 };
 
 }; // namespace Draupnir::Logging

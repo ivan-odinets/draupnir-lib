@@ -46,7 +46,7 @@ public:
 
         // Start threads
         for (unsigned int i = 0; i < threadCount; i++) {
-            auto future = QtConcurrent::run([&callable,callCount](){
+            auto future = QtConcurrent::run([callable,callCount](){
                 for (unsigned int j = 0; j < callCount; j++)
                     std::invoke(callable);
             });
@@ -56,9 +56,32 @@ public:
         return result;
     }
 
+    template<class FuturesList>
+    static void waitForFinishedWithEventLoop(FuturesList& futureList) {
+        bool allFinished = false;
+
+        while (!allFinished) {
+            QCoreApplication::processEvents();
+            allFinished = true;
+            for (const auto& future : futureList) {
+                if (!future.isFinished()) {
+                    allFinished = false;
+                    break;
+                }
+            }
+
+            if (!allFinished)
+                QThread::msleep(1);
+        }
+
+        for (auto& future : futureList)
+            future.waitForFinished();
+        QCoreApplication::processEvents();
+    }
+
     /*! @brief Executes a callable concurrently from multiple worker threads.
      *  @param threadCount Number of worker threads to start.
-     *  @param callsPerThread Number of callable invocations performed by each thread.
+     *  @param callCount Number of callable invocations performed by each thread.
      *  @param callable Callable object invoked by every worker thread.
      *  @details The function blocks until all worker threads have finished. */
     template<std::invocable F>
@@ -68,6 +91,22 @@ public:
         // Wait for threads to be finished
         for (auto& future : futureList)
             future.waitForFinished();
+    }
+
+    /*! @brief Executes a callable concurrently while processing Qt events in the calling thread.
+     *  @param threadCount Number of worker tasks to schedule.
+     *  @param callCount Number of callable invocations performed by each task.
+     *  @param callable Callable object copied into and invoked by each worker task.
+     *  @details Blocks until all scheduled tasks have finished while periodically processing Qt events in the calling thread.
+     *
+     *           The number of simultaneously executing tasks depends on the available capacity of the Qt thread pool.
+     *
+     *  @note Requires a QCoreApplication instance and an event dispatcher in the calling thread for event processing.
+     *  @warning Processing events may result in reentrant execution of code in the calling thread. */
+    template<std::invocable F>
+    static void performSpamCallsWithEventProcessing(const unsigned int threadCount, const unsigned int callCount, const F& callable) {
+        QList<QFuture<void>> futureList = startSpamCalls(threadCount, callCount, callable);
+        waitForFinishedWithEventLoop(futureList);
     }
 };
 

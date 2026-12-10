@@ -5,7 +5,7 @@
 #include "draupnir/logging/ui/menus/factories/NotificationChannelSelectorMenuFactory.h"
 #include "draupnir/logging/ui/menus/components/AbstractNotificationTypesSelectorMenu.h"
 #include "draupnir/logging/traits/settings/MessageNotificationSettingTraitTemplate.h"
-#include "draupnir/settings_registry/core/SettingsBundleTemplate.h"
+#include "draupnir/qt_settings_registry/core/SettingsBundleTemplate.h"
 #include "draupnir/ui_bricks/menus/entries/MenuEntryBaseTemplate.h"
 
 namespace Draupnir::Logging

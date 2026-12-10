@@ -27,7 +27,7 @@
 
 #include <QObject>
 
-#include "draupnir/settings_registry/concepts/SettingTraitConcept.h"
+#include "draupnir/qt_settings_registry/concepts/SettingTraitConcept.h"
 
 /*! @class BoolSettingTrait draupnir-test/traits/settings/BoolSettingTrait.h
  *  @ingroup TestHelpers
@@ -37,7 +37,7 @@ class BoolSettingTrait
 {
 public:
     using Value = bool;
-    static QString key() { return "RandomKey"; }
+    static constexpr std::string_view settingKeyView() { return "RandomKey"; }
     static constexpr bool defaultValue() { return true; }
     static QString menuDisplayName() { return QObject::tr("Some Random Entry"); }
 };
@@ -53,7 +53,7 @@ class OtherBoolSettingTrait
 {
 public:
     using Value = bool;
-    static QString key() { return "OtherRandomKey"; }
+    static constexpr std::string_view settingKeyView() { return "OtherRandomKey"; }
     static constexpr bool defaultValue() { return false; }
     static QString menuDisplayName() { return QObject::tr("Other Entry"); }
 };
@@ -61,6 +61,6 @@ public:
 static_assert(Draupnir::Settings::SettingTraitConcept<OtherBoolSettingTrait>);
 static_assert(Draupnir::Settings::SettingTrait::HasMenuDisplayName<OtherBoolSettingTrait>);
 
-#include "draupnir/settings_registry/serialization/values/SimpleSerializerTemplate.h" // IWYU pragma: keep
+#include "draupnir/qt_settings_registry/serialization/values/BoolSerializer.h"
 
 #endif // BOOLSETTINGTRAITS_H

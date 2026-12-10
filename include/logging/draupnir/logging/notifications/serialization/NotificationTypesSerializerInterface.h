@@ -25,9 +25,11 @@
 #ifndef NOTIFICATIONTYPESSERIALIZERINTERFACE_H
 #define NOTIFICATIONTYPESSERIALIZERINTERFACE_H
 
-#include "draupnir/logging/notifications/NotificationTypes.h"
+#include <expected>
 
 #include <QString>
+
+#include "draupnir/logging/notifications/NotificationTypes.h"
 
 namespace Draupnir::Logging
 {
@@ -48,7 +50,7 @@ public:
     /*! @brief Parses notification types from a configuration string.
      *  @param string Configuration string to parse.
      *  @return Parsed notification type mask, or `std::nullopt` if `string` is invalid or unsupported. */
-    [[nodiscard]] virtual std::optional<Draupnir::Logging::NotificationTypes> fromConfigString(const QString& string) const = 0;
+    [[nodiscard]] virtual std::expected<NotificationTypes, QString> fromConfigString(const QString& string) const = 0;
 
     /*! @brief Converts notification types to a configuration string.
      *  @param types Notification type mask to serialize.

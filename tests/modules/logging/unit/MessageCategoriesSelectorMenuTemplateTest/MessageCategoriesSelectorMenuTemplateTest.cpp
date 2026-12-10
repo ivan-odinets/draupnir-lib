@@ -29,8 +29,6 @@
 
 #include <QtTest>
 
-#include "draupnir-test/helpers/probes/ValueReceiverProbeTemplate.h"
-
 using namespace Draupnir::Logging;
 
 /*! @class MessageCategoriesSelectorMenuTemplateTest tests/modules/logging/unit/MessageCategoriesSelectorMenuTemplateTest.cpp
@@ -55,9 +53,9 @@ private slots:
 
     void test_initial_state() {
         QCOMPARE(menu->getUiElement<DefaultMessageCategoryTrait>()->text(),
-                 DefaultMessageCategoryTrait::displayName());
+            DefaultMessageCategoryTrait::displayName());
         QCOMPARE(menu->getUiElement<NetworkMessageCategoryTrait>()->text(),
-                 NetworkMessageCategoryTrait::displayName());
+            NetworkMessageCategoryTrait::displayName());
     }
 
     void test_ui_triggering() {

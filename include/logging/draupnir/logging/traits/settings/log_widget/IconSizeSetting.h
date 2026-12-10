@@ -28,7 +28,7 @@
 #include <QSize>
 #include <QString>
 
-#include "draupnir/settings_registry/concepts/SettingTraitConcept.h"
+#include "draupnir/qt_settings_registry/concepts/SettingTraitConcept.h"
 
 namespace Draupnir::Logging::Settings
 {
@@ -47,7 +47,9 @@ struct IconSizeSettingTrait
     using Value = QSize;
 
     /*! @brief Return the persistent key as a `QString`. */
-    [[nodiscard]] static QString key() { return QString{"log_widget/message_icon_size"}; }
+    [[nodiscard]] static constexpr std::string_view settingKeyView() {
+        return std::string_view("log_widget/message_icon_size");
+    }
 
     /*! @brief Return the default value. */
     [[nodiscard]] static QSize defaultValue() { return QSize{64,64}; }
@@ -59,6 +61,6 @@ static_assert(Draupnir::Settings::SettingTraitConcept<IconSizeSettingTrait>);
 
 } // namespace Draupnir::Logging::Settings
 
-#include "draupnir/settings_registry/serialization/values/QSizeSerializer.h" // IWYU pragma: keep
+#include "draupnir/qt_settings_registry/serialization/values/SizeSerializerTemplate.h" // IWYU pragma: keep
 
 #endif // ICONSIZESETTING_H

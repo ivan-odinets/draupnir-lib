@@ -26,8 +26,9 @@
 #define SIZESETTINGTRAITS_H
 
 #include <QSize>
+#include <QSizeF>
 
-#include "draupnir/settings_registry/concepts/SettingTraitConcept.h"
+#include "draupnir/qt_settings_registry/concepts/SettingTraitConcept.h"
 
 /*! @class SizeSettingTrait draupnir-test/traits/settings/SizeSettingsTraits.h
  *  @ingroup TestHelpers
@@ -37,12 +38,23 @@ class SizeSettingTrait
 {
 public:
     using Value = QSize;
-    static QString key() { return "randomSize"; }
-    static constexpr QSize defaultValue() { return QSize{42,42}; }
+    static constexpr std::string_view settingKeyView() { return "randomSize"; }
+    static constexpr QSize defaultValue() { return QSize(42,42); }
 };
 
 static_assert(Draupnir::Settings::SettingTraitConcept<SizeSettingTrait>);
 
-#include "draupnir/settings_registry/serialization/values/QSizeSerializer.h" // IWYU pragma: keep
+class RoundedFloatingSizeTrait
+{
+public:
+    using Value = QSizeF;
+    static constexpr std::string_view settingKeyView() { return "RandomRoundedFloatingSize"; }
+    static constexpr QSizeF defaultValue() { return QSizeF(42.42,42.42); }
+    static constexpr int significantDigits() { return 4; }
+};
+
+static_assert(Draupnir::Settings::SettingTrait::HasSignificantDigits<RoundedFloatingSizeTrait>);
+
+#include "draupnir/qt_settings_registry/serialization/values/SizeSerializerTemplate.h" // IWYU pragma: keep
 
 #endif // SIZESETTINGTRAITS_H

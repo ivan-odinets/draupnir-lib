@@ -45,7 +45,6 @@ template<template<typename> typename Predicate, typename... Ts>
 struct is_any_satisfying :
     std::bool_constant<(Predicate<Ts>::value || ...)> {};
 
-
 /*! @var is_any_satisfying_v
  *  @ingroup Utils
  *  @brief Convenience variable template for @ref draupnir::utils::is_any_satisfying.

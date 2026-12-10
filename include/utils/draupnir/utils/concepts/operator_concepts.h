@@ -126,6 +126,22 @@ concept three_way_comparable =
     weak_three_way_comparable<First,Second> ||
     partial_three_way_comparable<First, Second>;
 
+/*! @concept less_than_comparable draupnir/utils/concepts/operator_concepts.h
+ *  @ingroup Utils
+ *  @brief Concept satisfied when two types support less-than comparison in both directions.
+ *  @tparam First First compared type.
+ *  @tparam Second Second compared type.
+ *
+ *  @details Satisfied when the expressions `first < second` and `second < first` are both well-formed for
+ *           `const First& first` and `const Second& second`, and each result type is exactly `bool`. */
+
+template<class First, class Second>
+concept less_than_comparable =
+    requires(const First& first, const Second& second) {
+        { first < second } -> std::same_as<bool>;
+        { second < first } -> std::same_as<bool>;
+    };
+
 /*! @concept bitwise_and_assignable draupnir/utils/concepts/operator_concepts.h
  *  @ingroup Utils
  *  @brief Concept satisfied when a value of `Second` can be bitwise-AND assigned to a value of `First`.

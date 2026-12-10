@@ -28,9 +28,9 @@
 class QEvent;
 class QCloseEvent;
 
-#include "draupnir/settings_registry/concepts/SettingsAvailabilityConcepts.h"
-#include "draupnir/settings_registry/concepts/SettingsSourceConcepts.h"
-#include "draupnir/settings_registry/utils/SettingsTraitsConcatenator.h"
+#include "draupnir/qt_settings_registry/concepts/SettingsAvailabilityConcepts.h"
+#include "draupnir/qt_settings_registry/core/SettingsSourceTemplate.h"
+#include "draupnir/qt_settings_registry/utils/SettingsTraitsConcatenator.h"
 #include "draupnir/ui_bricks/concepts/WindowFeatureHookConcepts.h"
 #include "draupnir/ui_bricks/features/windows/MinimizableOnCloseTemplate.h"
 #include "draupnir/ui_bricks/features/windows/MinimizableToTrayBaseTemplate.h"

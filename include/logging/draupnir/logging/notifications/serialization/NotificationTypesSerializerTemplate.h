@@ -27,7 +27,7 @@
 
 #include "draupnir/logging/concepts/NotificationChannelConcept.h"
 #include "draupnir/logging/notifications/serialization/NotificationTypesSerializerInterface.h"
-#include "draupnir/settings_registry/serialization/values/flags/FlagsMaskConfigSerializerTemplate.h"
+#include "draupnir/qt_settings_registry/utils/FlagsConfigStringSerializerTemplate.h"
 
 namespace Draupnir::Logging
 {
@@ -49,32 +49,26 @@ public:
     /*! @brief Destroys the notification types serializer. */
     ~NotificationTypesSerializerTemplate() final = default;
 
-    /*! @brief Serializer used for individual notification type values. */
-    using SingleNotificationSerializer = Draupnir::Settings::FlagConfigSerializerTemplate<
-        NotificationType,
-        Traits...
-    >;
-
     /*! @brief Serializer used for complete notification type masks. */
-    using Serializer = Draupnir::Settings::FlagsMaskConfigSerializerTemplate<
+    using ConfigSerializer = Draupnir::Settings::FlagsConfigStringSerializerTemplate<
         NotificationTypes,
-        SingleNotificationSerializer,
-        Draupnir::Settings::NoneFlagsMaskTemplate<NotificationTypes>
+        Draupnir::Settings::ValueTokenEntryTemplate<[]() { return Traits::value(); }, []() { return Traits::configString(); }>...,
+        Draupnir::Settings::FlagsMaskTokenEntryTemplate<NotificationTypes::None, "none">
     >;
 
     /*! @brief Parses notification types from a configuration string.
      *  @param string Configuration string to parse.
      *  @return Parsed notification type mask, or `std::nullopt` if `string` is invalid or contains unsupported notification
      *          type tokens. */
-    [[nodiscard]] std::optional<NotificationTypes> fromConfigString(const QString& string) const final {
-        return Serializer::fromConfigString(string);
+    [[nodiscard]] std::expected<NotificationTypes, QString> fromConfigString(const QString& string) const final {
+        return ConfigSerializer::fromConfigString(string);
     }
 
     /*! @brief Converts a notification type mask to a configuration string.
      *  @param mask Notification type mask to serialize.
      *  @return Configuration string representing `mask`. */
     [[nodiscard]] QString toConfigString(NotificationTypes mask) const final {
-        return Serializer::toConfigString(mask);
+        return ConfigSerializer::toConfigString(mask);
     }
 };
 

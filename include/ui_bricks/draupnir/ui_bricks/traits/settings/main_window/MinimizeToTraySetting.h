@@ -27,13 +27,13 @@
 
 #include <QObject>
 
-#include "draupnir/settings_registry/concepts/SettingTraitConcept.h"
+#include "draupnir/qt_settings_registry/concepts/SettingTraitConcept.h"
 
 namespace Draupnir::Ui::Settings::MainWindow
 {
 
-/*! @struct MinimizeToTraySetting draupnir/settings_registry/traits/settings/main_window/MinimizeToTraySetting.h
- *  @ingroup SettingsRegistry
+/*! @struct MinimizeToTraySetting draupnir/qt_settings_registry/traits/settings/main_window/MinimizeToTraySetting.h
+ *  @ingroup QtSettingsRegistry
  *  @brief Concrete setting trait describing the "Minimize to Tray" option for the application main window.
  *
  *  @details This struct provides MinimizeToTraySetting trait with:
@@ -49,7 +49,7 @@ struct MinimizeToTraySetting
     using Value = bool;
 
     /*! @brief Return the persistent storage key ("main_window/minimize_to_tray"). */
-    static QString key() { return "main_window/minimize_to_tray"; }
+    static constexpr std::string_view settingKeyView() { return "main_window/minimize_to_tray"; }
 
     /*! @brief Return the default value - false. */
     static bool defaultValue() { return false; }
@@ -61,6 +61,6 @@ static_assert(Draupnir::Settings::SettingTrait::HasMenuDisplayName<MinimizeToTra
 
 } // namespace Draupnir::Ui::Settings::MainWindow
 
-#include "draupnir/settings_registry/serialization/values/SimpleSerializerTemplate.h" // IWYU pragma: keep
+#include "draupnir/qt_settings_registry/serialization/values/BoolSerializer.h" // IWYU pragma: keep
 
 #endif // MINIMIZETOTRAYSETTING_H

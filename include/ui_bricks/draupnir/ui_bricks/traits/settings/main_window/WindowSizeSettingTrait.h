@@ -31,8 +31,8 @@
 namespace Draupnir::Ui::Settings::MainWindow
 {
 
-/*! @struct WindowSizeSettingTrait draupnir/settings_registry/traits/settings/main_window/WindowSizeSettingTrait.h
- *  @ingroup SettingsRegistry
+/*! @struct WindowSizeSettingTrait draupnir/qt_settings_registry/traits/settings/main_window/WindowSizeSettingTrait.h
+ *  @ingroup QtSettingsRegistry
  *  @brief Setting trait describing the main application window size.
  *
  *  @details This trait defines a setting that stores and retrieves the window size (width and height) as a `QSize`.
@@ -50,7 +50,7 @@ struct WindowSizeSettingTrait
     using Value = QSize;
 
     /*! @brief Return the persistent storage key ("main_window/window_size"). */
-    static QString key() { return "main_window/window_size"; }
+    static constexpr std::string_view settingKeyView() { return "main_window/window_size"; }
 
     /*! @brief Return the default value (empty QSize). */
     static QSize defaultValue() { return QSize{640,480}; }
@@ -58,6 +58,6 @@ struct WindowSizeSettingTrait
 
 } // namespace Draupnir::Ui::Settings::MainWindow
 
-#include "draupnir/settings_registry/serialization/values/QSizeSerializer.h" // IWYU pragma: keep
+#include "draupnir/qt_settings_registry/serialization/values/SizeSerializerTemplate.h" // IWYU pragma: keep
 
 #endif // WINDOWSIZESETTINGTRAIT_H

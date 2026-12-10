@@ -25,6 +25,8 @@
 #ifndef MESSAGECATEGORIESSERIALIZERINTERFACE_H
 #define MESSAGECATEGORIESSERIALIZERINTERFACE_H
 
+#include <expected>
+
 #include "draupnir/logging/messages/categories/MessageCategories.h"
 
 namespace Draupnir::Logging
@@ -49,7 +51,7 @@ public:
     /*! @brief Deserializes a message category mask from a configuration string.
      *  @param configString Configuration string to deserialize.
      *  @return Deserialized message category mask, or `std::nullopt` if the string is invalid or contains unsupported category tokens. */
-    [[nodiscard]] virtual std::optional<Draupnir::Logging::MessageCategories> fromConfigString(const QString& configString) const = 0;
+    [[nodiscard]] virtual std::expected<Draupnir::Logging::MessageCategories, QString> fromConfigString(const QString& configString) const = 0;
 
     /*! @brief Serializes a message category mask to its configuration string.
      *  @param mask Message category mask to serialize.

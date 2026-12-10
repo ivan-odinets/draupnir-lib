@@ -25,10 +25,10 @@
 #ifndef SETTINGSSOURCEMOCKTEMPLATE_H
 #define SETTINGSSOURCEMOCKTEMPLATE_H
 
-#include "draupnir/settings_registry/concepts/SettingTraitConcept.h"
-#include "draupnir/settings_registry/core/SettingsSourceTemplate.h"
-#include "draupnir/settings_registry/core/SettingStorageTemplate.h"
-#include "draupnir/settings_registry/serialization/SettingTraitSerializerTemplate.h"
+#include "draupnir/qt_settings_registry/concepts/SettingTraitConcept.h"
+#include "draupnir/qt_settings_registry/core/SettingsSourceTemplate.h"
+#include "draupnir/qt_settings_registry/core/SettingStorageTemplate.h"
+#include "draupnir/qt_settings_registry/serialization/SettingTraitSerializerTemplate.h"
 
 #include "draupnir-test/mocks/SettingsBackendMockTemplate.h"
 
@@ -87,9 +87,7 @@ private:
     template<Draupnir::Settings::SettingTraitConcept Trait>
     void _resetImpl() {
         std::get<SettingStorageTemplate<Trait>>(m_settings).set(Trait::defaultValue());
-        Draupnir::Settings::SettingTraitSerializerTemplate<
-            typename _Base::Backend, Trait
-        >::set(this->backend(), Trait::defaultValue());
+        Draupnir::Settings::SettingTraitSerializerTemplate<Trait>::set(this->backend(), Trait::defaultValue());
     }
 };
 

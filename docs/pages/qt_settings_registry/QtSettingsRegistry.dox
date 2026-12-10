@@ -1,0 +1,221 @@
+/*! @defgroup QtSettingsRegistry
+ *  @brief Compile-time typed infrastructure for declaring, storing, accessing, and persistently serializing application settings.
+ *
+ *  @details Classes and concepts from this module are located primarily in the @ref Draupnir::Settings namespace.
+ *
+ *           QtSettingsRegistry separates a setting into several independent responsibilities:
+ *           - a setting trait describes the setting type, persistent key or keys, default value, and optional value constraints;
+ *           - @ref Draupnir::Settings::SettingStorageTemplate stores the current in-memory value;
+ *           - @ref Draupnir::Settings::SettingsSourceTemplate provides the common typed settings-access interface;
+ *           - @ref Draupnir::Settings::SettingsRegistryTemplate owns the setting storages and the configured persistence backend;
+ *           - @ref Draupnir::Settings::SettingsBundleTemplate provides a lightweight non-owning view over a subset of settings;
+ *           - value serializers convert individual C++ values to and from `QVariant`;
+ *           - setting-trait serializers define how a logical setting is mapped to persistent backend entries.
+ *
+ *           The module is designed around compile-time setting declarations. Trait membership, bundle compatibility, persistent-key
+ *           collisions, supported persistence layouts, and several setting constraints are validated during compilation where possible.
+ *
+ *           ## Stable public entry point
+ *
+ *           The public umbrella header of the module is:
+ *
+ *           @code{.cpp}
+ *           #include "draupnir/DQtSettingsRegistry.h"
+ *           @endcode
+ *
+ *           External users should prefer this header over individual `draupnir/qt_settings_registry/...` headers unless a leaf header
+ *           is explicitly documented as a stable public entry point.
+ *
+ *           ## Setting traits
+ *
+ *           Every setting is described by a type satisfying @ref Draupnir::Settings::SettingTraitConcept.
+ *
+ *           A setting trait provides:
+ *           - `using Value` - the represented C++ value type;
+ *           - `defaultValue()` - the initial value used when no valid persistent value is available;
+ *           - exactly one persistent-key interface:
+ *             - `settingKeyView()` for settings represented by one backend key;
+ *             - `settingKeyViewsArray()` for settings represented by multiple backend keys.
+ *
+ *           Persistent-key interfaces are compile-time interfaces and expose keys as `std::string_view`.
+ *
+ *           Numeric and integer-like settings may additionally provide `minimalValue()` and `maximalValue()`. Declared limits
+ *           are validated at compile time by the QtSettingsRegistry infrastructure and may also participate in runtime value validation.
+ *
+ *           Simple single-key traits may be declared using @ref Draupnir::Settings::SettingTraitTemplate. Specialized helper
+ *           templates such as @ref Draupnir::Settings::SizeSettingTraitTemplate are provided for selected common value types.
+ *
+ *           Example:
+ *           @code{.cpp}
+ *           struct CacheDirectorySetting
+ *           {
+ *               using Value = QString;
+ *
+ *               [[nodiscard]] static constexpr std::string_view settingKeyView() {
+ *                   return "cache/directory";
+ *               }
+ *
+ *               [[nodiscard]] static QString defaultValue() {
+ *                   return {};
+ *               }
+ *           };
+ *           @endcode
+ *
+ *           ## Settings sources, registries, and bundles
+ *
+ *           @ref Draupnir::Settings::SettingsSourceTemplate is the common CRTP base for objects exposing typed settings access.
+ *           It provides:
+ *           - compile-time trait membership queries;
+ *           - typed @c get and @c set operations;
+ *           - persistent backend interaction;
+ *           - change subscriptions when notifications are enabled;
+ *           - creation of @ref Draupnir::Settings::SettingsBundleTemplate views over subsets of settings.
+ *
+ *           @ref Draupnir::Settings::SettingsRegistryTemplate owns one
+ *           @ref Draupnir::Settings::SettingStorageTemplate for every declared trait. The registry is initialized during construction:
+ *           its backend is created or supplied, and persistent setting values are loaded before construction completes.
+ *
+ *           @ref Draupnir::Settings::SettingsBundleTemplate is a non-owning settings source. A populated bundle references both
+ *           the backend and the setting storages owned by another settings source. Their lifetimes must therefore exceed all
+ *           operations performed through the bundle.
+ *
+ *           Example:
+ *           @code{.cpp}
+ *           using AppSettingsRegistry = Draupnir::Settings::SettingsRegistryTemplate<
+ *               CacheDirectorySetting,
+ *               WindowSizeSetting,
+ *               MinimizeToTraySetting
+ *           >;
+ *
+ *           AppSettingsRegistry registry;
+ *
+ *           const auto cacheDirectory =
+ *               registry.get<CacheDirectorySetting>();
+ *
+ *           registry.set<WindowSizeSetting>(QSize{800, 600});
+ *
+ *           auto bundle =
+ *               registry.getSettingsBundle<
+ *                   CacheDirectorySetting,
+ *                   WindowSizeSetting
+ *               >();
+ *           @endcode
+ *
+ *           ## Persistent backends
+ *
+ *           The backend is selected at compile time. Exactly one backend configuration should be active for a QtSettingsRegistry build:
+ *
+ *           - `DRAUPNIR_QT_SETTINGS_REGISTRY_QSETTINGS_BACKEND`
+ *             uses `QSettings` directly;
+ *           - `DRAUPNIR_QT_SETTINGS_REGISTRY_APPSETTINGS_BACKEND`
+ *             uses @ref Draupnir::Settings::AppSettings, which wraps `QSettings` and additionally supports write-preservation mode;
+ *           - `DRAUPNIR_QT_SETTINGS_REGISTRY_CUSTOM_BACKEND`
+ *             uses @ref Draupnir::Settings::AbstractSettingsBackend as the custom backend interface.
+ *
+ *           Registries using the QSettings or AppSettings backend create their backend internally.
+ *
+ *           A registry using the custom backend receives an @ref Draupnir::Settings::AbstractSettingsBackend pointer in its constructor
+ *           and takes ownership of that backend.
+ *
+ *           Backend implementations expose the key-value operations described by
+ *           @ref Draupnir::Settings::SettingsBackendConcept.
+ *
+ *           ## Serialization
+ *
+ *           Persistence is divided into two layers.
+ *
+ *           @ref Draupnir::Settings::ValueSerializerTemplate defines representation of one C++ value inside `QVariant`:
+ *
+ *           @code
+ *           Value <-> QVariant
+ *           @endcode
+ *
+ *           Values satisfying @ref Draupnir::Settings::SimplySerializableValue use the default direct serializer. Custom value
+ *           representations may be implemented by specializing @ref Draupnir::Settings::ValueSerializerTemplate.
+ *
+ *           @ref Draupnir::Settings::SettingTraitSerializerTemplate defines persistence of an entire logical setting:
+ *
+ *           @code
+ *           SettingTrait::Value <-> backend key/value entries
+ *           @endcode
+ *
+ *           Primitive setting traits use the provided one-key specialization. Complex persistence layouts may specialize
+ *           @ref Draupnir::Settings::SettingTraitSerializerTemplate.
+ *
+ *           Types may additionally expose a nested `ConfigSerializer` satisfying
+ *           @ref Draupnir::Settings::SerializerFor when they provide a stable textual configuration representation:
+ *
+ *           @code{.cpp}
+ *           using ConfigSerializer = MyConfigSerializer;
+ *           @endcode
+ *
+ *           See @ref value_serializer_customization and @ref setting_trait_serializer_customization for customization details.
+ *
+ *           ## Config-string utilities
+ *
+ *           @ref Draupnir::Settings::ConfigStringEntryTemplate and
+ *           @ref Draupnir::Settings::ConfigStringMappingTemplate provide compile-time validated mappings between typed values
+ *           and stable configuration strings.
+ *
+ *           @ref Draupnir::Settings::FlagsConfigStringSerializerTemplate provides stable symbolic serialization for flags values,
+ *           including individual flag tokens and named preset masks.
+ *
+ *           These utilities are intended for defining persistent textual representations independently from UI presentation strings.
+ *
+ *           ## Settings declarations and integration
+ *
+ *           Components integrating with QtSettingsRegistry may declare their settings requirements through either:
+ *           - a nested `SettingTrait` alias for a single setting;
+ *           - a nested `SettingsBundle` alias for a set of settings.
+ *
+ *           @ref Draupnir::Settings::Availability contains concepts for inspecting such declarations, detecting malformed or
+ *           ambiguous declarations, and checking compatibility with settings-loading interfaces.
+ *
+ *           @ref Draupnir::Settings::SettingsTraitsConcatenator can normalize settings metadata exposed by heterogeneous component
+ *           types and merge it into a single @ref Draupnir::Settings::SettingsRegistryTemplate or
+ *           @ref Draupnir::Settings::SettingsBundleTemplate.
+ *
+ *           ## Optional compile-time configuration
+ *
+ *           `DRAUPNIR_QT_SETTINGS_REGISTRY_SINGLETHREAD` disables internal synchronization intended for concurrent settings access.
+ *
+ *           `DRAUPNIR_QT_SETTINGS_REGISTRY_DISABLE_NOTIFICATIONS_ON_SETTING_UPDATES` removes setting-change notification support and
+ *           the corresponding QObject-based storage interface.
+ *
+ *           These options affect the generated API and runtime behavior and should therefore be configured consistently for all
+ *           translation units using the module.
+ *
+ *           ## Design rules
+ *
+ *           The QtSettingsRegistry module follows several intended architectural rules:
+ *           - setting traits describe settings but do not own runtime state;
+ *           - setting storages own in-memory values but do not implement persistence;
+ *           - settings sources provide typed access but do not define storage ownership;
+ *           - registries own storages and their backend;
+ *           - bundles own neither storages nor backend objects;
+ *           - value serialization and backend persistence are separate customization layers;
+ *           - persistent setting keys and stable configuration representations are distinct from UI-facing names and descriptions;
+ *           - compile-time-invalid settings declarations should fail as early as practical;
+ *           - external modules should integrate through the documented trait, bundle, source, and serialization contracts rather
+ *             than depending on internal storage representation.
+ *
+ * @todo Documentation: Extend usage examples for custom backends, custom value serializers, and complex setting-trait serializers. */
+
+/*! @namespace Draupnir::Settings
+ *  @ingroup QtSettingsRegistry
+ *  @brief Namespace containing the primary APIs of the QtSettingsRegistry module. */
+
+/*! @namespace Draupnir::Settings::Availability
+ *  @ingroup QtSettingsRegistry
+ *  @brief Contains concepts for inspecting component settings declarations and settings-loading capabilities. */
+
+/*! @namespace Draupnir::Settings::SettingTrait
+ *  @ingroup QtSettingsRegistry
+ *  @brief Contains concepts and compile-time validation helpers describing setting-trait interfaces. */
+
+/*! @namespace Draupnir::Settings::SettingsBackend
+ *  @ingroup QtSettingsRegistry
+ *  @brief Contains concepts describing optional settings-backend capabilities. */
+
+/*! @defgroup QtSettingsRegistryTests
+ *  @brief Tests for the QtSettingsRegistry module. */

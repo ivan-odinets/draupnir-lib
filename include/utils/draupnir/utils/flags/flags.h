@@ -135,6 +135,9 @@ public:
     /*! @brief Type to be used as single flag representation. */
     using flag_type = Type;
 
+    /*! @brief Contains `true` when at least one supported flag is provided to this @ref flags instantiation. */
+    static constexpr bool has_supported_flags_v = sizeof...(SupportedFlags) > 0;
+
     /*! @brief Checks whether a value is present in the compile-time set of supported flags.
      *  @tparam Other Type of the flag value to inspect.
      *  @param flag Flag value to search for.
@@ -142,16 +145,61 @@ public:
      *  @details This function is available only when at least one supported flag is specified and `Other` is compatible with the
      *           mask type. */
     template<typename Other>
-        requires(is_other_fitting_v<Other> && (sizeof...(SupportedFlags) > 0))
+        requires(is_other_fitting_v<Other> && has_supported_flags_v)
     static constexpr bool is_flag_known(Other flag) {
         return ((flag == SupportedFlags) || ...);
+    }
+
+    /*! @brief Checks whether a mask contains only compile-time supported flag bits.
+     *  @tparam Other Type of the mask value to inspect.
+     *  @param other Mask value to validate.
+     *  @return `true` if every bit set in `other` is present in the combined mask formed by
+     *          `SupportedFlags...`; `false` if `other` contains at least one unsupported bit.
+     *  @details All values from `SupportedFlags...` are combined into a single supported-bits mask. The supplied value is then
+     *           converted to the unsigned internal storage representation and checked for bits outside that mask.
+     *
+     *           Composite masks are valid when every set bit belongs to the supported set. Therefore, unlike @ref is_flag_known,
+     *           this function does not require `other` to compare equal to one individual value from `SupportedFlags...`.
+     *
+     *           A zero mask is considered valid because it contains no unsupported bits.
+     *
+     *           The function is available only when `SupportedFlags...` is non-empty and `Other` is either compatible with the
+     *           flag representation, the current flags specialization, or a type publicly derived from it. */
+    template<typename Other>
+        requires(
+            has_supported_flags_v &&
+            (is_other_fitting_v<Other> || std::same_as<Other, ThisType> || std::derived_from<Other, ThisType>)
+        )
+    static constexpr bool is_valid_mask(Other other) {
+        using unsigned_storage = std::make_unsigned_t<internal_storage_type>;
+        const auto mask = static_cast<unsigned_storage>(to_internal_storage(other));
+
+        static constexpr auto supported_mask =
+            (static_cast<unsigned_storage>(to_internal_storage(SupportedFlags)) | ...);
+
+        return (mask & ~supported_mask) == 0;
+    }
+
+    /*! @brief Returns a mask containing all supported flags.
+     *  @return Flags mask with every value from `SupportedFlags...` set.
+     *  @details The mask is computed once per `flags` instantiation and reused on subsequent calls.
+     *           This function is available only when `SupportedFlags...` is non-empty. */
+    static constexpr flags get_supported_flags_mask()
+        requires(has_supported_flags_v)
+    {
+        static constexpr flags result = [] {
+            flags mask{};
+            (mask.set_flag(SupportedFlags), ...);
+            return mask;
+        }();
+        return result;
     }
 
     /*! @brief Returns the compile-time set of supported flags.
      *  @return `std::array<Type, sizeof...(SupportedFlags)>` containing the supported flag values in declaration order.
      *  @details This function is available only when `SupportedFlags...` is non-empty. */
-    static constexpr std::array<Type, sizeof...(SupportedFlags)> get_supported_flags()
-        requires(sizeof...(SupportedFlags) > 0)
+    static constexpr std::array<Type, sizeof...(SupportedFlags)> get_supported_flags_array()
+        requires(has_supported_flags_v)
     {
         return std::array{SupportedFlags...};
     }

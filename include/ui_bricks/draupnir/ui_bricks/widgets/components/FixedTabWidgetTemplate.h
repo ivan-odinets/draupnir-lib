@@ -29,8 +29,8 @@
 
 #include <QAction>
 
-#include "draupnir/settings_registry/concepts/SettingsSourceConcepts.h"
-#include "draupnir/settings_registry/utils/SettingsTraitsConcatenator.h"
+#include "draupnir/qt_settings_registry/core/SettingsSourceTemplate.h"
+#include "draupnir/qt_settings_registry/utils/SettingsTraitsConcatenator.h"
 #include "draupnir/ui_bricks/widgets/core/WidgetEntryContainerTemplate.h"
 #include "draupnir/utils/meta/transformations/filter_if.h"
 #include "draupnir/utils/meta/extractors/get_type_by_index_or_void.h"

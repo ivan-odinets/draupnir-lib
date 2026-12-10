@@ -30,7 +30,7 @@
 #include "draupnir/logging/concepts/MessageCategoryTraitConcept.h"
 #include "draupnir/logging/messages/MessageTypeIconProvider.h"
 #include "draupnir/logging/traits/widgets/LogWidgetTrait.h"
-#include "draupnir/settings_registry/utils/SettingsTraitsConcatenator.h"
+#include "draupnir/qt_settings_registry/utils/SettingsTraitsConcatenator.h"
 #include "draupnir/logging/utils/MessageCategoriesRuntimeConfiguratorTemplate.h"
 #include "draupnir/logging/utils/NotificationChannelsRuntimeConfiguratorTemplate.h"
 #include "draupnir/logging/messages/MessageViewItem.h"

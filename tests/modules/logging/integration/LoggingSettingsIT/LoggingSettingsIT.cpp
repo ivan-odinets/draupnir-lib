@@ -68,21 +68,21 @@ private slots:
         // Check if individual things are written properly
         settingsSource.set<DisplayedMessageCategoriesSettingTrait>(DefaultMessageCategoryTrait::value());
         QCOMPARE(
-            settingsSource.backend()->value(DisplayedMessageCategoriesSettingTrait::key()).toString(),
-            DefaultMessageCategoryTrait::configString()
+            settingsSource.backend()->value(DisplayedMessageCategoriesSettingTrait::settingKeyView().data()).toString(),
+            "default"
         );
 
         // Check if All is written properly
         settingsSource.set<DisplayedMessageCategoriesSettingTrait>(MessageCategories::All);
         QCOMPARE(
-            settingsSource.backend()->value(DisplayedMessageCategoriesSettingTrait::key()).toString(),
-            MessageCategories::allConfigKey()
+            settingsSource.backend()->value(DisplayedMessageCategoriesSettingTrait::settingKeyView().data()).toString(),
+            "all"
         );
 
         // Check if None is written properly
         settingsSource.set<DisplayedMessageCategoriesSettingTrait>(MessageCategories::None);
         QCOMPARE(
-            settingsSource.backend()->value(DisplayedMessageCategoriesSettingTrait::key()).toString(),
+            settingsSource.backend()->value(DisplayedMessageCategoriesSettingTrait::settingKeyView().data()).toString(),
             MessageCategories::noneConfigKey()
         );
     }
@@ -91,20 +91,20 @@ private slots:
         // Check if individual things are written properly
         settingsSource.set<DisplayedMessageViewItemFieldsSettingTrait>(MessageViewItemField::Brief);
         QCOMPARE(
-            settingsSource.backend()->value(DisplayedMessageViewItemFieldsSettingTrait::key()).toString(),
-            MessageViewItemField::briefConfigToken()
+            settingsSource.backend()->value(DisplayedMessageViewItemFieldsSettingTrait::settingKeyView().data()).toString(),
+            "brief"
         );
         settingsSource.set<DisplayedMessageViewItemFieldsSettingTrait>(MessageViewItemField::What);
         QCOMPARE(
-            settingsSource.backend()->value(DisplayedMessageViewItemFieldsSettingTrait::key()).toString(),
-            MessageViewItemField::whatConfigToken()
+            settingsSource.backend()->value(DisplayedMessageViewItemFieldsSettingTrait::settingKeyView().data()).toString(),
+            "what"
         );
 
         // Check if All is written properly
         settingsSource.set<DisplayedMessageViewItemFieldsSettingTrait>(MessageViewItemFields::All);
         QCOMPARE(
-            settingsSource.backend()->value(DisplayedMessageViewItemFieldsSettingTrait::key()).toString(),
-            MessageViewItemFields::allConfigToken()
+            settingsSource.backend()->value(DisplayedMessageViewItemFieldsSettingTrait::settingKeyView().data()).toString(),
+            "all"
         );
     }
 
@@ -112,27 +112,27 @@ private slots:
         // Check if individual things are written properly
         settingsSource.set<DisplayedMessageLevelsSettingTrait>(MessageLevel::Warning);
         QCOMPARE(
-            settingsSource.backend()->value(DisplayedMessageLevelsSettingTrait::key()).toString(),
-            MessageLevel::warningToken()
+            settingsSource.backend()->value(DisplayedMessageLevelsSettingTrait::settingKeyView().data()).toString(),
+            "warning"
         );
 
         // Check if All written properly
         settingsSource.set<DisplayedMessageLevelsSettingTrait>(MessageLevels::All);
         QCOMPARE(
-            settingsSource.backend()->value(DisplayedMessageLevelsSettingTrait::key()).toString(),
-            MessageLevels::allToken()
+            settingsSource.backend()->value(DisplayedMessageLevelsSettingTrait::settingKeyView().data()).toString(),
+            "all"
         );
     }
 
     void test_icon_size_setting() {
         const QSize newSize{42,42};
-        const QVariant newSizeVariant = ValueSerializerTemplate<QSize>::toQVariant(newSize);
+        const QVariant newSizeVariant = ValueSerializerTemplate<QSize>::toVariant(newSize);
         QVERIFY(newSize != settingsSource.get<IconSizeSettingTrait>());
 
         // Check if individual things are written properly
         settingsSource.set<IconSizeSettingTrait>(newSize);
         QCOMPARE(
-            settingsSource.backend()->value(IconSizeSettingTrait::key()),
+            settingsSource.backend()->value(IconSizeSettingTrait::settingKeyView().data()),
             newSizeVariant
         );
     }

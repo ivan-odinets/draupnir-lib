@@ -29,7 +29,7 @@
 
 #include <QInputDialog>
 
-#include "draupnir/settings_registry/concepts/SettingTraitConcept.h"
+#include "draupnir/qt_settings_registry/concepts/SettingTraitConcept.h"
 #include "draupnir/ui_bricks/utils/DialogDecorator.h"
 #include "draupnir/utils/meta/detectors/is_one_of.h"
 
@@ -202,8 +202,8 @@ public:
         if constexpr (Settings::SettingTrait::HasSettingDescription<SettingTrait>)
             dialog.setLabelText(SettingTrait::settingDescription());
 
-        if constexpr (Settings::SettingTrait::HasFloatingPointDecimals<SettingTrait>)
-            dialog.setDoubleDecimals(SettingTrait::floatingPointDecimals());
+        if constexpr (Settings::SettingTrait::HasSignificantDigits<SettingTrait>)
+            dialog.setDoubleDecimals(SettingTrait::significantDigits());
 
         // Optionally: verify if range restrictions are making sense.
         if constexpr (Settings::SettingTrait::HasMinimalValue<SettingTrait> &&

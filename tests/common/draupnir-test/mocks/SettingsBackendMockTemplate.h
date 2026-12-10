@@ -22,20 +22,19 @@
  *
  */
 
-#ifndef SETTINGSBACKENDMOCKTEMPLATE_H
-#define SETTINGSBACKENDMOCKTEMPLATE_H
+#ifndef DRAUPNIR_TEST_MOCKS_SETTINGSBACKENDMOCKTEMPLATE_H
+#define DRAUPNIR_TEST_MOCKS_SETTINGSBACKENDMOCKTEMPLATE_H
 
 #include <QDebug>
 
-#include "draupnir/settings_registry/concepts/SettingTraitConcept.h"
-#include "draupnir/settings_registry/core/AbstractSettingsBackend.h"
-#include "draupnir/settings_registry/serialization/ValueSerializerTemplate.h"
+#include "draupnir/qt_settings_registry/concepts/SettingTraitConcept.h"
+#include "draupnir/qt_settings_registry/core/AbstractSettingsBackend.h"
+#include "draupnir/qt_settings_registry/serialization/ValueSerializerTemplate.h"
+#include "draupnir/utils/meta/detectors/is_one_of.h"
 
 /*! @class SettingsBackendMockTemplate tests/common/mocks/SettingsBackendMockTemplate.h
  *  @ingroup TestHelpers
- *  @brief This is a mock class implementing @ref Draupnir::Settings::AbstractSettingsBackend interface. This class initializes
- *         internal tuple with SettingTemplate objects for each of the SettingTraits specified. Settings values are initialized
- *         as default values. */
+ *  @brief This is a mock class implementing @ref Draupnir::Settings::AbstractSettingsBackend interface. */
 
 template<Draupnir::Settings::SettingTraitConcept... SettingTraits>
 class SettingsBackendMockTemplate final : public Draupnir::Settings::AbstractSettingsBackend
@@ -43,64 +42,36 @@ class SettingsBackendMockTemplate final : public Draupnir::Settings::AbstractSet
 public:
     ~SettingsBackendMockTemplate() final = default;
 
-protected:
-    bool _containsImpl(const QString& key) const final {
-        return _containsImpl<SettingTraits...>(key);
-    }
+    void reset() { m_values.clear(); }
 
-    QVariant _valueImpl(const QString& key, const QVariant& defaultValue = QVariant{}) const {
-        return _valueImpl<0, SettingTraits...>(key, defaultValue);
-    }
-
-    void _setValueImpl(const QString& key, const QVariant& value) final {
-        _setValueImpl<0, SettingTraits...>(key,value);
+    template<Draupnir::Settings::PrimitiveSettingTraitConcept Trait>
+    QVariant getVariant() const {
+        static_assert(draupnir::utils::is_one_of_v<Trait, SettingTraits...>);
+        const QString key = QString::fromUtf8(Trait::settingKeyView().data(), static_cast<int>(Trait::settingKeyView().size()));
+        return value(key, Draupnir::Settings::ValueSerializerTemplate<typename Trait::Value>::toVariant(Trait::defaultValue()));
     }
 
     template<Draupnir::Settings::PrimitiveSettingTraitConcept Trait>
-    QVariant getQVariant() {
-        return value(
-            Trait::key(),
-            Draupnir::Settings::ValueSerializerTemplate<typename Trait::Value>::toQVariant(Trait::defaultValue())
-        );
+    void setVariant(const QVariant& value) {
+        static_assert(draupnir::utils::is_one_of_v<Trait, SettingTraits...>);
+        _setValueImpl(Trait::settingKeyView().data(), value);
+    }
+
+protected:
+    bool _containsImpl(const QString& key) const final {
+        return m_values.contains(key);
+    }
+
+    QVariant _valueImpl(const QString& key, const QVariant& defaultValue = QVariant{}) const final {
+        return m_values.value(key, defaultValue);
+    }
+
+    void _setValueImpl(const QString& key, const QVariant& value) final {
+        m_values.insert(key, value);
     }
 
 private:
-    std::array<QVariant, sizeof...(SettingTraits)> m_variantArray;
-
-    template<class First,class... Rest>
-    bool _containsImpl(const QString& key) const {
-        if (First::key() == key)
-            return true;
-
-        if constexpr (sizeof...(Rest) > 0) {
-            return _containsImpl<Rest...>(key);
-        } else {
-            return false;
-        }
-    }
-
-    template<std::size_t Index, class First,class... Rest>
-    QVariant _valueImpl(const QString& key, const QVariant& defaultValue = QVariant()) const {
-        if (First::key() == key)
-            return m_variantArray.at(Index);
-
-        if constexpr (sizeof...(Rest) > 0) {
-            return _valueImpl<Index+1, Rest...>(key,defaultValue);
-        } else {
-            return defaultValue;
-        }
-    }
-
-    template<std::size_t Index, class First,class... Rest>
-    void _setValueImpl(const QString& key, const QVariant& value) {
-        if (First::key() == key) {
-            m_variantArray[Index] = value;
-            return;
-        }
-
-        if constexpr (sizeof...(Rest) > 0)
-            _setValueImpl<Index+1, Rest...>(key,value);
-    }
+    QHash<QString, QVariant> m_values;
 };
 
-#endif // SETTINGSBACKENDMOCKTEMPLATE_H
+#endif // DRAUPNIR_TEST_MOCKS_SETTINGSBACKENDMOCKTEMPLATE_H

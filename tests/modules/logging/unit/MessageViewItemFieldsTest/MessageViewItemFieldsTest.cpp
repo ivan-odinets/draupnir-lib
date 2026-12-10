@@ -23,7 +23,6 @@
  */
 
 #include "draupnir/logging/messages/MessageViewItemFields.h"
-#include "draupnir/settings_registry/serialization/values/EnumFlagsSerializerTemplate.h"
 
 #include <QtTest>
 
@@ -66,7 +65,7 @@ private slots:
         QFETCH(MessageViewItemFields, value);
         QFETCH(QString, result);
 
-        const auto actual = MessageViewItemFields::toConfigString(value);
+        const auto actual = MessageViewItemFields::ConfigSerializer::toConfigString(value);
         QCOMPARE(actual, result);
     }
 
@@ -106,7 +105,7 @@ private slots:
         QFETCH(QString, value);
         QFETCH(MessageViewItemFields, result);
 
-        const auto actual = MessageViewItemFields::fromConfigString(value);
+        const auto actual = MessageViewItemFields::ConfigSerializer::fromConfigString(value);
         QVERIFY(actual.has_value());
         QCOMPARE(actual.value(), result);
     }
@@ -127,7 +126,7 @@ private slots:
 
     void test_from_config_string_failure() {
         QFETCH(QString, value);
-        QVERIFY(MessageViewItemFields::fromConfigString(value).has_value() == false);
+        QVERIFY(MessageViewItemFields::ConfigSerializer::fromConfigString(value).has_value() == false);
     }
 };
 

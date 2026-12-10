@@ -25,6 +25,15 @@
 #ifndef DRAUPNIR_UTILS_DUTILS_H
 #define DRAUPNIR_UTILS_DUTILS_H
 
+/*! @file draupnir/DUtils.h
+ *  @ingroup Utils
+ *  @brief Stable public umbrella header for the Draupnir Utils module.
+ *
+ *  @details Re-exports the public concepts, metaprogramming utilities, type wrappers, flags, construction helpers,
+ *           diagnostics, and other general-purpose facilities provided by @ref Utils.
+ *
+ *           External users should prefer including this header instead of individual `draupnir/utils/...` headers. */
+
 // Global
 #include "draupnir/DraupnirGlobal.h" // IWYU pragma: keep
 
@@ -36,6 +45,7 @@
 #include "draupnir/utils/concepts/integer_concept.h" // IWYU pragma: keep
 #include "draupnir/utils/concepts/integer_like_concept.h" // IWYU pragma: keep
 #include "draupnir/utils/concepts/operator_concepts.h" // IWYU pragma: keep
+#include "draupnir/utils/concepts/std_array_of_concept.h" // IWYU pragma: keep
 
 // Construction
 #include "draupnir/utils/construction/create_tuple_new.h" // IWYU pragma: keep
@@ -78,9 +88,26 @@
 #include "draupnir/utils/meta/detectors/collections/tuple/is_tuple_pointer_only.h" // IWYU pragma: keep
 #include "draupnir/utils/meta/detectors/collections/tuple/is_type_in_tuple.h" // IWYU pragma: keep
 
+// Meta -> Detectors -> Templates
+#include "draupnir/utils/meta/detectors/templates/is_a1tp_instantiation.h" // IWYU pragma: keep
+#include "draupnir/utils/meta/detectors/templates/is_a1tp_instantiation_present.h" // IWYU pragma: keep
+#include "draupnir/utils/meta/detectors/templates/is_a2_instantiation.h" // IWYU pragma: keep
+#include "draupnir/utils/meta/detectors/templates/is_ap_instantiation.h" // IWYU pragma: keep
+#include "draupnir/utils/meta/detectors/templates/is_std_array_of.h" // IWYU pragma: keep
+#include "draupnir/utils/meta/detectors/templates/is_t1a1_base_of.h" // IWYU pragma: keep
+#include "draupnir/utils/meta/detectors/templates/is_t1a1_instantiation.h" // IWYU pragma: keep
+#include "draupnir/utils/meta/detectors/templates/is_t1ap_base_of.h" // IWYU pragma: keep
+#include "draupnir/utils/meta/detectors/templates/is_t1ap_instantiation.h" // IWYU pragma: keep
+#include "draupnir/utils/meta/detectors/templates/is_tp_base_of.h" // IWYU pragma: keep
+#include "draupnir/utils/meta/detectors/templates/is_tp_instantiation.h" // IWYU pragma: keep
+#include "draupnir/utils/meta/detectors/templates/is_tp_instantiation_present.h" // IWYU pragma: keep
+
 // Meta -> Extractors
+#include "draupnir/utils/meta/extractors/get_first.h" // IWYU pragma: keep
+#include "draupnir/utils/meta/extractors/get_first_if.h" // IWYU pragma: keep
 #include "draupnir/utils/meta/extractors/get_first_if_or_void.h" // IWYU pragma: keep
 #include "draupnir/utils/meta/extractors/get_type_by_index.h" // IWYU pragma: keep
+#include "draupnir/utils/meta/extractors/get_type_by_index_or_void.h" // IWYU pragma: keep
 #include "draupnir/utils/meta/extractors/index_of.h" // IWYU pragma: keep
 
 // Meta -> Extractors -> Templates
@@ -96,18 +123,22 @@
 
 // Meta -> Predicates
 #include "draupnir/utils/meta/predicates/is_a1tp_instantiated_as.h" // IWYU pragma: keep
+#include "draupnir/utils/meta/predicates/is_a2_instantiated_as.h" // IWYU pragma: keep
 #include "draupnir/utils/meta/predicates/is_ap_instantiated_as.h" // IWYU pragma: keep
 #include "draupnir/utils/meta/predicates/is_tp_instantiated_as.h" // IWYU pragma: keep
 #include "draupnir/utils/meta/predicates/the_same_as.h" // IWYU pragma: keep
 
 // Meta -> Transformations
 #include "draupnir/utils/meta/transformations/filter_if.h" // IWYU pragma: keep
+#include "draupnir/utils/meta/transformations/remove_duplicates.h" // IWYU pragma: keep
 #include "draupnir/utils/meta/transformations/tuple_like_merge.h" // IWYU pragma: keep
+#include "draupnir/utils/meta/transformations/variadic_template_from_array.h" // IWYU pragma: keep
 
 // RAII
 #include "draupnir/utils/raii/tuple_pointer_guard.h" // IWYU pragma: keep
 
 // Type Wrappers
+#include "draupnir/utils/type_wrappers/fixed_string.h" // IWYU pragma: keep
 #include "draupnir/utils/type_wrappers/integer_wrapper.h" // IWYU pragma: keep
 
 #endif // DRAUPNIR_UTILS_DUTILS_H

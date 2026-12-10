@@ -29,12 +29,11 @@
 #include "draupnir/logging/utils/MessageCategoriesRuntimeConfiguratorTemplate.h"
 #include "draupnir/logging/ui/widgets/LogWidget.h"
 #include "draupnir/logging/ui/widgets/MessageListView.h"
-#include "draupnir/settings_registry/utils/SettingsTraitsConcatenator.h"
+#include "draupnir/qt_settings_registry/utils/SettingsTraitsConcatenator.h"
 
 #include <QtTest>
 
 #include "draupnir-test/mocks/SettingsSourceMockTemplate.h"
-
 
 namespace Draupnir::Logging
 {

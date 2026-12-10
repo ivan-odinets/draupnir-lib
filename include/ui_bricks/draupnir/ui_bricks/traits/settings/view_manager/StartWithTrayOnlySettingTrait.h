@@ -27,7 +27,7 @@
 
 #include <QObject>
 
-#include "draupnir/settings_registry/concepts/SettingTraitConcept.h"
+#include "draupnir/qt_settings_registry/concepts/SettingTraitConcept.h"
 
 namespace Draupnir::Ui::Settings::ViewManager
 {
@@ -45,13 +45,14 @@ namespace Draupnir::Ui::Settings::ViewManager
  *           - `static bool defaultValue()`.
  *
  * @todo Feature: Allow changing the default value behaviour through preprocessor configuration and add tests for it. */
+
 struct StartWithTrayOnlySettingTrait
 {
     /*! @brief Underlying value type. */
     using Value = bool;
 
     /*! @brief Returns the persistent storage key for this setting. */
-    static QString key() { return "view_manager/start_hidden"; }
+    static constexpr std::string_view settingKeyView() { return "view_manager/start_hidden"; }
 
     /*! @brief Returns the default value (`false`). */
     static bool defaultValue() { return false; }
@@ -64,6 +65,6 @@ static_assert(Draupnir::Settings::SettingTrait::HasMenuDisplayName<StartWithTray
 
 } // namespace Draupnir::Ui::Settings::MainWindow
 
-#include "draupnir/settings_registry/serialization/values/SimpleSerializerTemplate.h"    // IWYU pragma: keep
+#include "draupnir/qt_settings_registry/serialization/values/BoolSerializer.h" // IWYU pragma: keep
 
 #endif // STARTWITHTRAYONLYSETTINGTRAIT_H

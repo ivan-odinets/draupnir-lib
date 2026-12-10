@@ -22,77 +22,71 @@
  *
  */
 
-#ifndef DRAUPNIR_UTILS_META_EXTRACTORS_GET_TYPE_BY_INDEX_OR_VOID_H
-#define DRAUPNIR_UTILS_META_EXTRACTORS_GET_TYPE_BY_INDEX_OR_VOID_H
+#ifndef DRAUPNIR_UTILS_META_EXTRACTORS_GET_TYPE_BY_INDEX_H
+#define DRAUPNIR_UTILS_META_EXTRACTORS_GET_TYPE_BY_INDEX_H
 
 #include <cstddef>
 
 namespace draupnir::utils
 {
 
-/*! @class get_type_by_index_or_void draupnir/utils/meta/extractors/get_type_by_index_or_void.h
+/*! @class get_type_by_index draupnir/utils/meta/extractors/get_type_by_index.h
  *  @ingroup Utils
- *  @brief Extracts the type at a specified index in a type pack, or `void` if the index is out of range.
+ *  @brief Extracts the type at a specified index in a type pack, or asserts if the index is out of range.
  *  @tparam Index Zero-based index of the type to extract.
  *  @tparam Args Types to inspect in declaration order.
  *
  *  @details The nested @ref type alias resolves to the type located at position `Index` in `Args...`.
  *
- *           If `Index` is greater than or equal to `sizeof...(Args)`, including when `Args...` is empty, @ref type resolves to
- *           `void`.
+ *           If `Index` is greater than or equal to `sizeof...(Args)`, including when `Args...` is empty, `static_assert` is
+ *           called.
  *
  *           Example:
  *           @code
- *           using First =
- *               get_type_by_index_or_void<0, int, double>::type;
- *
- *           using Second =
- *               get_type_by_index_or_void<1, int, double>::type;
- *
- *           using Missing =
- *               get_type_by_index_or_void<2, int, double>::type;
+ *           using First = get_type_by_index<0, int, double>::type;
+ *           // using Second = get_type_by_index<2, int, double>::type; <- will static_assert
  *
  *           static_assert(std::same_as<First, int>);
- *           static_assert(std::same_as<Second, double>);
- *           static_assert(std::same_as<Missing, void>);
  *           @endcode
  *
- * @todo Tests: Add tests for get_type_by_index_or_void. */
+ * @todo Tests: Add tests for get_type_by_index. */
 
 template<std::size_t Index, typename... Args>
-class get_type_by_index_or_void
+class get_type_by_index
 {
 private:
+    static_assert(sizeof(Index >= sizeof...(Args)), "Index out of range.");
+
     template<std::size_t CurrentIndex, class... NestedArgs>
-    struct get_type_by_index_or_void_impl;
+    struct get_type_by_index_impl;
 
     template<std::size_t CurrentIndex>
-    struct get_type_by_index_or_void_impl<CurrentIndex> { using type = void; };
+    struct get_type_by_index_impl<CurrentIndex> {};
 
     template<class First, class... Rest>
-    struct get_type_by_index_or_void_impl<Index, First, Rest...> { using type = First; };
+    struct get_type_by_index_impl<Index, First, Rest...> { using type = First; };
 
     template<std::size_t CurrentIndex, class First, class... Rest>
-    struct get_type_by_index_or_void_impl<CurrentIndex, First, Rest...> {
-        using type = get_type_by_index_or_void_impl<CurrentIndex + 1, Rest...>::type;
+    struct get_type_by_index_impl<CurrentIndex, First, Rest...> {
+        using type = get_type_by_index_impl<CurrentIndex + 1, Rest...>::type;
     };
 
 public:
     /*! @brief Type located at `Index` in `Args...`, or `void` if the index is out of range. */
-    using type = get_type_by_index_or_void_impl<0, Args...>::type;
+    using type = get_type_by_index_impl<0, Args...>::type;
 };
 
-/*! @typedef get_type_by_index_or_void_t
+/*! @typedef get_type_by_index_t
  *  @ingroup Utils
- *  @brief Convenience alias for @ref draupnir::utils::get_type_by_index_or_void::type.
+ *  @brief Convenience alias for @ref draupnir::utils::get_type_by_index::type.
  *  @tparam Index Zero-based index of the type to extract.
  *  @tparam Args Types to inspect in declaration order.
  *
- *  @details Equivalent to: `get_type_by_index_or_void<Index, Args...>::type`. */
+ *  @details Equivalent to: `get_type_by_index<Index, Args...>::type`. */
 
 template<std::size_t Index, typename... Args>
-using get_type_by_index_or_void_t = get_type_by_index_or_void<Index, Args...>::type;
+using get_type_by_index_t = get_type_by_index<Index, Args...>::type;
 
 } // namespace draupnir::utils
 
-#endif // DRAUPNIR_UTILS_META_EXTRACTORS_GET_TYPE_BY_INDEX_OR_VOID_H
+#endif // DRAUPNIR_UTILS_META_EXTRACTORS_GET_TYPE_BY_INDEX_H

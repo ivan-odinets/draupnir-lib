@@ -25,7 +25,7 @@
 #ifndef SETTINGSSUBMENUENTRYTEMPLATE_H
 #define SETTINGSSUBMENUENTRYTEMPLATE_H
 
-#include "draupnir/settings_registry/utils/SettingsTraitsConcatenator.h"
+#include "draupnir/qt_settings_registry/utils/SettingsTraitsConcatenator.h"
 #include "draupnir/ui_bricks/menus/entries/MenuTemplateEntry.h"
 
 namespace Draupnir::Ui

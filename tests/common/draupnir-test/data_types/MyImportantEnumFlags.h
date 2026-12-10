@@ -18,11 +18,11 @@ public:
 
 ///@name Valid tokens for enum keys
 ///@{
-    static QLatin1String oneToken()   { return QLatin1String{"One"}; }
-    static QLatin1String twoToken()   { return QLatin1String{"Two"}; }
-    static QLatin1String threeToken() { return QLatin1String{"Three"}; }
-    static QLatin1String fourToken()  { return QLatin1String{"Four"}; }
-    static QLatin1String fiveToken()  { return QLatin1String{"Five"}; }
+    static constexpr std::string_view oneToken()   { return std::string_view{"One"}; }
+    static constexpr std::string_view twoToken()   { return std::string_view{"Two"}; }
+    static constexpr std::string_view threeToken() { return std::string_view{"Three"}; }
+    static constexpr std::string_view fourToken()  { return std::string_view{"Four"}; }
+    static constexpr std::string_view fiveToken()  { return std::string_view{"Five"}; }
 ///@}
 };
 
@@ -52,8 +52,8 @@ public:
 
 ///@name Valid tokens for predefined masks
 ///@{
-    static QLatin1String oneThreeMaskToken() { return QLatin1String{"one_three"}; };
-    static QLatin1String allMaskToken()      { return QLatin1String{"all"}; };
+    static std::string_view oneThreeMaskToken() { return std::string_view{"one_three"}; };
+    static std::string_view allMaskToken()      { return std::string_view{"all"}; };
 ///@}
 };
 

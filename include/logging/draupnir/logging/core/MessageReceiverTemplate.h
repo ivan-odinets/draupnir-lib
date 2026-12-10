@@ -40,25 +40,20 @@ class MessageReceiverTemplate :
     public MessageCategoriesSerializerInterface
 {
 public:
-    using SingleCategorySerializer = ::Draupnir::Settings::FlagConfigSerializerTemplate<
-        MessageCategory,
-        MessageCategoryTraits...
+    using ConfigSerializer = ::Draupnir::Settings::FlagsConfigStringSerializerTemplate<
+        MessageCategories,
+        Draupnir::Settings::ValueTokenEntryTemplate<
+            []() { return MessageCategoryTraits::value(); }, []() { return MessageCategoryTraits::configString(); }>...,
+        Draupnir::Settings::FlagsMaskTokenEntryTemplate<MessageCategories::All, "all">,
+        Draupnir::Settings::FlagsMaskTokenEntryTemplate<MessageCategories::None, "none">
     >;
 
-    using Serializer = ::Draupnir::Settings::FlagsMaskConfigSerializerTemplate<
-        MessageCategories,
-        SingleCategorySerializer,
-        ::Draupnir::Settings::NoneFlagsMaskTemplate<MessageCategories>,
-        ::Draupnir::Settings::FlagsMaskWrapperTemplate<
-            []() { return MessageCategories::All; }, []() { return MessageCategories::allConfigKey(); }>
-        >;
-
-    std::optional<MessageCategories> fromConfigString(const QString &configString) const final {
-        return Serializer::fromConfigString(configString);
+    std::expected<MessageCategories, QString> fromConfigString(const QString &configString) const final {
+        return ConfigSerializer::fromConfigString(configString);
     }
 
     QString toConfigString(MessageCategories mask) const final {
-        return Serializer::toConfigString(mask);
+        return ConfigSerializer::toConfigString(mask);
     }
 
     MessageListModel* messages() { return &m_messageListModel; }

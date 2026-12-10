@@ -27,6 +27,8 @@
 
 #include <QString>
 
+#include "draupnir/qt_settings_registry/concepts/SettingTraitConcept.h"
+
 /*! @class WidgetIndexSettingTrait draupnir-test/traits/settings/WidgetIndexSettingTrait.h
  *  @brief This is a test setting trait for storing a int variable which is a active widget index. */
 
@@ -34,10 +36,12 @@ class WidgetIndexSettingTrait
 {
 public:
     using Value = int;
-    static QString key() { return "widgetIndex"; }
+    static constexpr std::string_view settingKeyView() { return "widgetIndex"; }
     static constexpr int defaultValue() { return 0; }
 };
 
-#include "draupnir/settings_registry/serialization/values/SimpleSerializerTemplate.h" // IWYU pragma: keep
+static_assert(Draupnir::Settings::PrimitiveSettingTraitConcept<WidgetIndexSettingTrait>);
+
+#include "draupnir/qt_settings_registry/serialization/values/IntegerSerializerTemplate.h" // IWYU pragma: keep
 
 #endif // WIDGETINDEXSETTINGTRAITS_H

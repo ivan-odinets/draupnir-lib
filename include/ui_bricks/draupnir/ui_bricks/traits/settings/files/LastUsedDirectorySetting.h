@@ -32,7 +32,7 @@ namespace Draupnir::Ui
 {
 
 /*! @struct LastUsedDirectorySetting draupnir/ui_bricks/traits/settings/files/LastUsedDirectorySetting.h
- *  @ingroup SettingsRegistry
+ *  @ingroup QtSettingsRegistry
  *  @brief Setting trait for tracking the most recently used directory.
  *
  *  @details This trait defines how the last used directory setting is stored and retrieved. It provides:
@@ -56,6 +56,6 @@ struct LastUsedDirectorySetting
 
 } // namespace Draupnir::Ui
 
-#include "draupnir/settings_registry/serialization/values/SimpleSerializerTemplate.h"
+#include "draupnir/qt_settings_registry/serialization/values/SimpleSerializerTemplate.h"
 
 #endif // LASTUSEDDIRECTORYSETTING_H

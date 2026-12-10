@@ -154,7 +154,7 @@ private slots:
         // Test amount of decimals when accepted
         auto result = getInputResult<RestrictedDoubleSettingTrait>(oldDouble, doubleWithinRange, true);
         QVERIFY(result.has_value());
-        QCOMPARE(result.value(), round(doubleWithinRange,RestrictedDoubleSettingTrait::floatingPointDecimals()));
+        QCOMPARE(result.value(), round(doubleWithinRange,RestrictedDoubleSettingTrait::significantDigits()));
 
         // Test restricted double value from below
         result = getInputResult<RestrictedDoubleSettingTrait>(oldDouble,-100000.0,true);

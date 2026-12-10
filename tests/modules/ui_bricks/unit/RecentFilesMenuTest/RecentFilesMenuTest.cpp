@@ -148,7 +148,7 @@ private slots:
         QVERIFY(actionOne != nullptr);
         actionOne->trigger();
 
-        QCOMPARE(recentFileSelectedProbe.callCount(), 1);
+        QCOMPARE(recentFileSelectedProbe.callCount(), 1u);
         QCOMPARE(recentFileSelectedProbe.lastValue(), firstFile);
         recentFileSelectedProbe.reset();
 

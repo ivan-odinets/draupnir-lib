@@ -27,6 +27,7 @@
 
 #include "draupnir/logging/concepts/MessageCategoryTraitConcept.h"
 #include "draupnir/logging/messages/MessageType.h"
+#include "draupnir/utils/type_wrappers/fixed_string.h"
 
 namespace Draupnir::Logging
 {
@@ -65,16 +66,27 @@ public:
      *  @details The returned string references static internal storage and remains valid for the lifetime of the application.
      * @todo Question: Decide on the proper formatting of the config string.
      * @todo Question: Check if here there is a way to switch to the consteval / constexpr context. */
-    static QLatin1String configString() {
-        static QByteArray storage =
-            CategoryTrait::configString().latin1() +
-            MessageLevel::Serializer::toConfigString(Level).toLatin1();
-        return QLatin1String{storage};
+    static constexpr std::string_view settingKeyView() {
+        return SettingKeyStorage;
     }
 
     [[nodiscard]] static QString menuDisplayName() {
         return CategoryTrait::displayName() + " - " + MessageLevel::toDisplayName(Level);
     }
+
+private:
+    static consteval auto _makeSettingKey() {
+        constexpr auto category = CategoryTrait::configString();
+
+        constexpr auto maybeLevel = MessageLevel::ConfigSerializer::toTokenView(Level);
+        static_assert(maybeLevel.has_value(), "MessageLevel must have a config string.");
+        constexpr auto level = maybeLevel.value();
+
+        return draupnir::utils::fixed_string<category.size()>(category) + "_" +
+               draupnir::utils::fixed_string<level.size()>(level);
+    }
+
+    inline static constexpr auto SettingKeyStorage = _makeSettingKey();
 };
 
 } // namespace Draupnir::Logging

@@ -25,7 +25,7 @@
 #ifndef USEMENUBAR_H
 #define USEMENUBAR_H
 
-#include "draupnir/settings_registry/utils/SettingsTraitsConcatenator.h"
+#include "draupnir/qt_settings_registry/utils/SettingsTraitsConcatenator.h"
 #include "draupnir/ui_bricks/concepts/ComponentConcepts.h"
 #include "draupnir/ui_bricks/features/FeatureWithSettingsBaseTemplate.h"
 

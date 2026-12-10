@@ -42,6 +42,7 @@ namespace draupnir::utils
  *
  *           `is_ap<AutoTemplate>::instantiated_as<T>` delegates directly to @ref draupnir::utils::is_ap_instantiation with
  *           `AutoTemplate` and `T`. */
+
 template<template<auto...> class AutoTemplate>
 struct is_ap
 {

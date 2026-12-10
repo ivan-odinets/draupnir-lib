@@ -82,7 +82,7 @@ struct NonDefaultConstructibleEntry :
 
 #include "draupnir-test/traits/settings/BoolSettingTraits.h"
 #include "draupnir-test/traits/settings/StringSettingTraits.h"
-#include "draupnir/settings_registry/core/SettingsBundleTemplate.h"
+#include "draupnir/qt_settings_registry/core/SettingsBundleTemplate.h"
 
 class WidgetWithSettings final : public QWidget
 {

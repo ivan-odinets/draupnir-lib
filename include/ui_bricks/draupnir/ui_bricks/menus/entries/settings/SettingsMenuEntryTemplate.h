@@ -25,8 +25,8 @@
 #ifndef SETTINGSMENUENTRYTEMPLATE_H
 #define SETTINGSMENUENTRYTEMPLATE_H
 
-#include "draupnir/settings_registry/concepts/SettingTraitConcept.h"
-#include "draupnir/settings_registry/core/SettingsBundleTemplate.h"
+#include "draupnir/qt_settings_registry/concepts/SettingTraitConcept.h"
+#include "draupnir/qt_settings_registry/core/SettingsBundleTemplate.h"
 #include "draupnir/ui_bricks/menus/entries/MenuEntryBaseTemplate.h"
 #include "draupnir/ui_bricks/utils/SettingsValueUserInput.h"
 

@@ -27,7 +27,7 @@
 
 #include <QEvent>
 
-#include "draupnir/settings_registry/core/SettingsBundleTemplate.h"
+#include "draupnir/qt_settings_registry/core/SettingsBundleTemplate.h"
 #include "draupnir/ui_bricks/features/FeatureWithSettingsBaseTemplate.h"
 
 namespace Draupnir::Ui::Features

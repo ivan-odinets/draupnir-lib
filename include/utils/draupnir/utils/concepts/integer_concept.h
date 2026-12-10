@@ -43,12 +43,12 @@ namespace draupnir::utils
 
 template<class Candidate>
 concept integer_concept =
-    std::is_integral_v<std::remove_cvref_t<Candidate>> &&
-    !std::is_same_v<std::remove_cvref_t<Candidate>, bool> &&
-    !std::is_same_v<std::remove_cvref_t<Candidate>, wchar_t> &&
-    !std::is_same_v<std::remove_cvref_t<Candidate>, char8_t> &&
-    !std::is_same_v<std::remove_cvref_t<Candidate>, char16_t> &&
-    !std::is_same_v<std::remove_cvref_t<Candidate>, char32_t>;
+    std::is_integral_v<std::remove_cv_t<Candidate>> &&
+    !std::is_same_v<std::remove_cv_t<Candidate>, bool> &&
+    !std::is_same_v<std::remove_cv_t<Candidate>, wchar_t> &&
+    !std::is_same_v<std::remove_cv_t<Candidate>, char8_t> &&
+    !std::is_same_v<std::remove_cv_t<Candidate>, char16_t> &&
+    !std::is_same_v<std::remove_cv_t<Candidate>, char32_t>;
 
 } // namespace draupnir::utils
 

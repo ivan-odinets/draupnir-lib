@@ -76,7 +76,7 @@ template<class Candidate>
 concept NotificationTraitConcept = requires {
     { Candidate::value() } -> std::same_as<NotificationType>;
     { Candidate::displayName() } -> std::same_as<QString>;
-    { Candidate::configString() } -> std::same_as<QLatin1String>;
+    { Candidate::configString() } -> std::same_as<std::string_view>;
 };
 
 /*! @concept NotificationChannelConcept draupnir/logging/concepts/NotificationChannelConcept.h
@@ -92,7 +92,7 @@ concept NotificationChannelConcept = requires {
     requires(NotificationTraitConcept<typename Candidate::Trait>);
     { Candidate::Trait::value() } -> std::same_as<NotificationType>;
     { Candidate::Trait::displayName() } -> std::same_as<QString>;
-    { Candidate::Trait::configString() } -> std::same_as<QLatin1String>;
+    { Candidate::Trait::configString() } -> std::same_as<std::string_view>;
     requires(StaticNotificationChannelConcept<Candidate> || InstanceNotificationChannelConcept<Candidate>);
 };
 

@@ -25,9 +25,9 @@
 #ifndef UIENTRIESCONTAINERTEMPLATE_H
 #define UIENTRIESCONTAINERTEMPLATE_H
 
-#include "draupnir/settings_registry/concepts/SettingsAvailabilityConcepts.h"
-#include "draupnir/settings_registry/concepts/SettingsSourceConcepts.h"
-#include "draupnir/settings_registry/utils/SettingsTraitsConcatenator.h"
+#include "draupnir/qt_settings_registry/concepts/SettingsAvailabilityConcepts.h"
+#include "draupnir/qt_settings_registry/core/SettingsSourceTemplate.h"
+#include "draupnir/qt_settings_registry/utils/SettingsTraitsConcatenator.h"
 #include "draupnir/ui_bricks/concepts/UiEntryConcepts.h"
 #include "draupnir/utils/meta/extractors/index_of.h"
 #include "draupnir/utils/meta/detectors/templates/is_tp_instantiation_present.h"

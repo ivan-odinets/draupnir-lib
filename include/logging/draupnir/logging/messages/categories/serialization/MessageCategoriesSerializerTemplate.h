@@ -28,7 +28,7 @@
 #include "draupnir/logging/messages/categories/serialization/MessageCategoriesSerializerInterface.h"
 
 #include "draupnir/logging/concepts/MessageCategoryTraitConcept.h"
-#include "draupnir/settings_registry/serialization/values/flags/FlagsMaskConfigSerializerTemplate.h"
+#include "draupnir/qt_settings_registry/utils/FlagsConfigStringSerializerTemplate.h"
 
 namespace Draupnir::Logging
 {
@@ -50,18 +50,14 @@ class MessageCategoriesSerializerTemplate final : public MessageCategoriesSerial
 {
 public:
     /*! @brief Serializer used for individual message category values. */
-    using SingleCategorySerializer = Draupnir::Settings::FlagConfigSerializerTemplate<MessageCategory, CategoryTraits...>;
-
-    /*! @brief Serializer used for complete message category masks.
-     *  @details Combines the individual category serializer with dedicated representations for the empty and complete category masks. */
-    using Serializer = Draupnir::Settings::FlagsMaskConfigSerializerTemplate<
-        MessageCategories, SingleCategorySerializer,
-        Draupnir::Settings::FlagsMaskWrapperTemplate<
-            []() { return MessageCategories::None; }, []() { return MessageCategories::noneConfigKey(); }
-        >,
-        Draupnir::Settings::FlagsMaskWrapperTemplate<
-            []() { return MessageCategories::All; }, []() { return MessageCategories::allConfigKey(); }
-        >
+    // using SingleCategorySerializer = Draupnir::Settings::FlagConfigSerializerTemplate<MessageCategory, CategoryTraits...>;
+    using ConfigSerializer = Draupnir::Settings::FlagsConfigStringSerializerTemplate<
+        MessageCategories,
+        Draupnir::Settings::ValueTokenEntryTemplate<
+            []() { return CategoryTraits::value(); },
+            []() { return CategoryTraits::configString(); }>...,
+        Draupnir::Settings::FlagsMaskTokenEntryTemplate<MessageCategories::None, "none">,
+        Draupnir::Settings::FlagsMaskTokenEntryTemplate<MessageCategories::All, "all">
     >;
 
     /*! @brief Virtual destructor. */
@@ -70,15 +66,15 @@ public:
     /*! @brief Deserializes a message category mask from a configuration string.
      *  @param configString Configuration string to deserialize.
      *  @return Deserialized message category mask, or `std::nullopt` if the string is invalid or contains unsupported category tokens. */
-    [[nodiscard]] std::optional<Draupnir::Logging::MessageCategories> fromConfigString(const QString& configString) const final {
-        return Serializer::fromConfigString(configString);
+    [[nodiscard]] std::expected<Draupnir::Logging::MessageCategories, QString> fromConfigString(const QString& configString) const final {
+        return ConfigSerializer::fromConfigString(configString);
     }
 
     /*! @brief Serializes a message category mask to its configuration string.
      *  @param mask Message category mask to serialize.
      *  @return Configuration string representing the specified mask. */
     [[nodiscard]] QString toConfigString(Draupnir::Logging::MessageCategories mask) const final {
-        return Serializer::toConfigString(mask);
+        return ConfigSerializer::toConfigString(mask);
     }
 };
 

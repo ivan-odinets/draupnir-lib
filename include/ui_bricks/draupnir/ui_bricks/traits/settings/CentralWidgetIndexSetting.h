@@ -25,13 +25,13 @@
 #ifndef CENTRALWIDGETINDEXSETTING_H
 #define CENTRALWIDGETINDEXSETTING_H
 
-#include <QString>
+#include "draupnir/qt_settings_registry/concepts/SettingTraitConcept.h"
 
 namespace Draupnir::Settings
 {
 
-/*! @struct CentralWidgetIndexSetting draupnir/settings_registry/traits/settings/CentralWidgetIndexSetting.h
- *  @ingroup SettingsRegistry
+/*! @struct CentralWidgetIndexSetting draupnir/qt_settings_registry/traits/settings/CentralWidgetIndexSetting.h
+ *  @ingroup QtSettingsRegistry
  *  @brief Setting trait describing the index of currently active widget within the central widget of the main window
  *         (e.g. within QTabWidget or FixedCentralTabWidgetTemplate)
  *  @details This trait defines a setting that stores and retrieves the active widget index as int.
@@ -48,12 +48,14 @@ struct CentralWidgetIndexSetting
     using Value = int;
 
     /*! @brief Return the persistent storage key ("central_widget/active_widget_index"). */
-    static QString key() { return "central_widget/active_widget_index"; }
+    static constexpr std::string_view settingKeyView() { return "central_widget/active_widget_index"; }
 
     /*! @brief Return the default value - 0. */
     static int defaultValue() { return 0; }
 };
 
-};
+static_assert(Draupnir::Settings::SettingTraitConcept<CentralWidgetIndexSetting>);
+
+}
 
 #endif // CENTRALWIDGETINDEXSETTING_H

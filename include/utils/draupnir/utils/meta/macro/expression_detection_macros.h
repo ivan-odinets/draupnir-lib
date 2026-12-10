@@ -244,6 +244,34 @@
         };                                                                     \
     }.template operator()<Type>())
 
+// =============================================================================
+// Callability
+// =============================================================================
+
+/*! @def DRAUPNIR_CALLABLE(Class, ExpectedType, ...)
+ *  @brief Checks whether a type is callable with the specified arguments and returns exactly the expected type.
+ *  @param Class Callable type to inspect.
+ *  @param ExpectedType Required exact return type.
+ *  @param ... Types of arguments passed to the call operator.
+ *  @return `true` if an expression calling `Class` with the specified argument types is valid and its result is exactly
+ *          `ExpectedType`; otherwise `false`.
+ *
+ *  @details The call expression is checked inside a requires-expression, so a missing or incompatible call operator evaluates
+ *           to `false` instead of producing a compilation error.
+ *
+ *           The cv/ref qualification of `Class` is preserved. For example, passing `const Callable&` checks whether the callable
+ *           can be invoked through a const lvalue.
+ *
+ *           The argument pack may be empty, in which case a nullary call is checked.
+ *
+ * @note Return type equality is tested using `std::same_as`. */
+
+#define DRAUPNIR_CALLABLE(Class, ExpectedType, ...)               \
+    ([]<class T, class Expected, class... Args>() consteval {                  \
+        return requires(T& t, Args... args) {                                  \
+            { t(args...) } -> std::same_as<Expected>;                          \
+        };                                                                     \
+    }.template operator()<Class, ExpectedType __VA_OPT__(,) __VA_ARGS__>())
 
 // =============================================================================
 // Postfix unary operators

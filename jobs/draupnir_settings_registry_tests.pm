@@ -1,6 +1,6 @@
 {
     runtime_tests => [
-#        File::Spec->catdir("settings_registry","integration"),
-        File::Spec->catdir("settings_registry","unit")
+#        File::Spec->catdir("qt_settings_registry","integration"),
+        File::Spec->catdir("qt_settings_registry","unit")
     ]
 }

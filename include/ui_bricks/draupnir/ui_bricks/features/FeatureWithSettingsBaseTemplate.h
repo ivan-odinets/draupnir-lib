@@ -26,7 +26,7 @@
 #define FEATUREWITHSETTINGSBASETEMPLATE_H
 
 #include "draupnir/ui_bricks/features/FeatureBase.h"
-#include "draupnir/settings_registry/utils/ConditionalSettingsBundleBase.h"
+#include "draupnir/qt_settings_registry/utils/ConditionalSettingsBundleBase.h"
 
 namespace Draupnir::Ui::Features
 {

@@ -121,7 +121,7 @@ private slots:
         QFETCH(MessageCategories, mask);
         QFETCH(QVariant, result);
 
-        const auto actual = ValueSerializerTemplate<MessageCategories>::toQVariant(mask);
+        const auto actual = ValueSerializerTemplate<MessageCategories>::toVariant(mask);
         QCOMPARE(actual, result);
     }
 
