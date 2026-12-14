@@ -25,7 +25,7 @@
 #include <QtTest>
 
 #include "draupnir/qt_settings_registry/core/SettingsBundleTemplate.h"
-#include "draupnir/qt_settings_registry/utils/SettingsTraitsConcatenator.h"
+#include "draupnir/qt_settings_registry/utils/SettingsTraitsCollector.h"
 
 #include "draupnir-test/helpers/ConcurrencyTestHelpers.h"
 #include "draupnir-test/helpers/TypeHelpers.h"
@@ -57,7 +57,7 @@ public:
         QStringListSettingTrait
     >;
 
-    using SettingsSource = Draupnir::Settings::SettingsTraitsConcatenator<
+    using SettingsSource = Draupnir::Settings::SettingsTraitsCollector<
         SettingsBundle
     >::to<Draupnir::Settings::SettingsSourceMockTemplate>;
 

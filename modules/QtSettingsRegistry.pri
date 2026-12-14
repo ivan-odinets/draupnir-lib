@@ -44,6 +44,7 @@
         $$PWD/../include/qt_settings_registry/draupnir/qt_settings_registry/concepts/SettingsAvailabilityConcepts.h \
         $$PWD/../include/qt_settings_registry/draupnir/qt_settings_registry/concepts/SettingsBackendConcepts.h \
         $$PWD/../include/qt_settings_registry/draupnir/qt_settings_registry/concepts/SettingsBundleConcept.h \
+        $$PWD/../include/qt_settings_registry/draupnir/qt_settings_registry/concepts/SettingsDeclarationsConcepts.h \
         $$PWD/../include/qt_settings_registry/draupnir/qt_settings_registry/concepts/SettingsSerializationConcepts.h \
         $$PWD/../include/qt_settings_registry/draupnir/qt_settings_registry/concepts/SettingTraitConcept.h \
         \
@@ -63,16 +64,18 @@
         $$PWD/../include/qt_settings_registry/draupnir/qt_settings_registry/serialization/values/IntegerSerializerTemplate.h \
         $$PWD/../include/qt_settings_registry/draupnir/qt_settings_registry/serialization/values/PointSerializerTemplate.h \
         $$PWD/../include/qt_settings_registry/draupnir/qt_settings_registry/serialization/values/SizeSerializerTemplate.h \
+        $$PWD/../include/qt_settings_registry/draupnir/qt_settings_registry/serialization/values/QColorSerializer.h \
         $$PWD/../include/qt_settings_registry/draupnir/qt_settings_registry/serialization/values/QStringListSerializer.h \
         $$PWD/../include/qt_settings_registry/draupnir/qt_settings_registry/serialization/values/QStringSerializer.h \
         \
         $$PWD/../include/qt_settings_registry/draupnir/qt_settings_registry/traits/settings/templates/SettingTraitTemplate.h \
         $$PWD/../include/qt_settings_registry/draupnir/qt_settings_registry/traits/settings/templates/SizeSettingTraitTemplate.h \
         \
-        $$PWD/../include/qt_settings_registry/draupnir/qt_settings_registry/utils/ConditionalSettingsBundleBase.h \
+        $$PWD/../include/qt_settings_registry/draupnir/qt_settings_registry/utils/ComponentSettingsBundleResolver.h \
         $$PWD/../include/qt_settings_registry/draupnir/qt_settings_registry/utils/FlagsConfigStringSerializerTemplate.h \
-        $$PWD/../include/qt_settings_registry/draupnir/qt_settings_registry/utils/SettingsTraitsConcatenator.h \
-        $$PWD/../include/qt_settings_registry/draupnir/qt_settings_registry/utils/ValueTokenMappingTemplate.h
+        $$PWD/../include/qt_settings_registry/draupnir/qt_settings_registry/utils/SettingsTraitsCollector.h \
+        $$PWD/../include/qt_settings_registry/draupnir/qt_settings_registry/utils/ValueTokenMappingTemplate.h \
+        $$PWD/../include/qt_settings_registry/draupnir/qt_settings_registry/utils/WithSettings.h
 
     DISTFILES += \
         $$PWD/../docs/pages/qt_settings_registry/QtSettingsRegistry.dox \

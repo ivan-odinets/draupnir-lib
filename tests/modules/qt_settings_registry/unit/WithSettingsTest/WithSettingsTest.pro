@@ -8,6 +8,6 @@ include(../../../../pri/traits/SettingsTraits.pri)
 
 include(../../../../../modules/QtSettingsRegistry.pri)
 
-SOURCES +=  \
-    ConditionalSettingsBundleBaseTest.cpp
+SOURCES += \
+    WithSettingsTest.cpp
 

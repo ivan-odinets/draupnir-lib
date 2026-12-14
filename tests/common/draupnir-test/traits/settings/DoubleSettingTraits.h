@@ -69,13 +69,13 @@ public:
     static constexpr double defaultValue() { return 3.142; }
 
     static constexpr int significantDigits() { return 4; }
-    static constexpr double minimalValue() { return 0; }
-    static constexpr double maximalValue() { return 100; }
+    static constexpr double minimumValue() { return 0; }
+    static constexpr double maximumValue() { return 100; }
 };
 
 static_assert(Draupnir::Settings::SettingTraitConcept<RestrictedDoubleSettingTrait>);
-static_assert(Draupnir::Settings::SettingTrait::HasMinimalValue<RestrictedDoubleSettingTrait>);
-static_assert(Draupnir::Settings::SettingTrait::HasMaximalValue<RestrictedDoubleSettingTrait>);
+static_assert(Draupnir::Settings::SettingTrait::HasMinimumValue<RestrictedDoubleSettingTrait>);
+static_assert(Draupnir::Settings::SettingTrait::HasMaximumValue<RestrictedDoubleSettingTrait>);
 static_assert(Draupnir::Settings::SettingTrait::HasSignificantDigits<RestrictedDoubleSettingTrait>);
 
 /*! @class DoubleSettingTrait draupnir-test/traits/settings/DoubleSettingTrait.h
@@ -93,8 +93,8 @@ public:
 };
 
 static_assert(Draupnir::Settings::SettingTraitConcept<RestrictedDoubleSettingTrait>);
-static_assert(Draupnir::Settings::SettingTrait::HasMinimalValue<RestrictedDoubleSettingTrait>);
-static_assert(Draupnir::Settings::SettingTrait::HasMaximalValue<RestrictedDoubleSettingTrait>);
+static_assert(Draupnir::Settings::SettingTrait::HasMinimumValue<RestrictedDoubleSettingTrait>);
+static_assert(Draupnir::Settings::SettingTrait::HasMaximumValue<RestrictedDoubleSettingTrait>);
 
 #include "draupnir/qt_settings_registry/serialization/values/FloatingPointSerializerTemplate.h" // IWYU pragma: keep
 

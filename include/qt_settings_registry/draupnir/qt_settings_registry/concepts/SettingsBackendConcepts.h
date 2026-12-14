@@ -51,19 +51,25 @@ concept SettingsBackendConcept = requires(const Candidate& constObj, Candidate& 
 namespace SettingsBackend
 {
 
-/*! @concept CanPreserveConfig
+/*! @concept SupportsWriteControl
  *  @ingroup QtSettingsRegistry
- *  @brief Describes a settings backend supporting config-preservation mode.
+ *  @brief Describes a settings backend supporting runtime control over write operations.
+ *  @tparam Candidate Settings backend type to inspect.
  *
- *  @details The backend must satisfy @ref Draupnir::Settings::SettingsBackendConcept and provide methods for enabling and querying
- *           config preservation. */
+ *  @details The backend must satisfy @ref Draupnir::Settings::SettingsBackendConcept and provide
+ *           the following member functions:
+ *           - `setWritesEnabled(bool)` for enabling or disabling write operations;
+ *           - `writesEnabled()` for querying whether write operations are enabled.
+ *
+ * @note This concept verifies the presence and compatibility of the required member functions.
+ *       It does not verify their runtime behavior or thread-safety guarantees. */
 
 template<class Candidate>
-concept CanPreserveConfig =
+concept SupportsWriteControl =
     SettingsBackendConcept<Candidate> &&
     requires(const Candidate& constObj, Candidate& obj, bool arg) {
-        { obj.setPreserveConfig(arg) } -> std::same_as<void>;
-        { constObj.preserveConfig() } -> std::same_as<bool>;
+        { obj.setWritesEnabled(arg) } -> std::same_as<void>;
+        { constObj.writesEnabled() } -> std::same_as<bool>;
     };
 
 } // namespace Draupnir::Settings::SettingsBackend

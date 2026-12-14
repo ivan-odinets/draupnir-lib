@@ -39,42 +39,42 @@ using namespace Draupnir::Settings;
 static_assert(std::is_same_v<MinimumRestrictedIntSettingTrait::Value, int>);
 static_assert(MinimumRestrictedIntSettingTrait::settingKeyView() == "min_int_only");
 
-static_assert(SettingTrait::HasMinimalValue<MinimumRestrictedIntSettingTrait>);
-static_assert(!SettingTrait::HasMaximalValue<MinimumRestrictedIntSettingTrait>);
+static_assert(SettingTrait::HasMinimumValue<MinimumRestrictedIntSettingTrait>);
+static_assert(!SettingTrait::HasMaximumValue<MinimumRestrictedIntSettingTrait>);
 static_assert(!SettingTrait::HasSignificantDigits<MinimumRestrictedIntSettingTrait>);
 
 static_assert(MinimumRestrictedIntSettingTrait::defaultValue() == 42);
-static_assert(MinimumRestrictedIntSettingTrait::minimalValue() == 10);
+static_assert(MinimumRestrictedIntSettingTrait::minimumValue() == 10);
 
 // Maximum-only trait
 static_assert(std::is_same_v<MaximumRestrictedIntSettingTrait::Value, int>);
 static_assert(MaximumRestrictedIntSettingTrait::settingKeyView() == "max_int_only");
 
-static_assert(!SettingTrait::HasMinimalValue<MaximumRestrictedIntSettingTrait>);
-static_assert(SettingTrait::HasMaximalValue<MaximumRestrictedIntSettingTrait>);
+static_assert(!SettingTrait::HasMinimumValue<MaximumRestrictedIntSettingTrait>);
+static_assert(SettingTrait::HasMaximumValue<MaximumRestrictedIntSettingTrait>);
 static_assert(!SettingTrait::HasSignificantDigits<MaximumRestrictedIntSettingTrait>);
 
 static_assert(MaximumRestrictedIntSettingTrait::defaultValue() == 42);
-static_assert(MaximumRestrictedIntSettingTrait::maximalValue() == 100);
+static_assert(MaximumRestrictedIntSettingTrait::maximumValue() == 100);
 
 // Minimum and maximum trait
 static_assert(std::is_same_v<RestrictedIntSettingTrait::Value, int>);
 static_assert(RestrictedIntSettingTrait::settingKeyView() == "randomRestrictedInteger");
 
-static_assert(SettingTrait::HasMinimalValue<RestrictedIntSettingTrait>);
-static_assert(SettingTrait::HasMaximalValue<RestrictedIntSettingTrait>);
+static_assert(SettingTrait::HasMinimumValue<RestrictedIntSettingTrait>);
+static_assert(SettingTrait::HasMaximumValue<RestrictedIntSettingTrait>);
 static_assert(!SettingTrait::HasSignificantDigits<RestrictedIntSettingTrait>);
 
 static_assert(RestrictedIntSettingTrait::defaultValue() == 42);
-static_assert(RestrictedIntSettingTrait::minimalValue() == 10);
-static_assert(RestrictedIntSettingTrait::maximalValue() == 100);
+static_assert(RestrictedIntSettingTrait::minimumValue() == 10);
+static_assert(RestrictedIntSettingTrait::maximumValue() == 100);
 
 // Unrestricted short trait
 static_assert(std::is_same_v<ShortSettingTrait::Value, short>);
 static_assert(ShortSettingTrait::settingKeyView() == "randomShort");
 
-static_assert(!SettingTrait::HasMinimalValue<ShortSettingTrait>);
-static_assert(!SettingTrait::HasMaximalValue<ShortSettingTrait>);
+static_assert(!SettingTrait::HasMinimumValue<ShortSettingTrait>);
+static_assert(!SettingTrait::HasMaximumValue<ShortSettingTrait>);
 static_assert(!SettingTrait::HasSignificantDigits<ShortSettingTrait>);
 
 static_assert(ShortSettingTrait::defaultValue() == 42);
@@ -84,20 +84,20 @@ static_assert(std::is_same_v<RestrictedDoubleSettingTrait::Value, double>);
 static_assert(RestrictedDoubleSettingTrait::settingKeyView() == "randomRestrictedDouble");
 
 static_assert(RestrictedDoubleSettingTrait::defaultValue() == 3.142);
-static_assert(SettingTrait::HasMinimalValue<RestrictedDoubleSettingTrait>);
-static_assert(SettingTrait::HasMaximalValue<RestrictedDoubleSettingTrait>);
+static_assert(SettingTrait::HasMinimumValue<RestrictedDoubleSettingTrait>);
+static_assert(SettingTrait::HasMaximumValue<RestrictedDoubleSettingTrait>);
 static_assert(SettingTrait::HasSignificantDigits<RestrictedDoubleSettingTrait>);
 
-static_assert(RestrictedDoubleSettingTrait::minimalValue() == 0.0);
-static_assert(RestrictedDoubleSettingTrait::maximalValue() == 100.0);
+static_assert(RestrictedDoubleSettingTrait::minimumValue() == 0.0);
+static_assert(RestrictedDoubleSettingTrait::maximumValue() == 100.0);
 static_assert(RestrictedDoubleSettingTrait::significantDigits() == 4);
 
 // Rounded QPointF trait
 static_assert(std::is_same_v<RoundedQPointFSettingTrait::Value, QPointF>);
 static_assert(RoundedQPointFSettingTrait::settingKeyView() == "RoundedQPointF");
 
-static_assert(!SettingTrait::HasMinimalValue<RoundedQPointFSettingTrait>);
-static_assert(!SettingTrait::HasMaximalValue<RoundedQPointFSettingTrait>);
+static_assert(!SettingTrait::HasMinimumValue<RoundedQPointFSettingTrait>);
+static_assert(!SettingTrait::HasMaximumValue<RoundedQPointFSettingTrait>);
 static_assert(SettingTrait::HasSignificantDigits<RoundedQPointFSettingTrait>);
 
 static_assert(RoundedQPointFSettingTrait::significantDigits() == 2);
@@ -107,8 +107,8 @@ static_assert(RoundedQPointFSettingTrait::defaultValue().y() == qreal(4.2));
 // Rounded QSizeF trait
 static_assert(std::is_same_v<RoundedFloatingSizeTrait::Value, QSizeF>);
 
-static_assert(!SettingTrait::HasMinimalValue<RoundedFloatingSizeTrait>);
-static_assert(!SettingTrait::HasMaximalValue<RoundedFloatingSizeTrait>);
+static_assert(!SettingTrait::HasMinimumValue<RoundedFloatingSizeTrait>);
+static_assert(!SettingTrait::HasMaximumValue<RoundedFloatingSizeTrait>);
 static_assert(SettingTrait::HasSignificantDigits<RoundedFloatingSizeTrait>);
 
 static_assert(RoundedFloatingSizeTrait::significantDigits() == 4);
@@ -116,15 +116,15 @@ static_assert(RoundedFloatingSizeTrait::significantDigits() == 4);
 // Unrestricted double trait
 static_assert(std::is_same_v<DoubleSettingTrait::Value, double>);
 
-static_assert(!SettingTrait::HasMinimalValue<DoubleSettingTrait>);
-static_assert(!SettingTrait::HasMaximalValue<DoubleSettingTrait>);
+static_assert(!SettingTrait::HasMinimumValue<DoubleSettingTrait>);
+static_assert(!SettingTrait::HasMaximumValue<DoubleSettingTrait>);
 static_assert(!SettingTrait::HasSignificantDigits<DoubleSettingTrait>);
 
 // Unrestricted QSize trait
 static_assert(std::is_same_v<SizeSettingTrait::Value, QSize>);
 
-static_assert(!SettingTrait::HasMinimalValue<SizeSettingTrait>);
-static_assert(!SettingTrait::HasMaximalValue<SizeSettingTrait>);
+static_assert(!SettingTrait::HasMinimumValue<SizeSettingTrait>);
+static_assert(!SettingTrait::HasMaximumValue<SizeSettingTrait>);
 static_assert(!SettingTrait::HasSignificantDigits<SizeSettingTrait>);
 
 // Platform-specific
@@ -205,12 +205,12 @@ private slots:
             << (qint64)MinimumRestrictedIntSettingTrait::defaultValue()
             << QString("Failed to parse stored value for setting 'min_int_only'. The default (42) will be used. Reason: Cannot parse 'I AM RANDOM STUFF' as a decimal integer.");
         QTest::addRow("below_limit")
-            << QVariant(MinimumRestrictedIntSettingTrait::minimalValue() - 1)
+            << QVariant(MinimumRestrictedIntSettingTrait::minimumValue() - 1)
             << (qint64)MinimumRestrictedIntSettingTrait::defaultValue()
-            << QString("Value stored for setting 'min_int_only' (9) is below minimal allowed value (10). The default value (42) will be used.");
+            << QString("Value stored for setting 'min_int_only' (9) is below minimum allowed value (10). The default value (42) will be used.");
         QTest::addRow("minimum")
-            << QVariant(QString::number(MinimumRestrictedIntSettingTrait::minimalValue()))
-            << (qint64)MinimumRestrictedIntSettingTrait::minimalValue()
+            << QVariant(QString::number(MinimumRestrictedIntSettingTrait::minimumValue()))
+            << (qint64)MinimumRestrictedIntSettingTrait::minimumValue()
             << QString("");
         QTest::addRow("above_minimum")
             << QVariant("50")
@@ -256,7 +256,7 @@ private slots:
         QTest::addRow("above_limit")
             << QVariant("101")
             << (qint64)MaximumRestrictedIntSettingTrait::defaultValue()
-            << QString("Value stored for setting 'max_int_only' (101) is above maximal allowed value (100). The default value (42) will be used.");
+            << QString("Value stored for setting 'max_int_only' (101) is above maximum allowed value (100). The default value (42) will be used.");
         QTest::addRow("maximum")
             << QVariant("100")
             << (qint64)100
@@ -303,29 +303,29 @@ private slots:
             << (qint64)RestrictedIntSettingTrait::defaultValue()
             << QString("Failed to parse stored value for setting 'randomRestrictedInteger'. The default (42) will be used. Reason: Cannot parse 'I AM RANDOM STUFF' as a decimal integer.");
         QTest::addRow("below_limit")
-            << QVariant(RestrictedIntSettingTrait::minimalValue() - 1)
+            << QVariant(RestrictedIntSettingTrait::minimumValue() - 1)
             << (qint64)RestrictedIntSettingTrait::defaultValue()
-            << QString("Value stored for setting 'randomRestrictedInteger' (9) is below minimal allowed value (10). The default value (42) will be used.");
+            << QString("Value stored for setting 'randomRestrictedInteger' (9) is below minimum allowed value (10). The default value (42) will be used.");
         QTest::addRow("minimum")
-            << QVariant(QString::number(RestrictedIntSettingTrait::minimalValue()))
-            << (qint64)RestrictedIntSettingTrait::minimalValue()
+            << QVariant(QString::number(RestrictedIntSettingTrait::minimumValue()))
+            << (qint64)RestrictedIntSettingTrait::minimumValue()
             << QString("");
         QTest::addRow("above_minimum")
-            << QVariant(QString::number(RestrictedIntSettingTrait::minimalValue()+1))
-            << (qint64)RestrictedIntSettingTrait::minimalValue()+1
+            << QVariant(QString::number(RestrictedIntSettingTrait::minimumValue()+1))
+            << (qint64)RestrictedIntSettingTrait::minimumValue()+1
             << QString("");
         QTest::addRow("maximum")
-            << QVariant(QString::number(RestrictedIntSettingTrait::maximalValue()))
-            << (qint64)RestrictedIntSettingTrait::maximalValue()
+            << QVariant(QString::number(RestrictedIntSettingTrait::maximumValue()))
+            << (qint64)RestrictedIntSettingTrait::maximumValue()
             << QString("");
         QTest::addRow("below_maximum")
-            << QVariant(QString::number(RestrictedIntSettingTrait::maximalValue()-1))
-            << (qint64)RestrictedIntSettingTrait::maximalValue()-1
+            << QVariant(QString::number(RestrictedIntSettingTrait::maximumValue()-1))
+            << (qint64)RestrictedIntSettingTrait::maximumValue()-1
             << QString("");
         QTest::addRow("max_int")
             << QVariant(QString::number(std::numeric_limits<int>::max()))
             << (qint64)RestrictedIntSettingTrait::defaultValue()
-            << QString("Value stored for setting 'randomRestrictedInteger' (2147483647) is above maximal allowed value (100). The default value (42) will be used.");
+            << QString("Value stored for setting 'randomRestrictedInteger' (2147483647) is above maximum allowed value (100). The default value (42) will be used.");
         QTest::addRow("above_max_int")
             << QVariant(QString::number(std::numeric_limits<qint64>::max()))
             << (qint64)RestrictedIntSettingTrait::defaultValue()
@@ -333,7 +333,7 @@ private slots:
         QTest::addRow("min_int")
             << QVariant(QString::number(std::numeric_limits<int>::min()))
             << (qint64)RestrictedIntSettingTrait::defaultValue()
-            << QString("Value stored for setting 'randomRestrictedInteger' (-2147483648) is below minimal allowed value (10). The default value (42) will be used.");
+            << QString("Value stored for setting 'randomRestrictedInteger' (-2147483648) is below minimum allowed value (10). The default value (42) will be used.");
         QTest::addRow("below_min_int")
             << QVariant(QString::number(std::numeric_limits<qint64>::min()))
             << (qint64)RestrictedIntSettingTrait::defaultValue()
@@ -533,14 +533,14 @@ private slots:
             << RestrictedDoubleSettingTrait::defaultValue()
             << QStringList{
                    "Rounded stored value for setting 'randomRestrictedDouble' of type 'double' (100.09) to 4 significant digits (100.1).",
-                   "Value stored for setting 'randomRestrictedDouble' (100.1) is above maximal allowed value (100). The default value (3.142) will be used."
+                   "Value stored for setting 'randomRestrictedDouble' (100.1) is above maximum allowed value (100). The default value (3.142) will be used."
                };
         QTest::addRow("below_minimum_after_rounding")
             << QVariant("-1.234567")
             << RestrictedDoubleSettingTrait::defaultValue()
             << QStringList{
                    "Rounded stored value for setting 'randomRestrictedDouble' of type 'double' (-1.234567) to 4 significant digits (-1.235).",
-                   "Value stored for setting 'randomRestrictedDouble' (-1.235) is below minimal allowed value (0). The default value (3.142) will be used."
+                   "Value stored for setting 'randomRestrictedDouble' (-1.235) is below minimum allowed value (0). The default value (3.142) will be used."
                };
         QTest::addRow("rounding_failure")
             << QVariant::fromValue(std::numeric_limits<double>::max())
@@ -591,9 +591,9 @@ private slots:
 
     void test_writing_values() {
         // When
-        RestrictedDoubleSerializer::set(&mockBackend, 1.3456789);
-        DoubleSerializer::set(&mockBackend, 1.2);
-        QSizeSerializer::set(&mockBackend, QSize(4444, 4444));
+        RestrictedDoubleSerializer::save(&mockBackend, 1.3456789);
+        DoubleSerializer::save(&mockBackend, 1.2);
+        QSizeSerializer::save(&mockBackend, QSize(4444, 4444));
 
         // Than
         QCOMPARE(mockBackend.getVariant<RestrictedDoubleSettingTrait>().toString(), "1.346");
@@ -602,16 +602,16 @@ private slots:
     }
 
     void test_writing_boundary_values() {
-        MinimumRestrictedIntSerializer::set(&mockBackend, 10);
+        MinimumRestrictedIntSerializer::save(&mockBackend, 10);
         QCOMPARE(mockBackend.getVariant<MinimumRestrictedIntSettingTrait>().toString(), "10");
 
-        MaximumRestrictedIntSerializer::set(&mockBackend, 100);
+        MaximumRestrictedIntSerializer::save(&mockBackend, 100);
         QCOMPARE(mockBackend.getVariant<MaximumRestrictedIntSettingTrait>().toString(), "100");
 
-        RestrictedIntSerializer::set(&mockBackend, 10);
+        RestrictedIntSerializer::save(&mockBackend, 10);
         QCOMPARE(mockBackend.getVariant<RestrictedIntSettingTrait>().toString(), "10");
 
-        RestrictedIntSerializer::set(&mockBackend, 100);
+        RestrictedIntSerializer::save(&mockBackend, 100);
         QCOMPARE(mockBackend.getVariant<RestrictedIntSettingTrait>().toString(), "100");
     }
 
@@ -620,8 +620,8 @@ private slots:
         QVERIFY(mockBackend.getVariant<RoundedQPointFSettingTrait>().toString() != "4.2:4.2");
 
         // When
-        RestrictedDoubleSerializer::set(&mockBackend, 3.4567891234);
-        RoundedQPointFSerializer::set(&mockBackend, QPointF(4.21,4.19));
+        RestrictedDoubleSerializer::save(&mockBackend, 3.4567891234);
+        RoundedQPointFSerializer::save(&mockBackend, QPointF(4.21,4.19));
         // Than
         QCOMPARE(mockBackend.getVariant<RestrictedDoubleSettingTrait>().toString(), "3.457");
         QCOMPARE(mockBackend.getVariant<RoundedQPointFSettingTrait>().toString(), "4.2:4.2");
@@ -634,7 +634,7 @@ private slots:
         // Given
         QVERIFY(mockBackend.getVariant<RoundedFloatingSizeTrait>().toString() != "4.1664727x2.2345212");
         // When
-        RoundedQSizeFSerializer::set(&mockBackend, QSizeF(4.1664727,2.2345212));
+        RoundedQSizeFSerializer::save(&mockBackend, QSizeF(4.1664727,2.2345212));
         // Then
         QCOMPARE(mockBackend.getVariant<RoundedFloatingSizeTrait>().toString(), "4.166x2.235");
         QCOMPARE(RoundedQSizeFSerializer::load(&mockBackend), QSizeF(4.166, 2.235));

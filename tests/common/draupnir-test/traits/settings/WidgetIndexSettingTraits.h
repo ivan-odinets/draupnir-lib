@@ -40,7 +40,7 @@ public:
     static constexpr int defaultValue() { return 0; }
 };
 
-static_assert(Draupnir::Settings::PrimitiveSettingTraitConcept<WidgetIndexSettingTrait>);
+static_assert(Draupnir::Settings::SingleKeySettingTraitConcept<WidgetIndexSettingTrait>);
 
 #include "draupnir/qt_settings_registry/serialization/values/IntegerSerializerTemplate.h" // IWYU pragma: keep
 

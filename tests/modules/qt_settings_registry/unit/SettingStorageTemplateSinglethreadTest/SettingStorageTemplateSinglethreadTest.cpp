@@ -67,7 +67,7 @@ private slots:
     void test_value_changed_updates() {
         // Given
         ValueReceiverProbeTemplate<void> probe;
-        QObject::connect(settingStorage, &Draupnir::Settings::SettingStorageTemplateBase::valueChanged,
+        QObject::connect(settingStorage, &Draupnir::Settings::SettingStorageNotifier::valueChanged,
                          &probe, [&probe]() { probe.call(); });
         // When
         settingStorage->set(42.42);
@@ -84,7 +84,7 @@ private slots:
         // Given
         settingStorage->set(42.42);
         ValueReceiverProbeTemplate<void> probe;
-        QObject::connect(settingStorage, &Draupnir::Settings::SettingStorageTemplateBase::valueChanged,
+        QObject::connect(settingStorage, &Draupnir::Settings::SettingStorageNotifier::valueChanged,
                          &probe, [&probe]() { probe.call(); });
         // When
         settingStorage->set(42.42);

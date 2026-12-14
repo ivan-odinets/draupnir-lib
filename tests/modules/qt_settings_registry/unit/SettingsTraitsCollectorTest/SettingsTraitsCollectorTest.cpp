@@ -22,7 +22,7 @@
  *
  */
 
-#include "draupnir/qt_settings_registry/utils/SettingsTraitsConcatenator.h"
+#include "draupnir/qt_settings_registry/utils/SettingsTraitsCollector.h"
 
 #include <QtTest>
 
@@ -57,16 +57,16 @@ public:
 
 using namespace Draupnir::Settings;
 
-/*! @class SettingsTraitsConcatenatorTest tests/modules/settings_registry/unit/SettingsTraitsConcatenatorTest/SettingsTraitsConcatenatorTest.cpp
+/*! @class SettingsTraitsCollectorTest tests/modules/qt_settings_registry/unit/SettingsTraitsCollectorTest/SettingsTraitsCollectorTest.cpp
  *  @ingroup QtSettingsRegistryTests
- *  @brief Unit test for @ref Draupnir::Settings::SettingsTraitsConcatenator. */
+ *  @brief Unit test for @ref Draupnir::Settings::SettingsTraitsCollector. */
 
-class SettingsTraitsConcatenatorTest final : public QObject
+class SettingsTraitsCollectorTest final : public QObject
 {
     Q_OBJECT
 private slots:
     void test_random_stuff_is_handled() {
-        using ResultingConcatenator = Draupnir::Settings::SettingsTraitsConcatenator<
+        using ResultingConcatenator = Draupnir::Settings::SettingsTraitsCollector<
             void, double, QStringList, std::tuple<QString, QObject*>
         >;
 
@@ -75,7 +75,7 @@ private slots:
     }
 
     void test_complex_bundle_building() {
-        using Result = Draupnir::Settings::SettingsTraitsConcatenator<
+        using Result = Draupnir::Settings::SettingsTraitsCollector<
             Draupnir::Settings::SettingsBundleTemplate<
                 QStringSettingTrait,
                 DoubleSettingTrait,
@@ -92,7 +92,7 @@ private slots:
 
     void test_empty_bundle_merge() {
         // And from Empty Bundles we should get empty bundles...
-        using Result = Draupnir::Settings::SettingsTraitsConcatenator<
+        using Result = Draupnir::Settings::SettingsTraitsCollector<
             Draupnir::Settings::SettingsBundleTemplate<>,
             Draupnir::Settings::SettingsBundleTemplate<>,
             Draupnir::Settings::SettingsBundleTemplate<>
@@ -102,7 +102,7 @@ private slots:
     }
 
     void test_bundle_extraction_and_merge() {
-        using Result = Draupnir::Settings::SettingsTraitsConcatenator<
+        using Result = Draupnir::Settings::SettingsTraitsCollector<
             ClassWithBundle,
             ClassWithoutBundle,
             OtherClassWithBundle,
@@ -119,7 +119,7 @@ private slots:
     }
 
     void test_merging_into_registry() {
-        using Result = Draupnir::Settings::SettingsTraitsConcatenator<
+        using Result = Draupnir::Settings::SettingsTraitsCollector<
             ClassWithBundle,
             ClassWithoutBundle,
             Draupnir::Settings::SettingsBundleTemplate<>,
@@ -133,6 +133,6 @@ private slots:
     }
 };
 
-QTEST_MAIN(SettingsTraitsConcatenatorTest)
+QTEST_MAIN(SettingsTraitsCollectorTest)
 
-#include "SettingsTraitsConcatenatorTest.moc"
+#include "SettingsTraitsCollectorTest.moc"

@@ -134,21 +134,21 @@ concept HasConstexprDefaultValueMethod =
         typename std::bool_constant<(Candidate::defaultValue(), true)>;
     };
 
-/*! @concept DeclaresMinimalValueMethod draupnir/qt_settings_registry/concepts/SettingTraitConcept.h
+/*! @concept DeclaresMinimumValueMethod draupnir/qt_settings_registry/concepts/SettingTraitConcept.h
  *  @ingroup QtSettingsRegistry
- *  @brief Checks whether `Candidate` declares an accessible static `minimalValue()` method.
+ *  @brief Checks whether `Candidate` declares an accessible static `minimumValue()` method.
  *
- *  @details This concept checks only whether the expression `Candidate::minimalValue()` is valid. It does not validate
+ *  @details This concept checks only whether the expression `Candidate::minimumValue()` is valid. It does not validate
  *           the returned type, constant-expression usability, or semantic correctness of the declared minimum. */
 
 template<class Candidate>
-concept DeclaresMinimalValueMethod = requires {
-    Candidate::minimalValue();
+concept DeclaresMinimumValueMethod = requires {
+    Candidate::minimumValue();
 };
 
 /*! @concept HasMinimalValue draupnir/qt_settings_registry/concepts/SettingTraitConcept.h
  *  @ingroup QtSettingsRegistry
- *  @brief Requires `Candidate` to provide a valid compile-time `minimalValue()` interface.
+ *  @brief Requires `Candidate` to provide a valid compile-time `minimumValue()` interface.
  *
  *  @details The method must:
  *           - be publicly accessible and static;
@@ -156,14 +156,14 @@ concept DeclaresMinimalValueMethod = requires {
  *           - be usable in a constant expression. */
 
 template<class Candidate>
-concept HasMinimalValue =
-    DeclaresMinimalValueMethod<Candidate> &&
+concept HasMinimumValue =
+    DeclaresMinimumValueMethod<Candidate> &&
     requires {
-        { Candidate::minimalValue() } -> std::same_as<typename Candidate::Value>;
-        typename std::bool_constant<(Candidate::minimalValue(), true)>;
+        { Candidate::minimumValue() } -> std::same_as<typename Candidate::Value>;
+        typename std::bool_constant<(Candidate::minimumValue(), true)>;
     };
 
-/*! @concept DeclaresMaximalValueMethod draupnir/qt_settings_registry/concepts/SettingTraitConcept.h
+/*! @concept DeclaresMaximumValueMethod draupnir/qt_settings_registry/concepts/SettingTraitConcept.h
  *  @ingroup QtSettingsRegistry
  *  @brief Checks whether `Candidate` declares an accessible static `maximalValue()` method.
  *
@@ -171,13 +171,13 @@ concept HasMinimalValue =
  *           the returned type, constant-expression usability, or semantic correctness of the declared maximum. */
 
 template<class Candidate>
-concept DeclaresMaximalValueMethod = requires {
-    Candidate::maximalValue();
+concept DeclaresMaximumValueMethod = requires {
+    Candidate::maximumValue();
 };
 
-/*! @concept HasMaximalValue draupnir/qt_settings_registry/concepts/SettingTraitConcept.h
+/*! @concept HasMaximumValue draupnir/qt_settings_registry/concepts/SettingTraitConcept.h
  *  @ingroup QtSettingsRegistry
- *  @brief Requires `Candidate` to provide a valid compile-time `maximalValue()` interface.
+ *  @brief Requires `Candidate` to provide a valid compile-time `maximumValue()` interface.
  *
  *  @details The method must:
  *           - be publicly accessible and static;
@@ -185,11 +185,11 @@ concept DeclaresMaximalValueMethod = requires {
  *           - be usable in a constant expression. */
 
 template<class Candidate>
-concept HasMaximalValue =
-    DeclaresMaximalValueMethod<Candidate> &&
+concept HasMaximumValue =
+    DeclaresMaximumValueMethod<Candidate> &&
     requires {
-        { Candidate::maximalValue() } -> std::same_as<typename Candidate::Value>;
-        typename std::bool_constant<(Candidate::maximalValue(), true)>;
+        { Candidate::maximumValue() } -> std::same_as<typename Candidate::Value>;
+        typename std::bool_constant<(Candidate::maximumValue(), true)>;
     };
 
 /*! @concept HasSignificantDigits draupnir/qt_settings_registry/concepts/SettingTraitConcept.h
@@ -357,18 +357,18 @@ static consteval bool hasValidSettingTraitValuePolicies()
         return false;
     }
 
-    constexpr bool declaresMinimalValue = DeclaresMinimalValueMethod<Trait>;
-    constexpr bool declaresMaximalValue = DeclaresMaximalValueMethod<Trait>;
+    constexpr bool declaresMinimumValue = DeclaresMinimumValueMethod<Trait>;
+    constexpr bool declaresMaximumValue = DeclaresMaximumValueMethod<Trait>;
 
-    // If we have neither SettingTrait::minimalValue() nor SettingTrait::maximalValue() - we are fine with value-related stuff.
-    if constexpr (declaresMinimalValue || declaresMaximalValue) {
-        // Ok, we have either SettingTrait::minimalValue() or SettingTrait::maximalValue() - than Trait::Value should be comparable.
+    // If we have neither SettingTrait::minimumValue() nor SettingTrait::maximumValue() - we are fine with value-related stuff.
+    if constexpr (declaresMinimumValue || declaresMaximumValue) {
+        // Ok, we have either SettingTrait::minimumValue() or SettingTrait::maximumValue() - than Trait::Value should be comparable.
         constexpr bool comparableValue =
             draupnir::utils::less_than_comparable<typename Trait::Value, typename Trait::Value>;
         if constexpr (!comparableValue) {
             if constexpr (ShouldAssert)
                 static_assert(comparableValue,
-                    "SettingTrait::Value must be less-than comparable when minimalValue() or maximalValue() is declared.");
+                    "SettingTrait::Value must be less-than comparable when minimumValue() or maximumValue() is declared.");
             return false;
         }
 
@@ -376,59 +376,59 @@ static consteval bool hasValidSettingTraitValuePolicies()
         if constexpr (!HasConstexprDefaultValueMethod<Trait>) {
             if constexpr (ShouldAssert)
                 static_assert(HasConstexprDefaultValueMethod<Trait>,
-                    "SettingTrait::defaultValue() must be static constexpr when minimalValue() or maximalValue() is declared.");
+                    "SettingTrait::defaultValue() must be static constexpr when minimumValue() or maximumValue() is declared.");
             return false;
         }
 
         // Ok, we have SettingTrait::minimalValue() lets validate this part.
-        if constexpr (declaresMinimalValue) {
-            if constexpr (!HasMinimalValue<Trait>) {
+        if constexpr (declaresMinimumValue) {
+            if constexpr (!HasMinimumValue<Trait>) {
                 if constexpr (ShouldAssert)
-                    static_assert(HasMinimalValue<Trait>,
-                        "SettingTrait::minimalValue() must be static constexpr and return exactly Value.");
+                    static_assert(HasMinimumValue<Trait>,
+                        "SettingTrait::minimumValue() must be static constexpr and return exactly Value.");
                 return false;
             }
 
             constexpr bool minConstexprComparable = requires {
-                typename std::bool_constant<(Trait::defaultValue() < Trait::minimalValue())>;
+                typename std::bool_constant<(Trait::defaultValue() < Trait::minimumValue())>;
             };
             if constexpr (!minConstexprComparable) {
                 if constexpr (ShouldAssert)
                     static_assert(minConstexprComparable,
-                        "SettingTrait::defaultValue() and SettingTrait::minimalValue() must be comparable in a constant expression.");
+                        "SettingTrait::defaultValue() and SettingTrait::minimumValue() must be comparable in a constant expression.");
                 return false;
             }
 
-            if constexpr (Trait::defaultValue() < Trait::minimalValue()) {
+            if constexpr (Trait::defaultValue() < Trait::minimumValue()) {
                 if constexpr (ShouldAssert)
                     static_assert(false,
-                        "SettingTrait::defaultValue() must not be less than SettingTrait::minimalValue().");
+                        "SettingTrait::defaultValue() must not be less than SettingTrait::minimumValue().");
                 return false;
             }
         }
 
-        if constexpr (declaresMaximalValue) {
-            if constexpr (!HasMaximalValue<Trait>) {
+        if constexpr (declaresMaximumValue) {
+            if constexpr (!HasMaximumValue<Trait>) {
                 if constexpr (ShouldAssert)
-                    static_assert(HasMaximalValue<Trait>,
-                        "SettingTrait::maximalValue() must be static constexpr and return exactly Value.");
+                    static_assert(HasMaximumValue<Trait>,
+                        "SettingTrait::maximumValue() must be static constexpr and return exactly Value.");
                 return false;
             }
 
             constexpr bool maxConstexprComparable = requires {
-                typename std::bool_constant<(Trait::maximalValue() < Trait::defaultValue())>;
+                typename std::bool_constant<(Trait::maximumValue() < Trait::defaultValue())>;
             };
             if constexpr (!maxConstexprComparable) {
                 if constexpr (ShouldAssert)
                     static_assert(maxConstexprComparable,
-                        "SettingTrait::maximalValue() and SettingTrait::defaultValue() must be comparable in a constant expression.");
+                        "SettingTrait::maximumValue() and SettingTrait::defaultValue() must be comparable in a constant expression.");
                 return false;
             }
 
-            if constexpr (Trait::maximalValue() < Trait::defaultValue()) {
+            if constexpr (Trait::maximumValue() < Trait::defaultValue()) {
                 if constexpr (ShouldAssert)
                     static_assert(false,
-                        "SettingTrait::defaultValue() must not exceed SettingTrait::maximalValue().");
+                        "SettingTrait::defaultValue() must not exceed SettingTrait::maximumValue().");
                 return false;
             }
         }
@@ -493,7 +493,7 @@ static consteval bool validateSettingTrait()
  *           A type exposing neither persistent-key interface, exposing both interfaces simultaneously, exposing an invalid
  *           persistent-key interface, or violating any setting-trait semantic invariant does not satisfy this concept.
  *
- *           @ref PrimitiveSettingTraitConcept and @ref ComplexSettingTraitConcept refine this concept for the corresponding
+ *           @ref SingleKeySettingTraitConcept and @ref MultiKeySettingTraitConcept refine this concept for the corresponding
  *           persistence layouts. */
 
 template<class Candidate>
@@ -507,7 +507,7 @@ concept SettingTraitConcept =
         SettingTrait::HasSettingKeyViewsArrayMethod<Candidate>
         );
 
-/*! @concept PrimitiveSettingTraitConcept draupnir/qt_settings_registry/concepts/SettingTraitConcept.h
+/*! @concept SingleKeySettingTraitConcept draupnir/qt_settings_registry/concepts/SettingTraitConcept.h
  *  @ingroup QtSettingsRegistry
  *  @brief Refines @ref SettingTraitConcept for setting traits represented by a single persistent backend key.
  *
@@ -518,13 +518,13 @@ concept SettingTraitConcept =
  *           backend entry. */
 
 template<class Candidate>
-concept PrimitiveSettingTraitConcept =
+concept SingleKeySettingTraitConcept =
     SettingTraitConcept<Candidate> &&
     SettingTrait::HasSettingKeyViewMethod<Candidate>;
 
-DRAUPNIR_DEFINE_CONCEPT_ADAPTER(PrimitiveSettingTraitConcept, Adapter)
+DRAUPNIR_DEFINE_CONCEPT_ADAPTER(SingleKeySettingTraitConcept, Adapter)
 
-/*! @concept ComplexSettingTraitConcept draupnir/qt_settings_registry/concepts/SettingTraitConcept.h
+/*! @concept MultiKeySettingTraitConcept draupnir/qt_settings_registry/concepts/SettingTraitConcept.h
  *  @ingroup QtSettingsRegistry
  *  @brief Refines @ref SettingTraitConcept for setting traits represented by multiple persistent backend keys.
  *
@@ -535,18 +535,9 @@ DRAUPNIR_DEFINE_CONCEPT_ADAPTER(PrimitiveSettingTraitConcept, Adapter)
  *           The returned array describes all persistent backend keys used to represent the logical setting. */
 
 template<class Candidate>
-concept ComplexSettingTraitConcept =
+concept MultiKeySettingTraitConcept =
     SettingTraitConcept<Candidate> &&
     SettingTrait::HasSettingKeyViewsArrayMethod<Candidate>;
-
-/*! @concept HasNestedSettingTrait draupnir/qt_settings_registry/concepts/SettingTraitConcept.h
- *  @ingroup QtSettingsRegistry
- *  @brief Requires `Candidate` to expose a nested `SettingTrait` type satisfying @ref SettingTraitConcept. */
-
-template<class Candidate>
-concept HasNestedSettingTrait =
-    requires { typename Candidate::SettingTrait; } &&
-    SettingTraitConcept<typename Candidate::SettingTrait>;
 
 } // namespace Draupnir::Settings
 

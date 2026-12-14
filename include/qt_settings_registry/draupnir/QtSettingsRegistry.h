@@ -36,6 +36,7 @@
 #include "draupnir/qt_settings_registry/concepts/SettingsAvailabilityConcepts.h"  // IWYU pragma: keep
 #include "draupnir/qt_settings_registry/concepts/SettingsBackendConcepts.h"       // IWYU pragma: keep
 #include "draupnir/qt_settings_registry/concepts/SettingsBundleConcept.h"         // IWYU pragma: keep
+#include "draupnir/qt_settings_registry/concepts/SettingsDeclarationsConcepts.h"  // IWYU pragma: keep
 #include "draupnir/qt_settings_registry/concepts/SettingsSerializationConcepts.h" // IWYU pragma: keep
 #include "draupnir/qt_settings_registry/concepts/SettingTraitConcept.h"           // IWYU pragma: keep
 
@@ -52,12 +53,30 @@
 // Serialization
 #include "draupnir/qt_settings_registry/serialization/SettingTraitSerializerTemplate.h"          // IWYU pragma: keep
 #include "draupnir/qt_settings_registry/serialization/ValueSerializerTemplate.h"                 // IWYU pragma: keep
+
+// Serialization -> Values
+#include "draupnir/qt_settings_registry/serialization/values/BoolSerializer.h"                   // IWYU pragma: keep
 #include "draupnir/qt_settings_registry/serialization/values/FlagsValueSerializerTemplate.h"     // IWYU pragma: keep
-#include "draupnir/qt_settings_registry/serialization/values/IntegerSerializerTemplate.h"         // IWYU pragma: keep
-#include "draupnir/qt_settings_registry/serialization/values/SizeSerializerTemplate.h"                  // IWYU pragma: keep
+#include "draupnir/qt_settings_registry/serialization/values/FloatingPointSerializerTemplate.h"  // IWYU pragma: keep
+#include "draupnir/qt_settings_registry/serialization/values/IntegerSerializerTemplate.h"        // IWYU pragma: keep
+#include "draupnir/qt_settings_registry/serialization/values/PointSerializerTemplate.h"          // IWYU pragma: keep
+#include "draupnir/qt_settings_registry/serialization/values/QStringListSerializer.h"            // IWYU pragma: keep
+#include "draupnir/qt_settings_registry/serialization/values/QStringSerializer.h"                // IWYU pragma: keep
+#include "draupnir/qt_settings_registry/serialization/values/SizeSerializerTemplate.h"           // IWYU pragma: keep
+
+#ifdef QT_GUI_LIB
+    #include "draupnir/qt_settings_registry/serialization/values/QColorSerializer.h"             // IWYU pragma: keep
+#endif
+
+#if defined(QT_NETWORK_LIB)
+    #include "draupnir/qt_settings_registry/serialization/values/QNetworkProxySerializer.h"      // IWYU pragma: keep
+#endif // QT_NETWORK_LIB
 
 // Utils
-#include "draupnir/qt_settings_registry/utils/ConditionalSettingsBundleBase.h"    // IWYU pragma: keep
-#include "draupnir/qt_settings_registry/utils/SettingsTraitsConcatenator.h"       // IWYU pragma: keep
+#include "draupnir/qt_settings_registry/utils/ComponentSettingsBundleResolver.h"     // IWYU pragma: keep
+#include "draupnir/qt_settings_registry/utils/FlagsConfigStringSerializerTemplate.h" // IWYU pragma: keep
+#include "draupnir/qt_settings_registry/utils/SettingsTraitsCollector.h"             // IWYU pragma: keep
+#include "draupnir/qt_settings_registry/utils/ValueTokenMappingTemplate.h"           // IWYU pragma: keep
+#include "draupnir/qt_settings_registry/utils/WithSettings.h"                        // IWYU pragma: keep
 
 #endif // DRAUPNIR_QT_SETTINGSREGISTRY_H

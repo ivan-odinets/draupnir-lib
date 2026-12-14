@@ -46,7 +46,7 @@ namespace Draupnir::Settings
  *           whose persistence layout is not supported by a provided specialization.
  *
  *           A default specialization is provided for setting traits satisfying
- *           @ref PrimitiveSettingTraitConcept. Such traits are represented by a single persistent backend key exposed through
+ *           @ref SingleKeySettingTraitConcept. Such traits are represented by a single persistent backend key exposed through
  *           `settingKeyView()`.
  *
  *           The primitive specialization:
@@ -78,10 +78,10 @@ class SettingTraitSerializerTemplate
 {
     static_assert(!std::is_same_v<Trait, Trait>,
         "SettingTraitSerializerTemplate must be specialized for any Trait which is not "
-        "Draupnir::Settings::PrimitiveSettingTraitConcept");
+        "Draupnir::Settings::SingleKeySettingTraitConcept");
 };
 
-template<PrimitiveSettingTraitConcept Trait>
+template<SingleKeySettingTraitConcept Trait>
 class SettingTraitSerializerTemplate<Trait>
 {
 private:
@@ -172,7 +172,7 @@ public:
      *  @param settings Pointer to the backend (must not be nullptr).
      *  @return The deserialized and, if applicable, rounded setting value on success, otherwise the trait's default value.
      *  @details If the persistent backend entry does not exist, the trait's default value is written to the backend
-     *           through set() and returned to the caller.
+     *           through @ref save() and returned to the caller.
      *
      *           Otherwise, the stored value is retrieved using the persistent key declared by the setting trait and
      *           deserialized through @ref ValueSerializerTemplate.
@@ -212,7 +212,7 @@ public:
         Q_ASSERT_X(settings, Q_FUNC_INFO, "Provided settings pointer is nullptr.");
 
         if (!settings->contains(_settingKeyString())) {
-            set<Backend>(settings, Trait::defaultValue());
+            save<Backend>(settings, Trait::defaultValue());
             return Trait::defaultValue();
         }
 
@@ -253,34 +253,34 @@ public:
             }
         }
 
-        static constexpr bool hasMinimalValueMethod = Draupnir::Settings::SettingTrait::HasMinimalValue<Trait>;
-        static constexpr bool hasMaximalValueMethod = Draupnir::Settings::SettingTrait::HasMaximalValue<Trait>;
+        static constexpr bool hasMinimumValueMethod = Draupnir::Settings::SettingTrait::HasMinimumValue<Trait>;
+        static constexpr bool HasMaximumValueMethod = Draupnir::Settings::SettingTrait::HasMaximumValue<Trait>;
 
-        if constexpr (hasMinimalValueMethod || hasMaximalValueMethod) {
+        if constexpr (hasMinimumValueMethod || HasMaximumValueMethod) {
             static_assert(Draupnir::Settings::SettingTrait::Private::validateSettingTrait<Trait, true>());
 
-            if constexpr (hasMinimalValueMethod) {
-                if (value < Trait::minimalValue()) {
-                    const QString minimalValueString = _valueToString(Trait::minimalValue());
+            if constexpr (hasMinimumValueMethod) {
+                if (value < Trait::minimumValue()) {
+                    const QString minimumValueString = _valueToString(Trait::minimumValue());
                     const QString defaultValueString = _valueToString(Trait::defaultValue());
                     const QString valueString = _valueToString(value);
                     qWarning().noquote()
-                        << QObject::tr("Value stored for setting '%1' (%2) is below minimal allowed value (%3). The default value "
+                        << QObject::tr("Value stored for setting '%1' (%2) is below minimum allowed value (%3). The default value "
                                        "(%4) will be used."
-                        ).arg(_settingKeyString(), valueString, minimalValueString, defaultValueString);
+                        ).arg(_settingKeyString(), valueString, minimumValueString, defaultValueString);
                     return Trait::defaultValue();
                 }
             }
 
-            if constexpr (hasMaximalValueMethod) {
-                if (Trait::maximalValue() < value) {
-                    const QString maximalValueString = _valueToString(Trait::maximalValue());
+            if constexpr (HasMaximumValueMethod) {
+                if (Trait::maximumValue() < value) {
+                    const QString maximumValueString = _valueToString(Trait::maximumValue());
                     const QString defaultValueString = _valueToString(Trait::defaultValue());
                     const QString valueString = _valueToString(value);
                     qWarning().noquote()
-                        << QObject::tr("Value stored for setting '%1' (%2) is above maximal allowed value (%3). The default value "
+                        << QObject::tr("Value stored for setting '%1' (%2) is above maximum allowed value (%3). The default value "
                                        "(%4) will be used."
-                        ).arg(_settingKeyString(), valueString, maximalValueString, defaultValueString);
+                        ).arg(_settingKeyString(), valueString, maximumValueString, defaultValueString);
                     return Trait::defaultValue();
                 }
             }
@@ -308,13 +308,13 @@ public:
      * @todo Feature: Allow choosing behaviour for handling wrong arguments. Q_ASSERT / UB / fallback. For example by using
      *       DRAUPNIR_ENABLE_SAFE_RELEASE macro. */
     template<Draupnir::Settings::SettingsBackendConcept Backend>
-    inline static void set(Backend* settings, const Value& value) {
+    inline static void save(Backend* settings, const Value& value) {
         Q_ASSERT_X(settings, Q_FUNC_INFO, "Provided settings pointer is nullptr.");
 
-        if constexpr (SettingTrait::HasMinimalValue<Trait>)
-            Q_ASSERT(!(value < Trait::minimalValue()));
-        if constexpr (SettingTrait::HasMaximalValue<Trait>)
-            Q_ASSERT(!(Trait::maximalValue() < value));
+        if constexpr (SettingTrait::HasMinimumValue<Trait>)
+            Q_ASSERT(!(value < Trait::minimumValue()));
+        if constexpr (SettingTrait::HasMaximumValue<Trait>)
+            Q_ASSERT(!(Trait::maximumValue() < value));
 
         if constexpr (SettingTrait::HasSignificantDigits<Trait>)
             settings->setValue(_settingKeyString(), ValueSerializerTemplate<typename Trait::Value>::toVariant(value, Trait::significantDigits()));

@@ -44,14 +44,14 @@ public:
 
     void reset() { m_values.clear(); }
 
-    template<Draupnir::Settings::PrimitiveSettingTraitConcept Trait>
+    template<Draupnir::Settings::SingleKeySettingTraitConcept Trait>
     QVariant getVariant() const {
         static_assert(draupnir::utils::is_one_of_v<Trait, SettingTraits...>);
         const QString key = QString::fromUtf8(Trait::settingKeyView().data(), static_cast<int>(Trait::settingKeyView().size()));
         return value(key, Draupnir::Settings::ValueSerializerTemplate<typename Trait::Value>::toVariant(Trait::defaultValue()));
     }
 
-    template<Draupnir::Settings::PrimitiveSettingTraitConcept Trait>
+    template<Draupnir::Settings::SingleKeySettingTraitConcept Trait>
     void setVariant(const QVariant& value) {
         static_assert(draupnir::utils::is_one_of_v<Trait, SettingTraits...>);
         _setValueImpl(Trait::settingKeyView().data(), value);

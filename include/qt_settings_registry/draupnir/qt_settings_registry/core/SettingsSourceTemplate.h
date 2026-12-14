@@ -88,8 +88,8 @@ template<class Implementation, Draupnir::Settings::SettingTraitConcept... Traits
 class SettingsSourceTemplate
 {
     template<Draupnir::Settings::SettingTraitConcept A>
-    static consteval auto _normalizeSettingKeys() {
-        if constexpr (Draupnir::Settings::PrimitiveSettingTraitConcept<A>)
+    static consteval auto _settingKeyViews() {
+        if constexpr (Draupnir::Settings::SingleKeySettingTraitConcept<A>)
             return std::array<std::string_view, 1>{A::settingKeyView()};
         else
             return A::settingKeyViewsArray();
@@ -97,8 +97,8 @@ class SettingsSourceTemplate
 
     template<Draupnir::Settings::SettingTraitConcept A, Draupnir::Settings::SettingTraitConcept B>
     static consteval bool _settingKeysAreUnique() {
-        constexpr auto keysFromA = _normalizeSettingKeys<A>();
-        constexpr auto keysFromB = _normalizeSettingKeys<B>();
+        constexpr auto keysFromA = _settingKeyViews<A>();
+        constexpr auto keysFromB = _settingKeyViews<B>();
 
         for (const auto keyFromA : keysFromA)
             for (const auto keyFromB : keysFromB)
@@ -115,22 +115,22 @@ class SettingsSourceTemplate
     }
 
     template<class Unused, class... InternalTraits>
-    struct ConfigKeysValidator;
+    struct SettingKeysValidator;
 
     template<class Unused>
-    struct ConfigKeysValidator<Unused> {
+    struct SettingKeysValidator<Unused> {
         static consteval bool validate() { return true; }
     };
 
     template<class Unused, class First, class... Rest>
-    struct ConfigKeysValidator<Unused, First, Rest...> {
+    struct SettingKeysValidator<Unused, First, Rest...> {
         static consteval bool validate() {
             return (_validateSettingKeyPair<First, Rest>() && ... && true) &&
-                ConfigKeysValidator<void, Rest...>::validate();
+                SettingKeysValidator<void, Rest...>::validate();
         }
     };
 
-    static_assert(ConfigKeysValidator<void, Traits...>::validate());
+    static_assert(SettingKeysValidator<void, Traits...>::validate());
 
 public:
 #ifdef DRAUPNIR_QT_SETTINGS_REGISTRY_CUSTOM_BACKEND
@@ -155,7 +155,7 @@ public:
      *  @tparam SettingsSource Source type to check against.
      *  @return `true` if `SettingsSource` contains every trait in `Traits...`; otherwise `false`. */
     template<SettingsSourceConcept SettingsSource>
-    [[nodiscard]] static constexpr bool canBeFullyPopulatedFrom() {
+    [[nodiscard]] static constexpr bool allTraitsAvailableIn() {
         return (SettingsSource::template contains<Traits>() && ...);
     }
 
@@ -187,7 +187,7 @@ public:
      *       DRAUPNIR_ENABLE_SAFE_RELEASE macro. */
     template<SettingsBundleConcept Bundle>
     [[nodiscard]] Bundle getSettingsBundle() {
-        static_assert(Bundle::template canBeFullyPopulatedFrom<SettingsSourceTemplate<Implementation, Traits...>>(),
+        static_assert(Bundle::template allTraitsAvailableIn<SettingsSourceTemplate<Implementation, Traits...>>(),
             "Requested Bundle cannot be fully populated from this settings source.");
         Q_ASSERT_X(isValid(), Q_FUNC_INFO, "Settings source is not valid.");
         return Bundle(this);
@@ -256,7 +256,7 @@ public:
         auto* storage = this->template getSettingStorage<Trait>();
         return QObject::connect(
             storage,
-            &SettingStorageTemplateBase::valueChanged,
+            &SettingStorageNotifier::valueChanged,
             [storage, callable = std::forward<F>(callable)]() mutable { callable(storage->get()); }
         );
     }
@@ -270,6 +270,12 @@ public:
      *  @return Qt connection representing the registered subscription.
      *  @details The receiver is used as the QObject connection context. Qt therefore disconnects the connection automatically
      *           when the receiver is destroyed and applies the usual AutoConnection thread semantics.
+     * @warning The registered callback captures a non-owning pointer to the underlying setting storage.
+     *          Queued notifications may remain pending even after the connection has been disconnected.
+     *          The owning settings registry must remain alive until all pending and currently executing
+     *          notification callbacks have completed or can no longer be delivered.
+     * @todo Feature: Provide lifetime-safe delivery of queued setting-update notifications independently
+     *       of the lifetime of the underlying setting storage.
      * @todo Feature: Allow choosing behaviour for handling wrong arguments. Q_ASSERT / UB / fallback. For example by using
      *       DRAUPNIR_ENABLE_SAFE_RELEASE macro. */
     template<SettingTraitConcept Trait, class Target, class Method>
@@ -284,7 +290,7 @@ public:
         auto* storage = this->template getSettingStorage<Trait>();
         return QObject::connect(
             storage,
-            &SettingStorageTemplateBase::valueChanged,
+            &SettingStorageNotifier::valueChanged,
             receiver,
             [storage, receiver, method]() { (receiver->*method)(storage->get()); }
         );

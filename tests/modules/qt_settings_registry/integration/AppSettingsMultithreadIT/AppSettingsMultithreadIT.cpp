@@ -166,7 +166,7 @@ private slots:
         ConcurrencyTestHelpers::performSpamCallsWithEventProcessing(threadsCount, callCount,
             [this, key, &failureCount, &iteration]() {
                 const auto index = iteration.fetch_add(1, std::memory_order_relaxed);
-                settings->setPreserveConfig(index % 2 == 0);
+                settings->setWritesEnabled(index % 2 == 0);
                 settings->setValue(key, (index % 2 == 0) ? valueOne : valueTwo);
                 bool ok = false;
                 const int actual = settings->value(key).toInt(&ok);
@@ -177,12 +177,12 @@ private slots:
         // Then
         QCOMPARE(failureCount.load(std::memory_order_relaxed), 0ULL);
         // Verify preserve mode after concurrent access.
-        settings->setPreserveConfig(false);
+        settings->setWritesEnabled(true);
         settings->setValue(key, valueOne);
-        settings->setPreserveConfig(true);
+        settings->setWritesEnabled(false);
         settings->setValue(key, valueTwo);
         QCOMPARE(settings->value(key).toInt(), valueOne);
-        settings->setPreserveConfig(false);
+        settings->setWritesEnabled(true);
         settings->setValue(key, valueTwo);
         QCOMPARE(settings->value(key).toInt(), valueTwo);
     }

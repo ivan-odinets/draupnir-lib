@@ -30,7 +30,7 @@
 #include "draupnir/qt_settings_registry/serialization/values/IntegerSerializerTemplate.h" // IWYU pragma: keep
 #include "draupnir/qt_settings_registry/serialization/SettingTraitSerializerTemplate.h" // IWYU pragma: keep
 
-#include "draupnir-test/helpers/QDebugHelpers.h"
+#include "draupnir-test/helpers/QDebugHelpers.h" // IWYU pragma: keep
 
 using namespace Draupnir::Settings;
 
@@ -64,9 +64,12 @@ private:
 
         const QVariant serialized = ValueSerializerTemplate<Value>::toVariant(expected);
         const auto deserialized = ValueSerializerTemplate<Value>::fromVariant(serialized);
-        if (deserialized != expected)
+        const std::expected<Value, QString> expectedResult(expected);
+
+        if (deserialized != expectedResult)
             qWarning() << "Direct serializer round-trip failed:" << serialized << deserialized;
-        QCOMPARE(deserialized, serialized);
+
+        QCOMPARE(deserialized, expectedResult);
 
         // Then
         if (actual != expected)
@@ -130,12 +133,12 @@ private slots:
         // Given
         AppSettings settings;
         const QString key{"preserveExisting"};
-        QVERIFY(!settings.preserveConfig());
+        QVERIFY(settings.writesEnabled());
         settings.setValue(key, 42);
 
         // When
-        settings.setPreserveConfig(true);
-        QVERIFY(settings.preserveConfig());
+        settings.setWritesEnabled(false);
+        QVERIFY(!settings.writesEnabled());
         settings.setValue(key, 100);
         // Then
         QVERIFY(settings.contains(key));
@@ -148,7 +151,7 @@ private slots:
         const QString key{"preserveMissing"};
         QVERIFY(!settings.contains(key));
         // When
-        settings.setPreserveConfig(true);
+        settings.setWritesEnabled(false);
         settings.setValue(key, 42);
         // Then
         QVERIFY(!settings.contains(key));
@@ -161,12 +164,12 @@ private slots:
         const QString key{"preserveToggle"};
         settings.setValue(key, 42);
         // When
-        settings.setPreserveConfig(true);
+        settings.setWritesEnabled(false);
         settings.setValue(key, 100);
         QCOMPARE(settings.value(key).toInt(), 42);
         // When
-        settings.setPreserveConfig(false);
-        QVERIFY(!settings.preserveConfig());
+        settings.setWritesEnabled(true);
+        QVERIFY(settings.writesEnabled());
         QCOMPARE(settings.value(key).toInt(), 42);
         settings.setValue(key, 100);
         // Then
@@ -180,13 +183,13 @@ private slots:
         {
             AppSettings settings;
             settings.setValue(key, 42);
-            settings.setPreserveConfig(true);
+            settings.setWritesEnabled(false);
             settings.setValue(key, 100);
         }
         const QString readPath = tempDir.filePath("preserve.ini");
         QVERIFY(QFile::copy(qSettingsFilePath, readPath));
         AppSettings settings{readPath, AppSettings::Format::IniFormat};
-        QVERIFY(!settings.preserveConfig());
+        QVERIFY(settings.writesEnabled());
         // Then
         QVERIFY(settings.contains(key));
         QCOMPARE(settings.value(key).toInt(), 42);

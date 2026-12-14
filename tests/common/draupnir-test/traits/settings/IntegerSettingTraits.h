@@ -40,13 +40,13 @@ public:
     static constexpr std::string_view settingKeyView() { return "randomRestrictedShort"; }
     static constexpr short defaultValue() { return 42; }
 
-    static constexpr short minimalValue() { return 10; }
-    static constexpr short maximalValue() { return 100; }
+    static constexpr short minimumValue() { return 10; }
+    static constexpr short maximumValue() { return 100; }
 };
 
 static_assert(Draupnir::Settings::SettingTraitConcept<RestrictedShortSettingTrait>);
-static_assert(Draupnir::Settings::SettingTrait::HasMinimalValue<RestrictedShortSettingTrait>);
-static_assert(Draupnir::Settings::SettingTrait::HasMaximalValue<RestrictedShortSettingTrait>);
+static_assert(Draupnir::Settings::SettingTrait::HasMinimumValue<RestrictedShortSettingTrait>);
+static_assert(Draupnir::Settings::SettingTrait::HasMaximumValue<RestrictedShortSettingTrait>);
 
 /*! @class ShortSettingTrait draupnir-test/traits/settings/IntegerSettingsTraits.h
  *  @ingroup TestHelpers
@@ -89,13 +89,13 @@ public:
     static constexpr std::string_view settingKeyView() { return "randomRestrictedInteger"; }
     static constexpr int defaultValue() { return 42; }
 
-    static constexpr int minimalValue() { return 10; }
-    static constexpr int maximalValue() { return 100; }
+    static constexpr int minimumValue() { return 10; }
+    static constexpr int maximumValue() { return 100; }
 };
 
 static_assert(Draupnir::Settings::SettingTraitConcept<RestrictedIntSettingTrait>);
-static_assert(Draupnir::Settings::SettingTrait::HasMinimalValue<RestrictedIntSettingTrait>);
-static_assert(Draupnir::Settings::SettingTrait::HasMaximalValue<RestrictedIntSettingTrait>);
+static_assert(Draupnir::Settings::SettingTrait::HasMinimumValue<RestrictedIntSettingTrait>);
+static_assert(Draupnir::Settings::SettingTrait::HasMaximumValue<RestrictedIntSettingTrait>);
 
 struct MinimumRestrictedIntSettingTrait
 {
@@ -103,11 +103,11 @@ struct MinimumRestrictedIntSettingTrait
     static constexpr std::string_view settingKeyView() { return "min_int_only"; }
     static constexpr int defaultValue() { return 42; }
 
-    static constexpr int minimalValue() { return 10; }
+    static constexpr int minimumValue() { return 10; }
 };
 
 static_assert(Draupnir::Settings::SettingTraitConcept<MinimumRestrictedIntSettingTrait>);
-static_assert(Draupnir::Settings::SettingTrait::HasMinimalValue<MinimumRestrictedIntSettingTrait>);
+static_assert(Draupnir::Settings::SettingTrait::HasMinimumValue<MinimumRestrictedIntSettingTrait>);
 
 struct MaximumRestrictedIntSettingTrait
 {
@@ -115,11 +115,11 @@ struct MaximumRestrictedIntSettingTrait
     static constexpr std::string_view settingKeyView() { return "max_int_only"; }
     static constexpr int defaultValue() { return 42; }
 
-    static constexpr int maximalValue() { return 100; }
+    static constexpr int maximumValue() { return 100; }
 };
 
 static_assert(Draupnir::Settings::SettingTraitConcept<MaximumRestrictedIntSettingTrait>);
-static_assert(Draupnir::Settings::SettingTrait::HasMaximalValue<MaximumRestrictedIntSettingTrait>);
+static_assert(Draupnir::Settings::SettingTrait::HasMaximumValue<MaximumRestrictedIntSettingTrait>);
 
 #include "draupnir/qt_settings_registry/serialization/values/IntegerSerializerTemplate.h" // IWYU pragma: keep
 

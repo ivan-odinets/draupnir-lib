@@ -87,7 +87,7 @@ private:
     template<Draupnir::Settings::SettingTraitConcept Trait>
     void _resetImpl() {
         std::get<SettingStorageTemplate<Trait>>(m_settings).set(Trait::defaultValue());
-        Draupnir::Settings::SettingTraitSerializerTemplate<Trait>::set(this->backend(), Trait::defaultValue());
+        Draupnir::Settings::SettingTraitSerializerTemplate<Trait>::save(this->backend(), Trait::defaultValue());
     }
 };
 

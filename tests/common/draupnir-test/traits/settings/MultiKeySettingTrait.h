@@ -45,7 +45,7 @@ struct MultiKeySettingTrait
     }
 };
 
-static_assert(Draupnir::Settings::ComplexSettingTraitConcept<MultiKeySettingTrait>);
+static_assert(Draupnir::Settings::MultiKeySettingTraitConcept<MultiKeySettingTrait>);
 
 namespace Draupnir::Settings
 {
@@ -82,7 +82,7 @@ public:
     }
 
     template<SettingsBackendConcept Backend>
-    inline static void set(Backend* settings, const Value& value) {
+    inline static void save(Backend* settings, const Value& value) {
         Q_ASSERT_X(settings, Q_FUNC_INFO, "Provided settings pointer is nullptr.");
 
         settings->setValue(MultiKeySettingTrait::settingKeyViewsArray().at(0).data(), value.first);

@@ -55,18 +55,18 @@ private:
     QTemporaryDir tempDir;
     QString qSettingsFilePath;
 
-    template<PrimitiveSettingTraitConcept Trait>
+    template<SingleKeySettingTraitConcept Trait>
     static QString settingKey() {
         const auto view = Trait::settingKeyView();
         return QString::fromUtf8(view.data(), view.size());
     }
 
-    template<PrimitiveSettingTraitConcept Trait>
+    template<SingleKeySettingTraitConcept Trait>
     static void writeValue(QSettings* settings, const typename Trait::Value& value) {
         settings->setValue(settingKey<Trait>(), ValueSerializerTemplate<typename Trait::Value>::toVariant(value));
     }
 
-    template<PrimitiveSettingTraitConcept Trait>
+    template<SingleKeySettingTraitConcept Trait>
     static std::expected<typename Trait::Value, QString> readValue(QSettings* settings) {
         const auto maybeResult = ValueSerializerTemplate<typename Trait::Value>::fromVariant(settings->value(settingKey<Trait>()));
         if (!maybeResult.has_value())
@@ -133,7 +133,7 @@ private slots:
         QTest::ignoreMessage(QtWarningMsg,
             "Rounded stored value for setting 'randomRestrictedDouble' of type 'double' (100.23456789) to 4 significant digits (100.2).");
         QTest::ignoreMessage(QtWarningMsg,
-            "Value stored for setting 'randomRestrictedDouble' (100.2) is above maximal allowed value (100). The default value (3.142) will be used.");
+            "Value stored for setting 'randomRestrictedDouble' (100.2) is above maximum allowed value (100). The default value (3.142) will be used.");
         SettingsRegistry registry;
         // Than
         QCOMPARE(registry.get<BoolSettingTrait>(),             BoolSettingTrait::defaultValue());
@@ -260,10 +260,10 @@ private slots:
             SettingsRegistry registry;
             registry.set<DoubleSettingTrait>(persistedValue);
             // When
-            registry.setPreserveConfig(true);
+            registry.setPersistenceEnabled(false);
             registry.set<DoubleSettingTrait>(runtimeValue);
             // Then
-            QVERIFY(registry.preserveConfig());
+            QVERIFY(!registry.persistenceEnabled());
             QCOMPARE(registry.get<DoubleSettingTrait>(), runtimeValue);
         }
 

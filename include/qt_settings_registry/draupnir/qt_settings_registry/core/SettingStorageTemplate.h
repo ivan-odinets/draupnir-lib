@@ -42,20 +42,20 @@ namespace Draupnir::Settings
 
 #ifndef DRAUPNIR_QT_SETTINGS_REGISTRY_DISABLE_NOTIFICATIONS_ON_SETTING_UPDATES
 
-/*! @class SettingStorageTemplateBase draupnir/qt_settings_registry/core/SettingStorageTemplate.h
+/*! @class SettingStorageNotifier draupnir/qt_settings_registry/core/SettingStorageTemplate.h
  *  @ingroup QtSettingsRegistry
  *  @brief Non-template QObject base providing the common notification interface for setting storage instances.
  *
  *  @details This base class exists when setting-update notifications are enabled and provides the common Qt signal interface
  *           shared by all @ref SettingStorageTemplate instantiations. */
 
-class SettingStorageTemplateBase : public QObject
+class SettingStorageNotifier : public QObject
 {
     Q_OBJECT
 public:
     /*! @brief Constructs the setting storage base object.
      *  @param parent Optional QObject parent. */
-    explicit SettingStorageTemplateBase(QObject* parent = nullptr) :
+    explicit SettingStorageNotifier(QObject* parent = nullptr) :
         QObject{parent}
     {}
 
@@ -108,7 +108,7 @@ signals:
  *           from performing backend writes in an order inconsistent with the in-memory value updates.
  *
  *           When `DRAUPNIR_QT_SETTINGS_REGISTRY_DISABLE_NOTIFICATIONS_ON_SETTING_UPDATES` is not defined,
- *           @ref SettingStorageTemplateBase::valueChanged is emitted after an effective value change completes successfully.
+ *           @ref SettingStorageNotifier::valueChanged is emitted after an effective value change completes successfully.
  *
  * @note Thread synchronization is performed independently for each storage instance. Concurrent operations involving
  *       different storage instances may access the same settings backend simultaneously. The backend must therefore
@@ -120,7 +120,7 @@ signals:
 template<SettingTraitConcept SettingTrait>
 class SettingStorageTemplate
 #ifndef DRAUPNIR_QT_SETTINGS_REGISTRY_DISABLE_NOTIFICATIONS_ON_SETTING_UPDATES
-    : public SettingStorageTemplateBase
+    : public SettingStorageNotifier
 #endif // DRAUPNIR_QT_SETTINGS_REGISTRY_DISABLE_NOTIFICATIONS_ON_SETTING_UPDATES
 {
 public:
@@ -136,7 +136,7 @@ public:
      *  @param parent Optional QObject parent when setting-update notifications are enabled. */
 #ifndef DRAUPNIR_QT_SETTINGS_REGISTRY_DISABLE_NOTIFICATIONS_ON_SETTING_UPDATES
     explicit SettingStorageTemplate(QObject* parent = nullptr) :
-        SettingStorageTemplateBase{parent},
+        SettingStorageNotifier{parent},
 #else
     SettingStorageTemplate() :
 #endif // DRAUPNIR_QT_SETTINGS_REGISTRY_DISABLE_NOTIFICATIONS_ON_SETTING_UPDATES
@@ -170,10 +170,10 @@ public:
      *  @details If `value` equals the currently stored value, the operation has no effect.
      *
      *           Otherwise the stored value is replaced. When setting-update notifications are enabled,
-     *           @ref SettingStorageTemplateBase::valueChanged is emitted after the value has been updated.
+     *           @ref SettingStorageNotifier::valueChanged is emitted after the value has been updated.
      *
      *           In multithread mode comparison and assignment are performed while holding the write lock. The lock is released
-     *           before @ref SettingStorageTemplateBase::valueChanged is emitted so that connected code may safely re-enter
+     *           before @ref SettingStorageNotifier::valueChanged is emitted so that connected code may safely re-enter
      *           the storage.
      *
      * @note This method does not perform serialization or access a settings backend.
@@ -208,7 +208,7 @@ public:
      *           the same write lock. This prevents other operations on the same storage from interleaving with the value
      *           update and its corresponding backend write.
      *
-     *           When setting-update notifications are enabled, @ref SettingStorageTemplateBase::valueChanged is emitted
+     *           When setting-update notifications are enabled, @ref SettingStorageNotifier::valueChanged is emitted
      *           after the value has been updated and the serializer invocation has completed. In multithread mode the write
      *           lock is released before the signal is emitted so that connected code may safely re-enter the storage.
      *
@@ -234,7 +234,7 @@ public:
             if (value == this->value)
                 return;
 
-            SettingTraitSerializerTemplate<Trait>::set(backend, value);
+            SettingTraitSerializerTemplate<Trait>::save(backend, value);
             this->value = value;
         }
 #ifndef DRAUPNIR_QT_SETTINGS_REGISTRY_DISABLE_NOTIFICATIONS_ON_SETTING_UPDATES

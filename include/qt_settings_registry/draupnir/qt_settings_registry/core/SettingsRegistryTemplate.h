@@ -84,22 +84,34 @@ public:
     /*! @brief Destructor. Will delete backend. */
     ~SettingsRegistryTemplate() { delete this->backend(); }
 
-    /*! @brief Enable or disable preservation mode (no writing to config file).
-     *  @param arg - if true, changes will not be persisted to disk.
-     * @todo Feature: Allow choosing behaviour for handling wrong arguments. Q_ASSERT / UB / fallback. For example by using
-     *       DRAUPNIR_ENABLE_SAFE_RELEASE macro.
-     * @todo Feature: Switch from macro to "requires" turning of and on for this method. */
-    void setPreserveConfig(bool arg) requires(SettingsBackend::CanPreserveConfig<Backend>) {
-        Q_ASSERT(this->backend());
-        this->backend()->setPreserveConfig(arg);
-    }
-
-    /*! @brief Returns true if preservation mode is enabled.
+    /*! @brief Enables or disables persistence of setting changes through the underlying backend.
+     *  @param arg If `true`, setting changes are forwarded to persistent storage.
+     *             If `false`, setting changes are applied in memory but are not persisted.
+     *  @details Controls persistence by enabling or disabling write operations through the underlying backend.
+     *           Disabling persistence does not prevent in-memory setting updates or change notifications.
+     *
+     * @note Re-enabling persistence does not automatically synchronize setting values modified while
+     *       persistence was disabled.
+     * @note This function is available only when the backend satisfies @ref SettingsBackend::SupportsWriteControl.
+     * @pre The underlying settings backend must be valid.
      * @todo Feature: Allow choosing behaviour for handling wrong arguments. Q_ASSERT / UB / fallback. For example by using
      *       DRAUPNIR_ENABLE_SAFE_RELEASE macro. */
-    [[nodiscard]] bool preserveConfig() const requires(SettingsBackend::CanPreserveConfig<Backend>) {
+    void setPersistenceEnabled(bool arg) requires(SettingsBackend::SupportsWriteControl<Backend>) {
         Q_ASSERT(this->backend());
-        return this->backend()->preserveConfig();
+        this->backend()->setWritesEnabled(arg);
+    }
+
+    /*! @brief Returns whether persistence of setting changes is enabled.
+     *  @return `true` if write operations through the underlying backend are enabled; `false` otherwise.
+     * @note The returned value represents the current backend write-enable state. It does not indicate
+     *       whether all in-memory setting values have been persisted successfully.
+     * @note This function is available only when the backend satisfies @ref SettingsBackend::SupportsWriteControl.
+     * @pre The underlying settings backend must be valid.
+     * @todo Feature: Allow choosing behaviour for handling wrong arguments. Q_ASSERT / UB / fallback. For example by using
+     *       DRAUPNIR_ENABLE_SAFE_RELEASE macro. */
+    [[nodiscard]] bool persistenceEnabled() const requires(SettingsBackend::SupportsWriteControl<Backend>) {
+        Q_ASSERT(this->backend());
+        return this->backend()->writesEnabled();
     }
 
 protected:

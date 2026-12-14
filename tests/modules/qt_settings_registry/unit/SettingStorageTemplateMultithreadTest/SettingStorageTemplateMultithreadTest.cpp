@@ -113,7 +113,7 @@ private slots:
     void test_value_changed_concurrent_updates() {
         // Given
         ValueReceiverProbeTemplate<void> probe;
-        QObject::connect(settingStorage, &Draupnir::Settings::SettingStorageTemplateBase::valueChanged,
+        QObject::connect(settingStorage, &Draupnir::Settings::SettingStorageNotifier::valueChanged,
                          &probe, [&probe]() { probe.call(); });
         // When
         std::atomic<unsigned long long> counter{0};
@@ -131,7 +131,7 @@ private slots:
         // Given
         settingStorage->set(stringOne);
         ValueReceiverProbeTemplate<void> probe;
-        QObject::connect(settingStorage, &Draupnir::Settings::SettingStorageTemplateBase::valueChanged,
+        QObject::connect(settingStorage, &Draupnir::Settings::SettingStorageNotifier::valueChanged,
                          &probe, [&probe]() { probe.call(); });
         // When
         auto futures = ConcurrencyTestHelpers::startSpamCalls(threadsCount, callCount,

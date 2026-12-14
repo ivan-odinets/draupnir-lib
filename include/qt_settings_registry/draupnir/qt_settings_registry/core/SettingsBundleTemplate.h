@@ -25,9 +25,8 @@
 #ifndef DRAUPNIR_QT_SETTINGS_REGISTRY_CORE_SETTINGSBUNDLETEMPLATE_H
 #define DRAUPNIR_QT_SETTINGS_REGISTRY_CORE_SETTINGSBUNDLETEMPLATE_H
 
-#include <tuple>
-
 #include "draupnir/qt_settings_registry/core/SettingsSourceTemplate.h"
+#include "draupnir/utils/meta/macro/compile_time_class.h"
 
 namespace Draupnir::Settings
 {
@@ -37,8 +36,8 @@ namespace Draupnir::Settings
  *  @brief Non-owning typed view over a fixed set of settings.
  *  @tparam SettingTraits Setting traits represented by this bundle.
  *
- *  @details SettingsBundleTemplate groups non-owning pointers to @ref Draupnir::Settings::SettingStorageTemplate instances
- *           associated with `SettingTraits...` and provides type-safe access to the represented settings.
+ *  @details SettingsBundleTemplate provides type-safe access to setting storages associated with
+ *           `SettingTraits...` without owning either the setting storages or the settings backend.
  *
  *           A populated bundle contains:
  *           - a non-owning pointer to the configured settings backend;
@@ -53,8 +52,20 @@ namespace Draupnir::Settings
  *           - runtime validity checks;
  *           - creation of further bundle views over subsets of the represented settings.
  *
- *           @ref SettingsBundleTemplate does not own either the backend or the setting storages. Their lifetime must
- *           therefore cover all operations performed through the bundle.
+ *           Copying or moving a settings bundle copies or moves its non-owning references to the underlying
+ *           settings infrastructure. It does not copy, move or reload the represented setting values.
+ *           Multiple bundles may therefore provide access to the same setting storages.
+ *
+ *           A non-empty bundle may be default-constructed into an invalid state and subsequently assigned
+ *           a populated bundle obtained from a compatible settings source.
+ *
+ *           The empty specialization, @ref SettingsBundleTemplate<>, is a compile-time-only type representing
+ *           an empty set of setting traits. Unlike non-empty bundles, it cannot be instantiated at runtime.
+ *
+ * @warning The underlying settings backend and setting storages must remain valid for as long as they are accessed
+ *          through this bundle. The bundle does not track their lifetime.
+ *
+ * @see SettingsSourceTemplate, SettingsRegistryTemplate
  *
  * @todo Feature: Add interface for partial updating of the settings. E.g. when the setting has sth like QStringList type -
  *       not replace the variable, but use append method and than write to the backend.
@@ -68,82 +79,106 @@ class SettingsBundleTemplate :
     using _Base = SettingsSourceTemplate<SettingsBundleTemplate<SettingTraits...>, SettingTraits...>;
 
 public:
-    /*! @brief Constructs an uninitialized bundle.
+    /*! @brief Constructs an uninitialized settings bundle.
      *  @details The backend pointer and all setting-storage pointers are initialized to `nullptr`.
-     * @note The bundle remains invalid until replaced or initialized through the internal SettingsRegistry infrastructure.
-     *       Operations requiring a valid settings source must not be performed on such a bundle. */
+     *
+     *           The resulting bundle does not provide access to any setting values until it is assigned
+     *           a populated bundle obtained from a compatible settings source.
+     * @warning Operations requiring a valid settings source must not be performed on an uninitialized bundle. */
     SettingsBundleTemplate() :
         SettingsSourceTemplate<SettingsBundleTemplate<SettingTraits...>, SettingTraits...>{nullptr},
-        m_settingTemplatePtrTuple{ (static_cast<SettingStorageTemplate<SettingTraits>*>(nullptr))... }
+        m_settingStorages{ (static_cast<SettingStorageTemplate<SettingTraits>*>(nullptr))... }
     {}
 
 protected:
     template<class, SettingTraitConcept...>
     friend class SettingsSourceTemplate;
 
-    /*! @brief Constructs a fully populated bundle from another settings source.
-     *  @tparam SettingsSource Settings source type used to populate this bundle.
+    /*! @brief Constructs a populated settings bundle from another settings source.
+     *  @tparam SettingsSource Settings source type satisfying @ref SettingsSourceConcept.
      *  @param source Non-owning pointer to the source providing the backend and setting storages.
      *  @details The bundle reuses the backend associated with `source` and obtains a non-owning pointer to the
-     *           @ref SettingStorageTemplate instance corresponding to every setting trait represented by this bundle.
+     *           @ref SettingStorageTemplate instance corresponding to every setting trait in `SettingTraits...`.
      *
-     *           After successful construction, the bundle is fully populated and can immediately be used for settings access.
+     *           No setting values are copied, loaded from persistent storage or otherwise modified during construction.
+     *           The resulting bundle provides access to the same underlying setting storages as the supplied source.
      *
-     *           `SettingsSource` must satisfy @ref SettingsSourceConcept and provide storage for every trait in
-     *           `SettingTraits...`.
-     * @note Neither the backend nor the setting storages are owned by this bundle. Their lifetime must cover all operations
-     *       performed through the constructed bundle.
+     *           This constructor is intended for use by the bundle-extraction infrastructure provided by
+     *           @ref SettingsSourceTemplate.
+     *
+     * @pre `source` must not be `nullptr`.
+     * @pre The supplied settings source must be valid.
+     * @pre All setting traits represented by this bundle must be available in `SettingsSource`.
+     * @note The supplied settings source itself is not retained by the constructed bundle. Only its backend and
+     *       setting-storage pointers are retained.
+     * @warning Neither the backend nor the setting storages are owned by this bundle. They must remain valid
+     *          for as long as they are accessed through the constructed bundle.
      * @todo Feature: Allow choosing behaviour for handling wrong arguments. Q_ASSERT / UB / fallback. For example by using
      *       DRAUPNIR_ENABLE_SAFE_RELEASE macro. */
     template<Draupnir::Settings::SettingsSourceConcept SettingsSource>
     SettingsBundleTemplate(SettingsSource* source) :
         SettingsSourceTemplate<SettingsBundleTemplate<SettingTraits...>, SettingTraits...>{source->backend()},
-        m_settingTemplatePtrTuple{ source->template getSettingStorage<SettingTraits>()... }
+        m_settingStorages{ source->template getSettingStorage<SettingTraits>()... }
     {}
 
-    /*! @brief Returns the setting storage associated with the specified trait.
-     *  @tparam Trait Setting trait whose storage should be retrieved.
+    /*! @brief Returns the stored pointer to the setting storage associated with the specified trait.
+     *  @tparam Trait Setting trait whose storage should be retrieved. Must belong to `SettingTraits...`.
      *  @tparam Self Deduced object type used to propagate constness.
-     *  @param self Bundle instance from which the storage is retrieved.
-     *  @return Non-owning pointer to the corresponding @ref SettingStorageTemplate.
-     * @note Constness of the returned storage is propagated from `self`. */
+     *  @param self Bundle instance from which the storage pointer is retrieved.
+     *  @return Non-owning pointer to the corresponding @ref SettingStorageTemplate instance,
+     *          or `nullptr` if the bundle has not been populated.
+     *
+     * @note Constness of the returned storage is propagated from `self`.
+     * @note This function does not perform runtime validity checks or access the stored setting value. */
     template<SettingTraitConcept Trait, class Self>
     draupnir::utils::copy_const_from_t<Self, SettingStorageTemplate<Trait>>* getSettingStorageImpl(this Self&& self) {
-        return std::get<SettingStorageTemplate<Trait>*>(self.m_settingTemplatePtrTuple);
+        return std::get<SettingStorageTemplate<Trait>*>(self.m_settingStorages);
     }
 
 private:
     /*! @brief Tuple containing non-owning pointers to setting storages for all traits represented by this bundle. */
-    std::tuple<SettingStorageTemplate<SettingTraits>*...> m_settingTemplatePtrTuple;
+    std::tuple<SettingStorageTemplate<SettingTraits>*...> m_settingStorages;
 };
 
 /*! @class SettingsBundleTemplate<> draupnir/qt_settings_registry/core/SettingsBundleTemplate.h
  *  @ingroup QtSettingsRegistry
- *  @brief Specialization representing an empty settings bundle.
+ *  @brief Compile-time representation of an empty set of setting traits.
  *
- *  @details This specialization represents a component that declares no settings.
+ *  @details This specialization represents a settings bundle containing no setting traits.
  *
- *           It contains no setting traits, cannot be populated from another settings source, has no backend, and intentionally
- *           provides no usable setting access or modification operations.
+ *           It is intended exclusively for compile-time use in settings declarations, trait collection,
+ *           declaration normalization and other generic settings infrastructure.
  *
- *           The specialization primarily serves as a compile-time placeholder allowing APIs to represent the absence of
- *           settings without requiring a separate type.
+ *           Unlike non-empty settings bundles, this specialization:
+ *           - cannot be default-constructed;
+ *           - cannot be constructed from another settings source;
+ *           - stores neither a settings backend pointer nor setting-storage pointers;
+ *           - provides no runtime settings access, modification or notification API.
  *
- * @note Queries on the empty bundle resolve as follows:
- *       - `traitCount()` returns `0`;
- *       - `contains<Trait>()` returns `false`;
- *       - `isEmpty()` returns `true`;
- *       - `canBeFullyPopulatedFrom<SettingsSource>()` returns `false`;
- *       - `isValid()` returns `false`;
- *       - `hasBackend()` returns `false`;
- *       - `backend()` returns `nullptr`. */
+ *           The specialization retains the compile-time metadata interface of non-empty settings bundles,
+ *           allowing generic infrastructure to process empty and non-empty sets of setting traits uniformly.
+ *
+ *           Since the represented set of setting traits is empty, every compatible settings source
+ *           trivially provides all of its required setting traits.
+ *
+ * @note An empty settings bundle is a valid settings bundle type, but cannot represent a runtime settings source.
+ * @note Declaring an empty settings bundle does not imply that a component requires settings injection. */
 
 template<>
 class SettingsBundleTemplate<>
 {
 public:
-    /*! @typedef Backend
-     *  @brief Backend type used by SettingsRegistry settings sources. */
+    /*! @brief Prohibits default construction of an empty settings bundle. */
+    SettingsBundleTemplate() = delete;
+
+    /*! @brief Explicitly prohibits construction of an empty settings bundle from a settings source.
+     *  @details Ensures that attempts to obtain a runtime instance of an empty settings bundle through the
+     *           bundle-extraction infrastructure result in a compilation error. */
+    SettingsBundleTemplate(void*) = delete;
+
+    /*! @brief Backend type associated with the configured settings infrastructure.
+     *  @details Retained for compile-time interface consistency with non-empty settings bundles.
+     *           This specialization does not store or provide access to a backend instance. */
     using Backend = typename SettingsSourceTemplate<SettingsBundleTemplate<>>::Backend;
 
     /*! @brief Returns the number of setting traits represented by this bundle.
@@ -154,107 +189,19 @@ public:
      *  @tparam Trait Setting trait to check.
      *  @return Always `false`. */
     template<SettingTraitConcept Trait>
-    static constexpr bool contains() { return false; }
+    [[nodiscard]] static constexpr bool contains() { return false; }
 
     /*! @brief Checks whether the bundle is empty.
      *  @return Always `true`. */
-    static constexpr bool isEmpty() { return true; }
+    [[nodiscard]] static constexpr bool isEmpty() { return true; }
 
-    /*! @brief Constructs an empty settings bundle. */
-    SettingsBundleTemplate() = default;
-
-    /*! @brief Checks whether the empty bundle can be fully populated from a settings source.
-     *  @tparam SettingsSource Settings source type to inspect.
-     *  @return Always `false`, because the empty bundle contains no settings to populate. */
+    /*! @brief Checks whether all setting traits represented by this bundle are available in the specified settings source.
+     *  @tparam SettingsSource Settings source type satisfying @ref SettingsSourceConcept.
+     *  @return Always `true`, because this bundle represents an empty set of setting traits.
+     * @note This result expresses compile-time trait compatibility only. It does not imply that an empty settings
+     *       bundle can be constructed from the supplied settings source or instantiated at runtime. */
     template<SettingsSourceConcept SettingsSource>
-    static constexpr bool canBeFullyPopulatedFrom() { return false; }
-
-    /*! @brief Checks whether the empty bundle is fully usable as a settings source.
-     *  @return Always `false`. */
-    [[nodiscard]] bool isValid() const { return false; }
-
-    /*! @brief Checks whether the empty bundle has a bound backend.
-     *  @return Always `false`. */
-    [[nodiscard]] bool hasBackend() const { return false; }
-
-    /*! @brief Returns the backend associated with this bundle.
-     *  @return Always `nullptr`.
-     * @note Constness of the returned backend pointer is propagated from the bundle object. */
-    template<class Self>
-    [[nodiscard]] draupnir::utils::copy_const_from_t<Self, Backend>* backend(this Self&&) { return nullptr; }
-
-    /*! @brief Disabled bundle-extraction interface for the empty specialization.
-     *  @tparam Bundle Requested settings bundle type.
-     * @note Calling this method is a compile-time error because an empty bundle cannot provide any settings. */
-    template<SettingsBundleConcept Bundle>
-    [[nodiscard]] Bundle getSettingsBundle() {
-        static_assert(false, "Calling of getSettingsBundle() method is not allowed for the empty SettingsBundleTemplate.");
-        std::unreachable();
-    }
-
-    /*! @brief Disabled trait-subset extraction interface for the empty specialization.
-     *  @tparam SubsetOfTraits Requested setting traits.
-     * @note Calling this method is a compile-time error because an empty bundle contains no setting traits. */
-    template<SettingTraitConcept... SubsetOfTraits>
-    [[nodiscard]] SettingsBundleTemplate<SubsetOfTraits...> getSettingsBundle() {
-        static_assert(false, "Calling of getSettingsBundleForTraits() method is not allowed for the empty SettingsBundleTemplate.");
-        std::unreachable();
-    };
-
-    /*! @brief Disabled value-access interface for the empty specialization.
-     *  @tparam Trait Setting trait whose value would be requested.
-     * @note Calling this method is a compile-time error because an empty bundle contains no setting values. */
-    template<SettingTraitConcept Trait>
-    [[nodiscard]] auto get() const -> decltype(std::declval<SettingStorageTemplate<Trait>*>()->get()) {
-        static_assert(false, "Calling of get() method is not allowed for the empty SettingsBundleTemplate.");
-        std::unreachable();
-    }
-
-    /*! @brief Disabled value-modification interface for the empty specialization.
-     *  @tparam Trait Setting trait whose value would be modified.
-     * @note Calling this method is a compile-time error because an empty bundle contains no setting values. */
-    template<SettingTraitConcept Trait>
-    void set(const typename Trait::Value&) {
-        static_assert(false, "Calling of set() method is not allowed for the empty SettingsBundleTemplate.");
-        std::unreachable();
-    }
-
-#ifndef DRAUPNIR_QT_SETTINGS_REGISTRY_DISABLE_NOTIFICATIONS_ON_SETTING_UPDATES
-    /*! @brief Disabled change-subscription interface for the empty specialization.
-     *  @tparam Trait Setting trait whose changes would be observed.
-     *  @tparam F Callback type.
-     * @note Calling this method is a compile-time error because an empty bundle contains no setting storages. */
-    template<SettingTraitConcept Trait, class F>
-        requires std::invocable<F&, decltype(std::declval<const SettingStorageTemplate<Trait>&>().get())>
-    QMetaObject::Connection onChanged(F&&) {
-        static_assert(false, "Calling of onChanged() method is not allowed for the empty SettingsBundleTemplate.");
-        std::unreachable();
-    }
-
-    /*! @brief Disabled QObject-member change-subscription interface for the empty specialization.
-     *  @tparam Trait Setting trait whose changes would be observed.
-     *  @tparam Target QObject-derived receiver type.
-     *  @tparam Method Receiver method type.
-     * @note Calling this method is a compile-time error because an empty bundle contains no setting storages. */
-    template<SettingTraitConcept Trait, class Target, class Method>
-    QMetaObject::Connection onChanged(Target*, Method) requires(
-        std::derived_from<Target, QObject> &&
-        std::invocable<Method, Target*, typename Trait::Value>
-    ) {
-        static_assert(false, "Calling of onChanged() method is not allowed for the empty SettingsBundleTemplate.");
-        std::unreachable();
-    }
-
-#endif // !DRAUPNIR_QT_SETTINGS_REGISTRY_DISABLE_NOTIFICATIONS_ON_SETTING_UPDATES
-
-protected:
-    friend class SettingsBundleTemplateTest;
-
-    template<SettingTraitConcept...>
-    friend class SettingsRegistryTemplate;
-
-    /*! @brief Internal constructor used by SettingsRegistry infrastructure for the empty specialization. */
-    SettingsBundleTemplate(void*) {};
+    [[nodiscard]] static constexpr bool allTraitsAvailableIn() { return true; }
 };
 
 } // namespace Draupnir::Settings

@@ -121,19 +121,6 @@ public:
         return expected;
     }
 
-    /*! @brief Checks whether the provided string represents a supported proxy configuration.
-     *  @param input String to validate.
-     *  @return True if the string can be successfully deserialized; false otherwise.
-     *  @details Validation is performed using @ref fromString(), ensuring consistency between validation and deserialization rules.
-     *
-     *           An empty string and the default proxy token are considered valid representations.
-     *
-     * @note This method validates only the string representation of a proxy configuration. It does not verify proxy server availability,
-     *       hostname resolution or authentication credentials. */
-    [[nodiscard]] static bool isValidProxyString(const QString& input) {
-        return fromString(input).has_value();
-    }
-
     /*! @brief Deserializes a `QNetworkProxy` from a string stored in `QVariant`.
      *  @param value Variant expected to contain a `QString` representing a proxy configuration.
      *  @return `std::expected` containing the deserialized `QNetworkProxy` on success, or a diagnostic error when the variant does not
@@ -223,7 +210,7 @@ public:
      *          data whenever authentication credentials are present.
      * @todo Feature: Allow choosing behaviour for handling wrong arguments. Q_ASSERT / UB / fallback. For example by using
      *       DRAUPNIR_ENABLE_SAFE_RELEASE macro. */
-    [[nodiscard]] static QString stringFromProxy(const QNetworkProxy& proxy) {
+    [[nodiscard]] static QString toString(const QNetworkProxy& proxy) {
         if (proxy.type() == QNetworkProxy::NoProxy)
             return QString{};
         if (proxy.type() == QNetworkProxy::DefaultProxy)
@@ -257,9 +244,11 @@ public:
      * @note All serialization limitations of @ref stringFromProxy() apply to this method.
      * @warning Authentication credentials, if present, are included in the serialized value without encryption. */
     [[nodiscard]] static QVariant toVariant(const QNetworkProxy& proxy) {
-        return QVariant(stringFromProxy(proxy));
+        return QVariant(toString(proxy));
     }
 };
+
+using QNetworkProxySerializer = ValueSerializerTemplate<QNetworkProxy>;
 
 } // namespace Draupnir::Settings
 

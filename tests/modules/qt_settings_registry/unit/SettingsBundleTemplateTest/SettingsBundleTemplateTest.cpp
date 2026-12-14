@@ -25,7 +25,7 @@
 #include <QtTest>
 
 #include "draupnir/qt_settings_registry/core/SettingsBundleTemplate.h"
-#include "draupnir/qt_settings_registry/utils/SettingsTraitsConcatenator.h"
+#include "draupnir/qt_settings_registry/utils/SettingsTraitsCollector.h"
 
 #include "draupnir-test/helpers/probes/ValueReceiverProbeTemplate.h"
 #include "draupnir-test/helpers/TypeHelpers.h"
@@ -63,7 +63,7 @@ public:
     >;
 ///@}
 
-    using SettingsSource = Draupnir::Settings::SettingsTraitsConcatenator<
+    using SettingsSource = Draupnir::Settings::SettingsTraitsCollector<
         SettingsBundle
     >::to<SettingsSourceMockTemplate>;
 
@@ -88,8 +88,8 @@ private slots:
         QCOMPARE(SettingsBundle::contains<DoubleSettingTrait>(), true);
         QCOMPARE(SettingsBundle::contains<QStringSettingTrait>(), false);
 
-        QCOMPARE(RandomPopulatableBundle::canBeFullyPopulatedFrom<SettingsBundle>(), true);
-        QCOMPARE(RandomUnpopulatableBundle::canBeFullyPopulatedFrom<SettingsBundle>(), false);
+        QCOMPARE(RandomPopulatableBundle::allTraitsAvailableIn<SettingsBundle>(), true);
+        QCOMPARE(RandomUnpopulatableBundle::allTraitsAvailableIn<SettingsBundle>(), false);
     }
 
     void test_initialization_and_constexpt_methods() {
