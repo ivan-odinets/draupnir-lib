@@ -74,7 +74,6 @@
         $$PWD/../include/qt_settings_registry/draupnir/qt_settings_registry/utils/ComponentSettingsBundleResolver.h \
         $$PWD/../include/qt_settings_registry/draupnir/qt_settings_registry/utils/FlagsConfigStringSerializerTemplate.h \
         $$PWD/../include/qt_settings_registry/draupnir/qt_settings_registry/utils/SettingsTraitsCollector.h \
-        $$PWD/../include/qt_settings_registry/draupnir/qt_settings_registry/utils/ValueTokenMappingTemplate.h \
         $$PWD/../include/qt_settings_registry/draupnir/qt_settings_registry/utils/WithSettings.h
 
     DISTFILES += \

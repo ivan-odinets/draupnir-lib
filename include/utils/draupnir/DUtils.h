@@ -59,6 +59,9 @@
 // Flags
 #include "draupnir/utils/flags/flags.h" // IWYU pragma: keep
 
+// Mapping
+#include "draupnir/utils/mappings/value_token_mapping_template.h" // IWYU pragma: keep
+
 // Meta
 #include "draupnir/utils/meta/type_list.h" // IWYU pragma: keep
 #include "draupnir/utils/meta/type_qualifiers_helpers.h" // IWYU pragma: keep

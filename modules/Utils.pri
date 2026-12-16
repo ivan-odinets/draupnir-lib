@@ -29,6 +29,8 @@
         \
         $$PWD/../include/utils/draupnir/utils/flags/flags.h \
         \
+        $$PWD/../include/utils/draupnir/utils/mappings/value_token_mapping_template.h \
+        \
         $$PWD/../include/utils/draupnir/utils/meta/type_list.h \
         $$PWD/../include/utils/draupnir/utils/meta/type_qualifiers_helpers.h \
         \
@@ -104,5 +106,8 @@
     DISTFILES += \
         $$PWD/../docs/pages/Utils.dox
 }
+
+HEADERS += \
+
 
 
